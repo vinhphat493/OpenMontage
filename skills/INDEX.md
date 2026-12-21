@@ -92,6 +92,7 @@ Key capability families to look for in the output:
 | Azure TTS | (tool: `azure_tts`) | Optional cloud neural narration (SSML prosody, express-as styles) — same Speech key as `azure_stt` | `azure-text-to-speech` |
 | Subtitle Sync | `core/subtitle-sync.md` | Subtitle timing and alignment | `remotion-best-practices` |
 | Color Grading | `core/color-grading.md` | FFmpeg color profiles, LUT workflow, accessibility | `ffmpeg` |
+| YouTube Packaging | `core/youtube-packaging.md` | 2-phase YouTube/Shorts packaging (`title_scorer`, `muse2api_image`, `thumbnail_compositor`, `publish_log`) | — |
 
 ## Creative Skills
 
@@ -294,12 +295,44 @@ Retrieval-first montage of real footage from free stock and open archives (beta)
 | Edit Director | `pipelines/documentary-montage/edit-director.md` | `edit` | Beat arrangement (hero slots hold longest), subject/scale alternation between cuts, music sync |
 | Compose Director | `pipelines/documentary-montage/compose-director.md` | `compose` | Duration and canvas verification, uniform LUT across the timeline |
 
+### Cooking ASMR Pipeline (`pipelines/cooking-asmr/`)
+
+Zero-TTS vertical `9:16` cooking ASMR recipe and food reel pipeline (`cooking-asmr.yaml`).
+
+| Skill | File | Stage | Key Capabilities |
+|-------|------|-------|-----------------|
+| Idea Director | `pipelines/cooking-asmr/idea-director.md` | `idea` | Dish selection, `text_overlay_mode` (`vi` \| `en` \| `none`), `bgm_mood`, runtime lock |
+| Script Director | `pipelines/cooking-asmr/script-director.md` | `script` | Zero-TTS ingredient quantities, culinary beats, step labels |
+| Scene Plan Director | `pipelines/cooking-asmr/scene-plan-director.md` | `scene_plan` | 6–12 scenes (30–60s), `sfx_cues`, `keep_clip_audio`, clean `muse-video` prompts |
+| Assets Director | `pipelines/cooking-asmr/assets-director.md` | `assets` | `muse2api_image` / `muse2api_video` generation (`<= 2` concurrency) |
+| Edit Director | `pipelines/cooking-asmr/edit-director.md` | `edit` | `cooking_editor` trim + `1080x1920 @ 30fps` normalization |
+| Compose Director | `pipelines/cooking-asmr/compose-director.md` | `compose` | `cooking_audio_mixer` (`48kHz` stereo) + `remotion_overlay` (`CookingShort916`) |
+| Review Director | `pipelines/cooking-asmr/review-director.md` | `review` | `ffprobe` QA + `final_review` + `video_metadata` (`output/<project>/metadata.json`) |
+| Publish Director | `pipelines/cooking-asmr/publish-director.md` | `publish` | 2-phase YouTube packaging via `core/youtube-packaging.md` (`publish_log`) |
+
+### Storytelling Shorts Pipeline (`pipelines/storytelling-shorts/`)
+
+Audio-first vertical `9:16` Vietnamese storytelling pipeline (`storytelling-shorts.yaml`, `beta`) supporting `cartoon-3d` (`cartoon-3d/SKILL.md`, default `--gl angle`) and `hybrid-2d` (`StoryShort916`).
+
+| Skill | File | Stage | Key Capabilities |
+|-------|------|-------|-----------------|
+| Cartoon 3D Bible | `cartoon-3d/SKILL.md` | `assets`/`edit` | `StoryShort3D` (`C3DStorySpec`, `bible/`, `presets/`), legacy `DioramaShort` / `PaintedShort` / `CourtPBRShort`, Shorts safe-zone |
+| Idea Director | `pipelines/storytelling-shorts/idea-director.md` | `idea` | `visual_mode_selection` (`cartoon-3d` \| `hybrid-2d`), VoiceStudio clone voice, `render_runtime_selection` |
+| Script Director | `pipelines/storytelling-shorts/script-director.md` | `script` | `45–90s` Vietnamese script, `hook_scorer` (`hook_selection`), `10–16` narrative beats |
+| Scene Plan Director | `pipelines/storytelling-shorts/scene-plan-director.md` | `scene_plan` | Audio-first `voicestudio_tts` (`flush-memory`) + `faster-whisper` + `vi_alignment` |
+| Assets Director | `pipelines/storytelling-shorts/assets-director.md` | `assets` | `C3DSceneSpec` (`cartoon-3d`) or English-only Character Sheet + `muse2api_*` (`hybrid-2d`) |
+| Edit Director | `pipelines/storytelling-shorts/edit-director.md` | `edit` | `cartoon3d_renderer` (`--gl angle`, `REMOTION_TMP`) or `hybrid-2d` clip normalization |
+| Compose Director | `pipelines/storytelling-shorts/compose-director.md` | `compose` | `short_audio_mixer` (`48kHz`) + `concat_scenes_safe` / `StoryShort916` -> `final.mp4` |
+| Review Director | `pipelines/storytelling-shorts/review-director.md` | `review` | `ffprobe` QA (`1080x1920`, `30fps`, `48kHz`) + `video_metadata` (`metadata.json`) |
+| Publish Director | `pipelines/storytelling-shorts/publish-director.md` | `publish` | 2-phase YouTube packaging (`title_scorer`, `thumbnail_compositor`, `youtube-packaging.md`) |
+
 ## Meta Skills
 
 Cross-cutting skills that apply to all pipelines:
 
 | Skill | File | Purpose |
 |-------|------|---------|
+| Video Reference Analyst | `meta/video-reference-analyst.md` | Single entry point for reference video analysis (`blueprint_enricher`), 10 Vietnamese concepts (`hook_scorer`), hook selection gate, and `speech_ratio` routing |
 | Onboarding | `meta/onboarding.md` | First-interaction greeting, capability discovery, starter prompts |
 | Reviewer | `meta/reviewer.md` | Self-review protocol after every stage |
 | Checkpoint Protocol | `meta/checkpoint-protocol.md` | When/how to checkpoint and request human approval |
