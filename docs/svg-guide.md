@@ -33,31 +33,38 @@ Presets: `flat_illustration` (default), `detailed_backdrop`, `silhouette` (for `
 from tools.video.svg_short_renderer import SvgShortRenderer
 import json
 timeline = json.load(open('projects/<project>/svg_episode/timeline.json', encoding='utf-8'))
+words = json.load(open('projects/<project>/audio/words.json', encoding='utf-8'))
 result = SvgShortRenderer().execute({
     'mode': 'still_sheet',
     'episode_dir': 'projects/<project>/svg_episode',
     'timeline': timeline,
+    'words': words,
     'output_path': 'projects/<project>/renders/svg_contact_sheet.png',
 })
 print(result.success, result.error)
 "
 ```
 
+`words` (from `projects/<project>/audio/words.json`, produced by `faster-whisper` + `vi_alignment` at `scene_plan`) is what drives both the burned captions and each scene's lip-sync `wordTuples` — pass it here and at every full render, or the contact sheet (and the final video) will have no captions and characters whose mouths never move.
+
 Open `svg_contact_sheet.png`. Every still has red/amber `SafeZones` bands drawn — no text, face, or key action may sit inside them. Fix the scene and re-run before rendering.
 
 ## Full render
+
+The `edit` stage renders video-only (no `audio_path`); `compose` mixes and muxes the final audio separately with `-c:v copy`, so passing `audio_path` here would be wasted:
 
 ```powershell
 .\.venv\Scripts\python.exe -c "
 from tools.video.svg_short_renderer import SvgShortRenderer
 import json
 timeline = json.load(open('projects/<project>/svg_episode/timeline.json', encoding='utf-8'))
+words = json.load(open('projects/<project>/audio/words.json', encoding='utf-8'))
 result = SvgShortRenderer().execute({
     'mode': 'render',
     'episode_dir': 'projects/<project>/svg_episode',
     'timeline': timeline,
+    'words': words,
     'output_path': 'projects/<project>/renders/svg_video.mp4',
-    'audio_path': 'projects/<project>/audio/voice.wav',
 })
 print(result.success, result.error)
 "

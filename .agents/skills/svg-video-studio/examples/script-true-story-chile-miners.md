@@ -2,7 +2,7 @@
 
 Kênh: kênh kể chuyện mới (không gắn thương hiệu Ziboo).
 Hướng kể: sinh tồn và giải cứu, không tả cảnh chết chóc. Người được vẽ dạng bóng/hình tối giản, không dựa trên ảnh thật.
-Giọng đọc đề xuất: ElevenLabs "Xuan Hung - Vietnamese Documentary Male" (eleven_v4), 1 take, ước tính 430 credit.
+Giọng đọc đề xuất: `voicestudio_tts` local clone, giọng nam phong cách tài liệu, 1 take.
 
 ## Lời đọc theo cảnh
 
@@ -51,6 +51,6 @@ Ngày mười ba tháng mười, sau sáu mươi chín ngày, cả ba mươi ba 
 Ghi chú: hình vẽ là minh hoạ tự vẽ, không đúng tỉ lệ thật. Không dùng ảnh hay chân dung thật của các thợ mỏ.
 
 ## Âm thanh
-- Giọng đọc: ElevenLabs "Xuan Hung - Vietnamese Documentary Male" (eleven_v4), 1 bản, 430 credit, dài 56,3 giây
-- Nhạc nền: ElevenLabs Music v2.5, 60 giây, 1 bản, 450 credit. Nhỏ xuống khi có giọng đọc. Gói Starter cho phép dùng thương mại trực tuyến (không gồm phim, TV, radio, và không phát hành bản nhạc riêng lên nền tảng nhạc streaming). Điều khoản: https://elevenlabs.io/eleven-music-model-specific-terms
+- Giọng đọc: `voicestudio_tts` local clone, 1 bản, dài 56,3 giây, 0 credit
+- Nhạc nền: local từ `assets/bgm/`, 60 giây, 1 bản, 0 credit. Nhỏ xuống khi có giọng đọc.
 - Âm lượng video cuối chuẩn hoá về khoảng -14 LUFS (mức thường dùng cho YouTube)

@@ -11,41 +11,41 @@ Ask the human before installing anything on their machine. Needed:
 Remotion downloads its own headless Chrome on the first render. Remotion has its own licence
 (free for individuals and small teams; companies above the limit need a licence): https://remotion.dev/license
 
-## New video from the template
+## New video in this repo
 
 ```powershell
-Copy-Item -Recurse .claude\skills\svg-video-studio\templates\starter videos\<slug>
-cd videos\<slug>
-npm install
-npm run studio                      # preview in the browser, scrub the timeline
+cd remotion-composer
+npm run start                       # npx remotion studio — preview in the browser, scrub the timeline
 ```
-Keep the kit files as they are; put the video's scenes in `src/` next to the demos (or replace the
-demos), register compositions in `src/Root.tsx`, put audio in `public/`.
+Author the episode under `projects/<project>/svg_episode/` (`timeline.json` + `scenes.tsx`), importing
+kit components via `@svg-kit/*` — never copy the kit files into a new standalone project, and never
+touch `remotion-composer/src/Root.tsx` per episode. See `skills/svg-2d/SKILL.md` and `docs/svg-guide.md`.
 
 ## Still checks (do this a lot)
 
-```powershell
-npx remotion still src/index.ts ScienceDemo out/check.png --frame=150 --props=props/guides.json
-```
-`props/guides.json` turns on red bands over the unsafe zones (top 220, bottom 420, right 160) and an
-orange band on the left 60 px. Check start/middle/end of each scene and every contact frame. Open the
+In this repo, run `svg_short_renderer` with `mode="still_sheet"` (see `skills/svg-2d/SKILL.md`), which
+turns on red/amber `SafeZones` (top 220, bottom 420, right 160 px) and stitches every scene's mid-frame
+into one contact sheet. Check start/middle/end of each scene and every contact frame. Open the
 PNGs and look; describe what you see before moving on.
 
 ## Render + finish
 
+In this repo, run `svg_short_renderer` with `mode="render"` to produce `1080x1920 @ 30fps` `h264`/`yuv420p`
+video (see `docs/svg-guide.md`). Loudness normalization (`-14 LUFS`, two-pass) runs separately via
+`short_audio_mixer` during `compose`, not the standalone `scripts/finalize.py` helper.
+
 ```powershell
-npx remotion render src/index.ts <CompositionId> out/<name>.mp4 --codec=h264 --crf=20
-python scripts/finalize.py out/<name>.mp4 out/<name>-final.mp4
-ffprobe -v error -show_entries format=duration:stream=codec_name,width,height -of compact out/<name>-final.mp4
-ffmpeg -v error -ss 10 -i out/<name>-final.mp4 -frames:v 1 out/f10.png      # spot-check frames
+ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,pix_fmt,r_frame_rate -of compact projects/<project>/renders/svg_video.mp4
+ffmpeg -v error -ss 1 -i projects/<project>/renders/svg_video.mp4 -frames:v 1 check_frame.png      # spot-check a frame
 ```
-Expect 1080x1920, h264 + aac, duration = timings total.
+Expect 1080x1920, h264, yuv420p, 30/1.
 
 ## Text and fonts
 
-- Be Vietnam Pro (SIL OFL, licence in `public/fonts/OFL.txt`) is bundled as woff2 subsets (vi + latin)
-  for weights 500/700/800 and loaded with `FontFace` + `delayRender` in `src/kit/fonts.ts`, so renders
-  need no network and diacritics never fall back. Adding another font: bundle its files the same way.
+- Be Vietnam Pro (SIL OFL, licence in `remotion-composer/src/fonts/BeVietnamPro-OFL.txt`) is bundled
+  as woff2 subsets (vi + latin) for weights 500/700/800 and loaded with `FontFace` + `delayRender` in
+  `remotion-composer/src/lib/localFonts.ts` (`loadBeVietnamPro()`), so renders need no network and
+  diacritics never fall back. Adding another font: bundle its files the same way.
 - SVG text: `{...txt(size, fill, weight)}` gives a black outline (`paintOrder="stroke"`).
 - HTML captions (`Captions`): `WebkitTextStroke` + semi-transparent box.
 - Long Vietnamese phrases: split captions at commas (max ~2 lines at 50 px in the 860 px box).
@@ -63,9 +63,9 @@ Expect 1080x1920, h264 + aac, duration = timings total.
 |---|---|
 | Animation jitters / differs between preview and render | Something uses CSS/SMIL animation, `Date.now()` or `Math.random()`. Compute from the frame; use `random('seed')`. |
 | Shapes vanish when the same component appears twice | Duplicate `id` in `<defs>`; pass a unique id per instance. |
-| Squares/boxes instead of Vietnamese letters | Font not loaded: import `./kit/fonts` in `Root.tsx`, check the woff2 files are in `public/fonts`. |
-| `staticFile` 404 | File must be inside `public/`, path relative to it, case-sensitive. |
+| Squares/boxes instead of Vietnamese letters | Font not loaded: `loadBeVietnamPro()` must run (it does automatically inside `SvgShortHost`); check the woff2 files are in `remotion-composer/src/fonts/`. |
+| `staticFile` 404 | File must be inside `remotion-composer/public/`, path relative to it, case-sensitive. A `traced/*.svg` is staged under `_staging/<token>/` by `svg_short_renderer`, not committed to `public/` directly. |
 | Render can't download Chrome (offline / blocked network) | Optional: download "chrome-headless-shell" for your OS from Chrome for Testing (storage.googleapis.com/chrome-for-testing-public/...) and set `REMOTION_CHROME` to its executable; `remotion.config.ts` picks it up. PowerShell: `$env:REMOTION_CHROME="C:\path\chrome-headless-shell.exe"`. |
-| Google Fonts / remote assets fail in render | Bundle the files locally under `public/` (as the template does). |
+| Google Fonts / remote assets fail in render | Bundle the files locally under `remotion-composer/public/` or `remotion-composer/src/fonts/`. |
 | Audio file links from a service won't download | Optional: some services offer an alternate storage link (one cloud run used storage.googleapis.com when the service's own CDN host was blocked). Only needed on restricted networks. |
 | Python tool says ffmpeg not found | Install ffmpeg and open a new terminal; `ffmpeg -version` must work. |

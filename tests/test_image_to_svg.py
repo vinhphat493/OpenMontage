@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import builtins
 import random
+import sys
 from pathlib import Path
 
 import pytest
@@ -8,6 +10,31 @@ from PIL import Image
 
 from tools.graphics.image_to_svg import ImageToSvg, convert_image_to_svg
 from tools.tool_registry import ToolRegistry
+
+
+def test_image_to_svg_module_import_survives_missing_vtracer(monkeypatch: pytest.MonkeyPatch) -> None:
+    """ToolRegistry.discover() must not crash for every tool if vtracer isn't installed.
+
+    import_module has no try/except around individual tool modules, so a
+    top-level `import vtracer` that raises ModuleNotFoundError would take
+    down discovery for every other tool, not just image_to_svg.
+    """
+    real_import = builtins.__import__
+
+    def fake_import(name, *args, **kwargs):
+        if name == "vtracer" or name.startswith("vtracer."):
+            raise ModuleNotFoundError("No module named 'vtracer'")
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", fake_import)
+    for mod_name in list(sys.modules):
+        if mod_name == "tools.graphics.image_to_svg" or mod_name.startswith("tools.graphics.image_to_svg."):
+            monkeypatch.delitem(sys.modules, mod_name, raising=False)
+
+    import importlib
+
+    module = importlib.import_module("tools.graphics.image_to_svg")
+    importlib.reload(module)
 
 
 def test_flat_illustration_and_silhouette_produce_valid_viewbox_svg(tmp_path: Path) -> None:
@@ -51,6 +78,31 @@ def test_rgba_transparent_sticker_does_not_fill_transparent_corner_black(tmp_pat
     assert "#000000" not in svg_text.lower().replace("#000000", "#000000")
     assert "rgb(0,0,0)" not in svg_text.replace(" ", "").lower()
     assert "fill=\"black\"" not in svg_text.lower()
+
+
+def test_rgba_sparse_small_transparent_holes_do_not_trace_as_opaque_black(tmp_path: Path) -> None:
+    img = Image.new("RGBA", (400, 400), (0, 0, 0, 0))
+    for y in range(400):
+        for x in range(400):
+            if 0 <= x <= 399 and 0 <= y <= 399:
+                img.putpixel((x, y), (255, 165, 0, 255))
+    # Small sparse transparent holes near the corners/edges (not a wide
+    # transparent margin): vtracer only "keys" transparency when enough of
+    # it falls on a scanline, so a small hole traces as an opaque shape at
+    # whatever color vtracer defaults unkeyed alpha to (observed: black).
+    for cx, cy in [(50, 50), (350, 50), (50, 350), (350, 350), (200, 30)]:
+        for y in range(cy - 8, cy + 8):
+            for x in range(cx - 8, cx + 8):
+                if (x - cx) ** 2 + (y - cy) ** 2 <= 64:
+                    img.putpixel((x, y), (0, 0, 0, 0))
+    src = tmp_path / "sparse_holes.png"
+    img.save(src)
+
+    out = tmp_path / "sparse_holes.svg"
+    convert_image_to_svg(src, out, preset="flat_illustration")
+
+    svg_text = out.read_text(encoding="utf-8")
+    assert "#000000" not in svg_text.upper()
 
 
 def test_over_budget_noisy_image_retries_coarse_and_enforces_hard_cap(tmp_path: Path) -> None:

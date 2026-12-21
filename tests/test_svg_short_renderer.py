@@ -153,6 +153,12 @@ export const SCENES: SvgSceneMap = { s01 };
     assert result.success is False
     assert "wrongProp" in result.error
     assert "scenes.tsx" in result.error
+    # The error must point the agent at the real episode file it can edit,
+    # not the deleted staging path (tsc prints a cwd-relative, forward-slash
+    # path like "projects/_svg_stage_<hex>/episode/scenes.tsx", which must be
+    # remapped back to episode_dir).
+    assert str(episode_dir) in result.error or episode_dir.as_posix() in result.error
+    assert "_svg_stage_" not in result.error
 
     staged_after = list((REMOTION_ROOT / "projects").glob("_svg_stage_*")) if (
         REMOTION_ROOT / "projects"
@@ -265,6 +271,93 @@ export const SCENES: SvgSceneMap = { s01, s02 };
     assert staged_after == []
     assert staging_after == []
     assert not (tmp_path / "work" / "_remotion_tmp").exists()
+
+
+def test_gate1_rejects_clock_driven_animation_and_foreignobject_inside_traced_svg(
+    tmp_path: Path,
+) -> None:
+    episode_dir = tmp_path / "svg_episode"
+    _write(
+        episode_dir / "scenes.tsx",
+        """
+import React from "react";
+import type { SvgSceneMap } from "@svg-kit/host";
+
+export const s01: React.FC<any> = () => <svg />;
+
+export const SCENES: SvgSceneMap = { s01 };
+""",
+    )
+    _write(
+        episode_dir / "traced" / "bad.svg",
+        """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">
+  <style>@keyframes spin { from { transform: rotate(0deg); } }</style>
+  <rect width="10" height="10" style="animation: spin 1s infinite;" />
+  <animate attributeName="x" from="0" to="10" dur="1s" repeatCount="indefinite" />
+  <foreignObject width="10" height="10"><div>html</div></foreignObject>
+</svg>
+""",
+    )
+    timeline = [{"id": "s01", "start_sec": 0.0, "duration_sec": 1.0, "backdrop_svg": "traced/bad.svg"}]
+
+    violations = validate_episode_static(episode_dir, timeline)
+    assert any("bad.svg" in v and "keyframes" in v.lower() for v in violations)
+    assert any("bad.svg" in v and "animation" in v.lower() for v in violations)
+    assert any("bad.svg" in v and "animate" in v.lower() for v in violations)
+    assert any("bad.svg" in v and "foreignobject" in v.lower() for v in violations)
+
+
+def test_gate3_rejects_black_scene_even_with_safezone_guides_composited(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    episode_dir = tmp_path / "svg_episode"
+    _write(
+        episode_dir / "scenes.tsx",
+        """
+import React from "react";
+import type { SvgSceneMap } from "@svg-kit/host";
+
+export const s01: React.FC<any> = () => <svg />;
+
+export const SCENES: SvgSceneMap = { s01 };
+""",
+    )
+    timeline = [{"id": "s01", "start_sec": 0.0, "duration_sec": 1.0}]
+
+    from PIL import Image, ImageDraw
+
+    def fake_run(cmd, cwd=None, env=None, check=None, capture_output=None, text=None, **kwargs):
+        cmd_list = list(cmd)
+        if "still" in cmd_list:
+            out_idx = cmd_list.index("still") + 3
+            out_path = Path(cmd_list[out_idx])
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            # All-black scene content with real SafeZones guide bands composited
+            # on top (matches what SvgShortHost's <SafeZones show /> draws:
+            # top 220px, bottom 420px, right 160px bands at ~50% red alpha).
+            img = Image.new("RGB", (1080, 1920), (0, 0, 0))
+            draw = ImageDraw.Draw(img)
+            draw.rectangle([0, 0, 1080, 220], fill=(127, 0, 0))
+            draw.rectangle([0, 1500, 1080, 1920], fill=(127, 0, 0))
+            draw.rectangle([920, 220, 1080, 1500], fill=(127, 0, 0))
+            img.save(out_path)
+        return subprocess.CompletedProcess(cmd_list, 0, "", "")
+
+    monkeypatch.setattr("subprocess.run", fake_run)
+
+    tool = SvgShortRenderer()
+    result = tool.execute(
+        {
+            "mode": "still_sheet",
+            "episode_dir": str(episode_dir),
+            "timeline": timeline,
+            "output_path": str(tmp_path / "contact_sheet.png"),
+            "work_dir": str(tmp_path / "work"),
+        }
+    )
+
+    assert result.success is False
+    assert "black" in result.error.lower() or "flat" in result.error.lower()
 
 
 def test_tool_registry_discovers_svg_short_renderer() -> None:

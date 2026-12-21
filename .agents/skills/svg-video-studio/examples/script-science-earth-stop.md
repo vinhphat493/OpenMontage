@@ -1,6 +1,6 @@
 # Ziboo Lab — "Nếu Trái Đất ngừng quay?" (Shorts 9:16, ~60s)
 
-Giọng đọc: ElevenLabs "Phu Quy – Kitchen Table Lessons" (nam, giọng Nam, phong cách giải thích khoa học)
+Giọng đọc: `voicestudio_tts` local clone, giọng nam phong cách giải thích khoa học
 
 ## Lời đọc theo cảnh
 
@@ -44,5 +44,5 @@ Tin vui là Trái Đất không dừng. Thủy triều chỉ làm ngày dài th�
 Ghi chú: Toàn bộ kịch bản là giả định khoa học ("what if"), không phải dự báo. Hình bản đồ là minh hoạ tự vẽ, không đúng tỉ lệ thật.
 
 ## Âm thanh
-- Giọng đọc: ElevenLabs, giọng Phu Quy (eleven_v4), 439 credit
-- Nhạc nền: ElevenLabs Music v2.5, ambient không lời 58 giây, 435 credit. Gói Starter cho phép dùng thương mại trực tuyến (không gồm phim, TV, radio, và không phát hành bản nhạc riêng lên nền tảng nhạc streaming). Điều khoản: https://elevenlabs.io/eleven-music-model-specific-terms
+- Giọng đọc: `voicestudio_tts` local clone, 0 credit
+- Nhạc nền: local từ `assets/bgm/`, ambient không lời 58 giây, 0 credit

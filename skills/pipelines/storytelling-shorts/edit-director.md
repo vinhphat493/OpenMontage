@@ -38,7 +38,7 @@ For `hybrid-2d`, trim and normalize each generated video clip (`muse2api_video`)
 
 ## Mode C: `svg-2d` (Video-Only Render via `svg_short_renderer`)
 
-Run `svg_short_renderer` with `mode="render"` (`guides=False`) to produce the video-only `projects/<project>/renders/svg_video.mp4` (`1080x1920 @ 30fps`, `yuv420p`) matching the TTS duration. This is the same 3-Gate-passed episode from `assets`, rendered without audio for now (audio is muxed in `compose`).
+Run `svg_short_renderer` with `mode="render"` (`guides=False`) to produce the video-only `projects/<project>/renders/svg_video.mp4` (`1080x1920 @ 30fps`, `yuv420p`) matching the TTS duration. This is the same 3-Gate-passed episode from `assets`, rendered without audio for now (audio is muxed in `compose`). Pass the same `words` (`projects/<project>/audio/words.json`) used at `assets` so the host burns captions and lip-sync `wordTuples` — omitting it silently renders a captionless, mouth-never-moves video.
 
 ## Quality Gate
 

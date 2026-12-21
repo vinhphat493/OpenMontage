@@ -11,7 +11,6 @@ import time
 from pathlib import Path
 from typing import Any
 
-import vtracer
 from PIL import Image
 
 from tools.base_tool import (
@@ -56,9 +55,45 @@ PRESETS: dict[str, dict[str, Any]] = {
 _SCRIPT_RE = re.compile(r"<script\b.*?</script>", re.IGNORECASE | re.DOTALL)
 _PATH_RE = re.compile(rb"<path\b")
 
+# A magenta vtracer is unlikely to produce from a photographic/illustrated
+# image, used to key out transparent pixels before tracing (see _key_alpha).
+_ALPHA_KEY_COLOR = (255, 0, 255)
 
-def _make_config(params: dict[str, Any]) -> "vtracer.Config":
+
+def _make_config(params: dict[str, Any]) -> Any:
+    import vtracer
+
     return vtracer.Config(**params)
+
+
+def _key_alpha(img: "Image.Image") -> "Image.Image":
+    """Paint every pixel with alpha < 16 as an opaque sentinel color.
+
+    vtracer only reliably keys out transparency when enough of it falls on a
+    scanline; a small or sparse transparent region (a hole, a sticker's thin
+    outline) otherwise traces as an opaque black shape. Painting it a color
+    the image does not otherwise use lets the sentinel's traced <path>
+    elements be stripped after tracing (see _strip_sentinel_paths).
+    """
+    rgba = img.convert("RGBA")
+    pixels = rgba.load()
+    w, h = rgba.size
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = pixels[x, y]
+            if a < 16:
+                pixels[x, y] = (*_ALPHA_KEY_COLOR, 255)
+    return rgba
+
+
+def _strip_sentinel_paths(svg_text: str) -> str:
+    sentinel_hex = "#{:02X}{:02X}{:02X}".format(*_ALPHA_KEY_COLOR)
+    return re.sub(
+        rf'<path\b[^>]*\bfill="{re.escape(sentinel_hex)}"[^>]*/?>(?:</path>)?',
+        "",
+        svg_text,
+        flags=re.IGNORECASE,
+    )
 
 
 def _normalize_svg(svg_text: str, width: int, height: int) -> str:
@@ -102,6 +137,10 @@ def convert_image_to_svg(
                 background = Image.new("RGB", img.size, (255, 255, 255))
                 background.paste(img, mask=img.split()[-1])
                 img = background
+                keyed_alpha = False
+            else:
+                img = _key_alpha(img) if img.mode == "RGBA" else img
+                keyed_alpha = img.mode == "RGBA"
 
             config = _make_config(params)
             svg_text = config.convert_pixels(img.tobytes(), w, h) if img.mode == "RGBA" else config.convert_pixels(
@@ -109,6 +148,8 @@ def convert_image_to_svg(
             )
 
         svg_text = _normalize_svg(svg_text, w, h)
+        if keyed_alpha:
+            svg_text = _strip_sentinel_paths(svg_text)
         svg_bytes_data = svg_text.encode("utf-8")
         svg_bytes = len(svg_bytes_data)
         path_count = len(_PATH_RE.findall(svg_bytes_data))

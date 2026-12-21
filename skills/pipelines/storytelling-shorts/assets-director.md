@@ -50,6 +50,7 @@ muse2api_video.execute({
 svg_short_renderer.execute({
     "mode": "still_sheet",
     "episode_dir": "projects/<project>/svg_episode",
+    "words": aligned_words,  # from projects/<project>/audio/words.json — without this, captions and lip-sync wordTuples are both empty
     "output_path": "projects/<project>/renders/svg_contact_sheet.png",
 })
 ```

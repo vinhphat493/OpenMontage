@@ -48,6 +48,7 @@ _BANNED_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
 ]
 
 _SCRIPT_TAG_RE = re.compile(r"<script\b", re.IGNORECASE)
+_FOREIGN_OBJECT_RE = re.compile(r"<foreignObject\b", re.IGNORECASE)
 _PATH_TAG_RE = re.compile(rb"<path\b")
 
 
@@ -90,6 +91,14 @@ def _scan_svg_file(file_path: Path, max_svg_bytes: int) -> list[str]:
 
     if _SCRIPT_TAG_RE.search(text):
         violations.append(f"{file_path}: contains <script> tag, not allowed")
+
+    if _FOREIGN_OBJECT_RE.search(text):
+        violations.append(f"{file_path}: contains <foreignObject> tag, not allowed")
+
+    for label, pattern in _BANNED_PATTERNS:
+        match = pattern.search(text)
+        if match:
+            violations.append(f"{file_path}: banned token {match.group(0)!r} found")
 
     for url_match in re.finditer(r"https?://[^\s\"'`)]+", text):
         url = url_match.group(0)
@@ -181,11 +190,27 @@ def check_episode_typescript(staged_dir: Path, episode_dir: Path, remotion_dir: 
         return []
 
     output = (proc.stdout or "") + (proc.stderr or "")
-    staged_episode_str = str((staged_dir / "episode").resolve())
+    staged_episode_dir = staged_dir / "episode"
     episode_str = str(episode_dir.resolve())
-    remapped = output.replace(staged_episode_str, episode_str).replace(
-        str((staged_dir / "episode")), str(episode_dir)
-    )
+    episode_posix = episode_dir.resolve().as_posix()
+
+    # tsc prints paths in whichever form is shortest to write for its cwd
+    # (remotion_dir): a cwd-relative, forward-slash path when the staged dir
+    # is under cwd (the normal case), or an absolute path otherwise. Replace
+    # every form so the agent always sees the real, editable episode path.
+    candidates = [
+        str(staged_episode_dir.resolve()),
+        str(staged_episode_dir),
+        staged_episode_dir.resolve().as_posix(),
+    ]
+    try:
+        candidates.append(staged_episode_dir.resolve().relative_to(Path(remotion_dir).resolve()).as_posix())
+    except ValueError:
+        pass
+
+    remapped = output
+    for candidate in candidates:
+        remapped = remapped.replace(candidate, episode_posix).replace(candidate, episode_str)
     return [line for line in remapped.splitlines() if line.strip()]
 
 
@@ -447,12 +472,21 @@ def render_svg_still_sheet(
             subprocess.run(cmd, cwd=remotion_root, env=env, check=True, capture_output=True, text=True, encoding="utf-8", errors="replace")
             entries.append((f"extra ({extra_sec:.1f}s)", extra_sec, still_png))
 
+        # The SafeZones guide bands (top/bottom/right, red @ ~50% alpha) are
+        # always composited on the still, so measuring the whole frame can
+        # never detect a black scene: the bands alone already produce mean
+        # luma / contrast above the thresholds. Measure the safe box only
+        # (x 60-920, y 220-1335, above the caption area) where real scene
+        # content must appear.
+        SAFE_LEFT, SAFE_TOP, SAFE_RIGHT, SAFE_BOTTOM = 60, 220, 920, 1335
+
         checked: list[tuple[str, Path]] = []
         for label, _, still_png in entries:
             with Image.open(still_png) as img:
                 if img.size != (1080, 1920):
                     raise ValueError(f"{still_png}: expected 1080x1920, got {img.size}")
-                gray = img.convert("L")
+                safe_box = img.crop((SAFE_LEFT, SAFE_TOP, SAFE_RIGHT, SAFE_BOTTOM))
+                gray = safe_box.convert("L")
                 stat = ImageStat.Stat(gray)
                 if stat.mean[0] < 5.0:
                     raise ValueError(f"{still_png}: rendered still appears black (mean luma {stat.mean[0]:.2f})")

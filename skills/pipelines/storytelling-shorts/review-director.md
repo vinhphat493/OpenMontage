@@ -17,7 +17,7 @@ Run `ffprobe` on `output/<project>/final.mp4` and verify:
 ### 2. Visual & Caption QA
 
 Sample key frames and inspect:
-- Vietnamese `CaptionOverlay` legibility (diacritics intact, no clipping, inside Shorts safe-zone above `bottomOffset = 340`)
+- Vietnamese `CaptionOverlay` legibility (diacritics intact, no clipping, inside the Shorts safe-zone above `bottomOffset = 340` for `cartoon-3d`/`hybrid-2d`, or `bottomOffset = 420` for `svg-2d` — `SvgShortHost`'s `SAFE.bottom`, per `skills/svg-2d/SKILL.md`)
 - Word-level caption sync against `voice.wav`
 - Smooth scene transitions with zero black frames or audio pops
 

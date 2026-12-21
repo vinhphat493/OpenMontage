@@ -6,8 +6,9 @@ description: Use when asked to make a short vertical video (YouTube Shorts, TikT
 # SVG Video Studio (Remotion, 9:16 Shorts)
 
 Make a finished 1080x1920 MP4 from code: SVG scenes animated frame by frame in Remotion, a sourced
-script, voice-over, captions, music/SFX, and a loudness-normalised render. A runnable starter
-project with reusable components lives in `templates/starter/`.
+script, voice-over, captions, music/SFX, and a loudness-normalised render. Inside `openmontage-cooking`
+the kit is already ported and imported via the `@svg-kit/*` alias (see "Inside the OpenMontage repo"
+below) — there is no standalone starter project to copy.
 
 **Core principle:** the human decides what is said and what is spent; you build everything else,
 check it with your own eyes (rendered stills), and never invent facts, characters or approvals.
@@ -89,7 +90,7 @@ Do these in order. Each step has an artefact; don't start the next step without 
     source folder. Report what was spent (credits) and anything you could not check (e.g. you could
     not listen to the audio: ask the human to listen for extra words, vocals in music, cut-offs).
 
-## Kit quick reference (`templates/starter/src/kit/`)
+## Kit quick reference (`remotion-composer/src/svg/`, via `@svg-kit/*`)
 
 | File | What | Use for |
 |---|---|---|
@@ -138,20 +139,19 @@ production pipeline and component kit they plug into.
 - Characters clipped at frame edges after scaling: re-check stills after any `S`/camera change.
 - Feet below y 1500 after a camera zoom: floor screen y = `CAM.y + (GROUND - CAM.y) * k`.
 - Label over the caption box: keep extra text above y 1335.
-- TTS take with extra syllables or loud tail: `voice_check.py` warns; don't mix it in, tell the human.
+- TTS take with extra syllables or loud tail: listen before mixing it in, tell the human.
 - Music "no vocals" in the prompt is not enough: set instrumental where the tool offers it, then ask
   the human to listen.
 
 ## Inside the OpenMontage repo
 
-The kit is already ported into `remotion-composer/src/svg/` (same names as `templates/starter/src/kit/`,
-fonts via `src/lib/localFonts.ts`) and imported via the `@svg-kit/*` alias. In this repo:
+The kit is already ported into `remotion-composer/src/svg/`, fonts via `src/lib/localFonts.ts`, and
+imported via the `@svg-kit/*` alias. In this repo:
 
 - `svg-2d` episodes never touch `remotion-composer/` directly: author `timeline.json` + `scenes.tsx`
   under `projects/<project>/svg_episode/`, importing kit components from `@svg-kit/*` and rendering
   inside the fixed host shell `SvgShortHost`. `svg_short_renderer` stages the episode and runs the
-  3-Gate QA (`still_sheet`) and full render (`render`). Don't copy the starter project into the repo.
-  Use `templates/starter/` only as a reference or for a standalone video outside this repo.
+  3-Gate QA (`still_sheet`) and full render (`render`).
 - Cooking reels: `CookingShort916Svg` (same props as `CookingShort916` plus `dishTitle`, `steam`, `guides`),
   rendered by `remotion_overlay` with `overlay_style="svg"`.
 - Reference scenes: `SvgScienceDemo`, `SvgStoryDemo`, `SvgCharacterDemo`.

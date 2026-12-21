@@ -68,7 +68,7 @@ p = reach(b, p, false, chestPoint(b, p, 40, -40));       // back hand clasped in
   `look`/`lookY` (-1..1) move pupils, `brows` -1 worried .. 1 angry. Blink is automatic (~every 3 s);
   give each character a different `blinkOffset`.
 - Lip sync: `mouthFromWords(t, voiceStart, words)` with syllable `[start, end]` pairs relative to
-  the clip start. Get them from `tools/voice_check.py` peak times (each peak ≈ one syllable; make
+  the clip start. Get them from the aligned `faster-whisper` word timestamps (each word ≈ one or more syllables; make
   each window ~0.15-0.3 s around the peak). Without audio, `mouthFromSyllables`.
 - Speed effects: `Smear pts={trail(tt => handAt(b, poseAt(tt), true), t, fps)}` only shows when
   the hand moves > `minSpeed` px/frame. Add `ImpactWord`, `Burst`, `Dust`, `shakeAt` on hits/landings.

@@ -19,5 +19,5 @@ local ($0), rồi dựng cảnh, kiểm tra ảnh tĩnh, render và chuẩn hoá
 ## Trong folder
 - `SKILL.md`: quy trình và luật bắt buộc
 - `references/`: khoa học, chuyện có thật, nhân vật, cài đặt và render
-- `templates/starter/`: dự án Remotion chạy được ngay (3 demo, khung xương nhân vật, bộ thành phần, công cụ âm thanh)
+- `scripts/`: công cụ âm thanh local tuỳ chọn (`make_sfx.py`, `finalize.py`)
 - `examples/`: kịch bản và timeline mẫu đã làm
