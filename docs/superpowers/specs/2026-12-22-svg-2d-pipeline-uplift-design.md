@@ -83,6 +83,18 @@ Meanwhile, PR #3 (`origin/svg-uplift`) already proved a working Remotion React 1
 
 ## 5. System Architecture & Component Specifications
 
+### 5.0 Three Supported Input Modes (`Text → SVG` is Primary Default)
+
+`svg-2d` is **Text-to-SVG first** — zero input image is required. All three entry paths converge into the same `SvgShortHost` + 48 kHz local audio pipeline:
+
+| Input From User | How SVG Visuals Are Generated ($0 Cloud Cost) | When `image_to_svg` Runs |
+|---|---|---|
+| **1. Pure Text → SVG + Audio (Default)** | User gives only a topic, prompt, or script (e.g. *"Nếu Trái Đất ngừng quay?"*, *"Kể chuyện ngụ ngôn Cáo & Rùa"*, *"Phân tích sa bàn bóng đá"*, *"Tách lớp chip mới"*). Agent generates `VoiceStudio` TTS + `faster-whisper` word timestamps, then **writes 100% pure vector scenes from text** in `scenes.tsx`: combining `@svg-kit/{science,story,rig,effects}` with bespoke `CodeImage` SVG elements (`<g id="g-..." data-role="object\|part">`, `<path>`, `<linearGradient id="r-...">`, `<clipPath>`, `<use>`) animated per-part from `t` / `interpolate` / `spring`. | **Not required (`traced/` empty).** *(Optional boost: if a text prompt asks for a complex painterly backdrop, agent may optionally generate a base flat illustration locally via `muse2api_image` and trace it with `image_to_svg`.)* |
+| **2. Image (+ Text) → SVG + Audio** | User supplies 1+ images (diagram, sketch, photo, prop) + topic/script. Agent traces detailed backgrounds/props into layered `.svg` via `image_to_svg` (**Level 2**) AND redraws articulated characters, arrows, callouts, and moving parts as semantic `<g>` TSX layers on top (**Level 1**). | Runs on supplied image(s) → `svg_episode/traced/*.svg`. |
+| **3. Reference Video → Blueprint → SVG + Audio** | User supplies a reference video URL or `.mp4`. `blueprint_enricher` extracts pacing, cut timestamps, and `keyframes/`. Vision analysis classifies `visual_style_hint = "svg-2d"` (or `"cooking-svg-overlay"`), generates 10 original Vietnamese concepts (`ideas.json` + `hook_scorer`), and authors a new `svg-2d` episode matching the reference's rhythm, layout grammar, and color palette with 100% original characters/content. | Optional (only if tracing a non-copyrighted environment/prop keyframe helps). |
+
+---
+
 ### 5.1 Fixed Host Shell + Flexible Scene Body (`SvgShortHost` & `@svg-kit/*`)
 
 #### A. What Is Locked in `remotion-composer/src/` (The Fixed Shell — Never Edited Per Video)
@@ -260,7 +272,12 @@ Mandatory in `storytelling-shorts` `assets` stage before `edit`/`compose`:
      - `.agents/skills/svg-video-studio/` (`SKILL.md`, `references/{characters,layout-text-render,science-shorts,true-stories}.md`, `examples/*`, `scripts/{make_sfx.py,finalize.py}`)
      - `.agents/skills/svg-cooking-animation/` (`SKILL.md`, `examples/*`)
    - **Layer 2 (`skills/`):**
-     - `skills/svg-2d/SKILL.md` — OpenMontage Layer 2 entry guide for `svg-2d` mode (`SvgShortHost` contract, Level 1 + Level 2 `image_to_svg` decision table, 3-Gate `still_sheet` rubric, Shorts safe-zone, original-character & sourced-facts hard rules), registered in `skills/INDEX.md`.
+     - `skills/svg-2d/SKILL.md` — OpenMontage Layer 2 entry guide for `svg-2d` mode, covering:
+       - **Pure Text → SVG authoring rules** distilled from the Qwen-SVG research doc (`CodeImage` semantic grouping `<g id="g-..." data-role="object|part">`, `<linearGradient id="r-...">`, `<use>` instancing, `<path>` stroke-dashoffset write-on, and genre beat templates: storytelling/fables, history, comedy skit, science/"what if", tactical sports board, infographic/process cycle, AI UI simulation, exploded-view tech),
+       - `SvgShortHost` & `@svg-kit/*` contract,
+       - Level 1 (pure code SVG) + Level 2 (`image_to_svg`) decision table,
+       - 3-Gate `still_sheet` visual QA rubric, Shorts safe-zone, and original-character / sourced-facts hard rules.
+     - Registered in `skills/INDEX.md`.
    - **Developer Guide:**
      - `svg-guide.md` under `docs/` — updated for Windows PowerShell 5.1, `SvgShortHost`, `svg_short_renderer`, `image_to_svg`, and `CookingShort916Svg`.
 
