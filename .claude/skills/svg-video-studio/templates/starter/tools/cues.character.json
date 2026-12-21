@@ -1,0 +1,13 @@
+{
+  "duration": 4.0,
+  "seed": 7,
+  "cues": [
+    {"t": 0.0, "type": "pluck_loop", "dur": 4.0, "bpm": 112, "root": 262, "gain": 0.16},
+    {"t": 0.30, "type": "step", "gain": 0.35, "pan": -0.5},
+    {"t": 0.72, "type": "step", "gain": 0.37, "pan": -0.3},
+    {"t": 1.12, "type": "step", "gain": 0.38, "pan": -0.1},
+    {"t": 1.32, "type": "pop", "gain": 0.5},
+    {"t": 1.62, "type": "whoosh", "dur": 0.3, "gain": 0.25},
+    {"t": 3.0, "type": "sparkle", "gain": 0.3, "pan": 0.2}
+  ]
+}

@@ -217,3 +217,61 @@ def test_remotion_overlay_execute_surfaces_called_process_error_stderr(
     )
     assert res.success is False
     assert res.error and "remotion render stderr boom" in res.error
+
+
+def test_build_overlay_props_adds_svg_fields_only_when_given() -> None:
+    scenes = [{"start_sec": 0.0, "duration_sec": 2.0, "step_label": "Phi thơm tỏi", "ingredients": []}]
+    plain = build_overlay_props("_staging/a.mp4", scenes, "vi", fps=30)
+    assert "dishTitle" not in plain and "steam" not in plain
+
+    svg = build_overlay_props(
+        "_staging/a.mp4",
+        scenes,
+        "vi",
+        fps=30,
+        dish_title="  Trứng ốp la ",
+        steam={"x": 540, "y": 980, "scale": 1.2},
+    )
+    assert svg["dishTitle"] == "Trứng ốp la"
+    assert svg["steam"] == {"x": 540.0, "y": 980.0, "scale": 1.2}
+
+    with pytest.raises(ValueError, match="steam"):
+        build_overlay_props("_staging/a.mp4", scenes, "vi", steam={"x": 540})
+
+
+def test_render_svg_style_uses_svg_composition(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    remotion_dir = tmp_path / "remotion-composer"
+    (remotion_dir / "public").mkdir(parents=True)
+    src = tmp_path / "input.mp4"
+    src.write_bytes(b"mp4data")
+    captured: dict[str, object] = {}
+
+    def fake_run(cmd, cwd, check, capture_output, text, **kwargs):
+        captured["cmd"] = cmd
+        props_arg = next(a for a in cmd if str(a).startswith("--props="))
+        captured["props"] = json.loads(Path(props_arg.split("=", 1)[1]).read_text(encoding="utf-8"))
+        return subprocess.CompletedProcess(cmd, 0, "", "")
+
+    monkeypatch.setattr("shutil.which", lambda name: "/usr/bin/npx" if name == "npx" else None)
+    monkeypatch.setattr("subprocess.run", fake_run)
+
+    render_cooking_overlay(
+        src,
+        [{"start_sec": 0.0, "duration_sec": 2.0, "step_label": "Đổ trứng", "ingredients": ["3 quả trứng"]}],
+        "vi",
+        tmp_path / "out.mp4",
+        remotion_dir=remotion_dir,
+        overlay_style="svg",
+        dish_title="Trứng ốp la",
+    )
+    cmd = captured["cmd"]
+    assert isinstance(cmd, list)
+    assert "CookingShort916Svg" in cmd and "CookingShort916" not in cmd
+    assert captured["props"]["dishTitle"] == "Trứng ốp la"
+
+
+def test_render_rejects_unknown_overlay_style(tmp_path: Path) -> None:
+    src = tmp_path / "input.mp4"
+    src.write_bytes(b"mp4data")
+    with pytest.raises(ValueError, match="overlay_style"):
+        render_cooking_overlay(src, [], "vi", tmp_path / "out.mp4", overlay_style="neon")
