@@ -559,21 +559,39 @@ def render_svg_short(
         props_path = staging_token_dir / "props.json"
         props_path.write_text(json.dumps(props, ensure_ascii=False, indent=2), encoding="utf-8")
 
+        remotion_output = remotion_tmp / "remotion_render.mp4"
         cmd = [
             npx_path,
             "remotion",
             "render",
             str((staged_dir / "entry.tsx").resolve()),
             COMPOSITION_ID,
-            str(output_path.resolve()),
+            str(remotion_output),
             f"--props={props_path.resolve()}",
             "--codec=h264",
-            "--pixel-format=yuv420p",
             "--crf=20",
             *(["--audio-codec=aac"] if audio_rel else []),
             *_remotion_cli_extra_args(),
         ]
         subprocess.run(cmd, cwd=remotion_root, env=env, check=True, capture_output=True, text=True, encoding="utf-8", errors="replace")
+
+        # Remotion/libx264 can emit full-range yuvj420p for SVG-sourced frames;
+        # force MPEG-range yuv420p so downstream players/encoders get a
+        # standard pixel format, matching every other renderer in this repo.
+        ffmpeg_path = shutil.which("ffmpeg")
+        if not ffmpeg_path:
+            raise RuntimeError("ffmpeg executable not found on PATH.")
+        remux_cmd = [
+            ffmpeg_path, "-y",
+            "-i", str(remotion_output),
+            "-vf", "scale=in_range=full:out_range=tv,format=yuv420p",
+            "-color_range", "tv",
+            "-c:v", "libx264",
+            "-crf", "20",
+            *(["-c:a", "copy"] if audio_rel else []),
+            str(output_path.resolve()),
+        ]
+        subprocess.run(remux_cmd, check=True, capture_output=True, text=True, encoding="utf-8", errors="replace")
     finally:
         shutil.rmtree(staged_dir, ignore_errors=True)
         shutil.rmtree(staging_token_dir, ignore_errors=True)
