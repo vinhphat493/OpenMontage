@@ -35,6 +35,11 @@ import { ScienceDemo } from "./svg/demos/ScienceDemo";
 import { StoryDemo } from "./svg/demos/StoryDemo";
 import { CharacterDemo } from "./svg/demos/CharacterDemo";
 import svgScienceTimings from "./svg/demos/science.timings.json";
+import {
+  SvgShortHost,
+  SvgShortHostProps,
+  calculateSvgShortHostMetadata,
+} from "./SvgShortHost";
 
 // ---------------------------------------------------------------------------
 // Theme System — prevents every video from looking like dark fintech
@@ -397,6 +402,24 @@ export const Root: React.FC = () => {
         width={1080}
         height={1920}
         defaultProps={{ guides: false }}
+      />
+      {/* Fixed host shell preview; staged svg-2d episodes bind SCENES via createSvgShortHostComponent(). */}
+      <Composition
+        id="SvgShortHost"
+        component={SvgShortHost}
+        durationInFrames={150}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={{
+          timeline: [],
+          words: [],
+          captionsEnabled: true,
+          guides: false,
+          fps: 30,
+          durationInFrames: 150,
+        } as SvgShortHostProps}
+        calculateMetadata={calculateSvgShortHostMetadata}
       />
       <Composition
         id="EndTag"
