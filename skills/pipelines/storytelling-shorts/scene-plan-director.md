@@ -31,6 +31,7 @@ Run `faster-whisper` transcription on `voice.wav` and validate word-level timest
 Map the aligned beats into `10–16` scenes whose durations sum to the exact `voice.wav` duration (plus optional `0.5–1.5s` tail pad):
 - **`cartoon-3d` mode:** First inspect `cartoon3d-composer/src/engine/library/catalog.json` (Lookup-First Asset Library) to reuse existing `.glb` or procedural `assetId`s. Specify per-shot `StoryShort3D` plan (`story_spec.json` with `worldPreset` / `customSetId`, `lightingPreset`, `shots[].props[]`, camera recipe, `Stickman3D` action/expression, `vfxEvents`, and `sfx_cues`; legacy `DioramaShort` / `PaintedShort` / `CourtPBRShort` remains available for single-scene tests).
 - **`hybrid-2d` mode:** Specify per-scene `asset_type` (`image` or `video`), `duration_sec`, `sfx_cues`, and **100% English visual prompts** (Dual-Language Rule: every prompt sent to `muse2api_image` / `muse2api_video` MUST be written in English, even though the narration is Vietnamese).
+- **`svg-2d` mode:** Map the `10–16` aligned beats into `svg-2d` scene plans specifying, per scene, the kit family (`science` | `story` | `rig` | `custom`), whether a Level-2 `image_to_svg` traced backdrop/prop is used, and `sfx_cues`. Each scene will later be rendered inside `SvgShortHost` and must pass `svg_short_renderer`'s 3-Gate QA before full render.
 
 ### 4. Quality Gate
 

@@ -67,6 +67,7 @@ def test_storytelling_manifest_loads_and_validates() -> None:
     mode_names = [m["name"] for m in manifest.get("production_modes", [])]
     assert "cartoon-3d" in mode_names
     assert "hybrid-2d" in mode_names
+    assert "svg-2d" in mode_names
 
 
 def test_storytelling_manifest_stage_order_and_approval_gates() -> None:
@@ -121,6 +122,9 @@ def test_storytelling_manifest_tools_declared_and_registered() -> None:
     assert {"title_scorer", "muse2api_image", "thumbnail_compositor"}.issubset(
         get_stage_tools(manifest, "publish")
     )
+    assert {"image_to_svg", "svg_short_renderer"}.issubset(get_stage_tools(manifest, "assets"))
+    assert "svg_short_renderer" in get_stage_tools(manifest, "edit")
+    assert "svg_short_renderer" in get_stage_tools(manifest, "compose")
 
     all_declared = set(get_required_tools(manifest))
     for stage in EXPECTED_STAGES:
@@ -163,6 +167,7 @@ def test_director_skills_contain_required_contracts() -> None:
         "visual_mode_selection",
         "cartoon-3d",
         "hybrid-2d",
+        "svg-2d",
         "voicestudio_tts",
     ):
         assert token in contents["idea"], f"idea-director.md missing {token!r}"
@@ -180,6 +185,8 @@ def test_director_skills_contain_required_contracts() -> None:
         "10–16",
         "English",
         "hybrid-2d",
+        "svg-2d",
+        "svg_short_renderer",
     ):
         assert token in contents["scene_plan"], (
             f"scene-plan-director.md missing {token!r}"
@@ -193,6 +200,10 @@ def test_director_skills_contain_required_contracts() -> None:
         "muse2api_video",
         "<= 2",
         "English",
+        "svg-2d",
+        "image_to_svg",
+        "svg_short_renderer",
+        "svg_contact_sheet.png",
     ):
         assert token in contents["assets"], f"assets-director.md missing {token!r}"
 
@@ -203,6 +214,8 @@ def test_director_skills_contain_required_contracts() -> None:
         "REMOTION_TMP",
         "swangle",
         "render_runtime_selection",
+        "svg-2d",
+        "svg_short_renderer",
     ):
         assert token in contents["edit"], f"edit-director.md missing {token!r}"
 
@@ -217,6 +230,8 @@ def test_director_skills_contain_required_contracts() -> None:
         "concat_scenes",
         "concat_scenes_safe",
         "final.mp4",
+        "svg-2d",
+        "svg_short_renderer",
     ):
         assert token in contents["compose"], f"compose-director.md missing {token!r}"
 
@@ -245,3 +260,4 @@ def test_skills_index_registers_storytelling_and_cartoon3d() -> None:
     index_text = (REPO_ROOT / "skills" / "INDEX.md").read_text(encoding="utf-8")
     assert "cartoon-3d/SKILL.md" in index_text
     assert "pipelines/storytelling-shorts/" in index_text
+    assert "svg-2d/SKILL.md" in index_text

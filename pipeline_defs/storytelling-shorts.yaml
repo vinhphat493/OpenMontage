@@ -3,10 +3,12 @@ version: "1.0"
 description: >
   Audio-first vertical 9:16 Vietnamese storytelling shorts pipeline powered by
   local VoiceStudio clone TTS + faster-whisper word-level alignment, supporting
-  two visual modes: cartoon-3d (cartoon3d-composer React 19 + Three.js + R3F v9
-  + n8ao, default --gl angle) and hybrid-2d (Character Sheet + muse2api_image /
-  muse2api_video + Remotion StoryShort916), plus short_audio_mixer (48kHz stereo)
-  and 2-phase YouTube Shorts packaging. Zero paid cloud APIs.
+  three visual modes: cartoon-3d (cartoon3d-composer React 19 + Three.js + R3F v9
+  + n8ao, default --gl angle), hybrid-2d (Character Sheet + muse2api_image /
+  muse2api_video + Remotion StoryShort916), and svg-2d (SvgShortHost + @svg-kit/*
+  animated SVG via svg_short_renderer, optional image_to_svg Level-2 backdrops),
+  plus short_audio_mixer (48kHz stereo) and 2-phase YouTube Shorts packaging.
+  Zero paid cloud APIs.
 category: custom
 stability: beta
 default_checkpoint_policy: guided
@@ -56,6 +58,26 @@ production_modes:
       - Illustrated narrative reels and character-driven visual stories
       - Cinematic 2D/anime storytelling with custom English-only scene prompts
 
+  - name: svg-2d
+    description: >
+      Code-driven animated-SVG shorts rendered through the fixed host shell
+      SvgShortHost (@svg-kit/*), with mandatory 3-Gate QA (svg_short_renderer)
+      before any full render. Text-to-SVG by default; optional Level-2
+      image_to_svg tracing for reference-image or reference-video backdrops.
+    required_tools:
+      - voicestudio_tts
+      - svg_short_renderer
+      - short_audio_mixer
+    optional_tools:
+      - image_to_svg
+      - muse2api_image
+      - hook_scorer
+      - title_scorer
+      - thumbnail_compositor
+    best_for:
+      - Science/"what if" explainers, infographics, true-story silhouettes
+      - 2D rigged cartoon skits and vector-styled reference videos
+
 orchestration:
   mode: stage-by-stage
   budget_default_usd: 0.0
@@ -79,6 +101,7 @@ required_skills:
   - pipelines/storytelling-shorts/review-director
   - pipelines/storytelling-shorts/publish-director
   - cartoon-3d/SKILL
+  - svg-2d/SKILL
   - core/youtube-packaging
   - core/subtitle-sync
   - meta/reviewer
@@ -170,9 +193,13 @@ stages:
     optional_tools:
       - muse2api_image
       - muse2api_video
+      - image_to_svg
+      - svg_short_renderer
     tools_available:
       - muse2api_image
       - muse2api_video
+      - image_to_svg
+      - svg_short_renderer
     checkpoint_required: true
     human_approval_default: true
     review_focus:
@@ -194,8 +221,10 @@ stages:
       - edit_decisions
     optional_tools:
       - cartoon3d_renderer
+      - svg_short_renderer
     tools_available:
       - cartoon3d_renderer
+      - svg_short_renderer
     checkpoint_required: true
     human_approval_default: false
     review_focus:
@@ -221,10 +250,12 @@ stages:
     optional_tools:
       - story_short_renderer
       - cartoon3d_renderer
+      - svg_short_renderer
     tools_available:
       - short_audio_mixer
       - story_short_renderer
       - cartoon3d_renderer
+      - svg_short_renderer
     checkpoint_required: true
     human_approval_default: false
     review_focus:

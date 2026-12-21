@@ -11,6 +11,7 @@ Read `render_runtime` from `brief.metadata` / `decision_log`:
   - **`cartoon-3d`:** For `StoryShort3D`, pass `audio_path="projects/<project>/assets/audio/final_mix.m4a"` directly to `cartoon3d_renderer(mode="render_story")` (or FFmpeg-mux the rendered video-only `StoryShort3D` MP4 with `final_mix.m4a`) -> `output/<project>/final.mp4`. For legacy per-scene `render_scene` clips, run `mode="concat_scenes"` (`concat_scenes_safe`) then mux `final_mix.m4a`.
   - **`hybrid-2d`:** Composite scenes, `words.json` Vietnamese word-level captions, and mixed audio (`projects/<project>/audio/final_mix.m4a`) through Remotion `StoryShort916` via `story_short_renderer` -> `output/<project>/final.mp4`.
 - **`render_runtime = "hyperframes"`:** If the user explicitly selected `HyperFrames` at `idea`, render the HTML/GSAP composition with the mixed `48kHz` stereo audio (`projects/<project>/audio/final_mix.m4a`) to `output/<project>/final.mp4` (note: `DioramaShort`/`StoryShort916` parity requires custom HTML/Three.js scenes).
+  - **`svg-2d`:** Mux the video-only `projects/<project>/renders/svg_video.mp4` (from `edit`) with `final_mix.m4a` via FFmpeg `-c:v copy -c:a copy`, or re-run `svg_short_renderer` (`mode="render"`) with `audio_path="projects/<project>/audio/final_mix.m4a"` for a single-pass frame-exact-caption render -> `output/<project>/final.mp4`.
 
 ## Process
 
@@ -55,6 +56,12 @@ story_short_renderer.execute({
     "captions_enabled": True,
     "output_path": "output/<project>/final.mp4",
 })
+```
+
+- **`svg-2d`:** FFmpeg-mux `svg_video.mp4` + `final_mix.m4a` -> `output/<project>/final.mp4`:
+
+```powershell
+ffmpeg -y -i projects/<project>/renders/svg_video.mp4 -i projects/<project>/audio/final_mix.m4a -map 0:v:0 -map 1:a:0 -c:v copy -c:a copy -shortest -movflags +faststart output/<project>/final.mp4
 ```
 
 ### 3. Quality Gate

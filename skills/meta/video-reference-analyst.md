@@ -443,6 +443,11 @@ Inspect the extracted images in `blueprints/<ref-slug>/keyframes/` and update `b
 - `content_analysis.hook_technique`
 - `metadata.text_timing.has_on_screen_text` — **explicitly mark as Vision inference** (never fabricate as deterministic tool output)
 - `replication_guidance` (`key_elements_to_replicate`, `creative_differentiation_seeds`)
+- `metadata.visual_style_hint` — classify the reference's visual style from the keyframes:
+  - `"svg-2d"`: 2D flat-vector art, animated infographics/charts/maps, kinetic diagrams, silhouettes, or 2D cutout/rigged cartoon characters.
+  - `"cartoon-3d"`: 3D stylized diorama, stickman-3D, cel-3D, or PBR stages.
+  - `"hybrid-2d"`: detailed AI-illustrated anime/painterly stills or cinematic 2D video clips.
+  - `"cooking-svg-overlay"`: cooking ASMR reference uses animated hand-drawn/write-on titles, badges, or vector stickers over real food footage.
 
 ### 3. Generate 10 Original Vietnamese Scripts (`blueprints/<ref-slug>/ideas.json`)
 
@@ -467,5 +472,7 @@ Read `metadata.speech_ratio` / `metadata.routing_decision` from `video_analysis_
 - `< 0.10` → route to `cooking-asmr`
 - `0.10 – 0.35` → **ask user** whether to route to `cooking-asmr` or `storytelling-shorts`
 - `> 0.35` → route to `storytelling-shorts`
+
+Carry `metadata.visual_style_hint` into the target pipeline's `idea` stage so it pre-populates the recommended choice (still present all options and get explicit approval, per each pipeline's idea-director): `"svg-2d"` -> recommend `visual_mode: "svg-2d"` (`storytelling-shorts`); `"cartoon-3d"` -> recommend `visual_mode: "cartoon-3d"`; `"hybrid-2d"` -> recommend `visual_mode: "hybrid-2d"`; `"cooking-svg-overlay"` -> recommend `overlay_style: "svg"` (`cooking-asmr`). 100% original characters and Vietnamese scripts are still required — zero visual cloning of the reference's cast.
 
 Mark the chosen entry in `blueprints/<ref-slug>/ideas.json` as `status: "in_progress"` when entering the pipeline, and update it to `status: "produced"` upon completion.

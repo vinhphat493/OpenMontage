@@ -36,6 +36,10 @@ Before finalizing the brief, you **MUST** explicitly ask the user which text ove
 
 Never guess `text_overlay_mode` silently. Wait for or confirm the user's explicit selection and store it in `brief.metadata.text_overlay_mode`.
 
+### 1b. Optional `overlay_style` Choice
+
+Alongside `text_overlay_mode`, the user may optionally choose `overlay_style` (`"card"` default | `"svg"`): `"card"` renders the plain `CookingShort916` step/ingredient cards; `"svg"` renders animated write-on dish title, drawn step badge, staggered ingredient ticks, and optional pan steam via `CookingShort916Svg` (`skills/svg-2d/SKILL.md`, `.agents/skills/svg-cooking-animation/SKILL.md`). Default to `"card"` when the user does not ask for the animated look. Store the choice in `brief.metadata.overlay_style`.
+
 ### 2. Lock Dish Concept & Vertical `9:16` Visual Style
 
 Define and confirm:

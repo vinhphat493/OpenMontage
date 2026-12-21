@@ -2,18 +2,19 @@
 
 ## When To Use
 
-You are starting an audio-first vertical `9:16` Vietnamese storytelling short (`storytelling-shorts`). This pipeline produces `45–90s` (`1080x1920 @ 30fps`, `48kHz` stereo) narrated shorts with local VoiceStudio clone TTS (`voicestudio_tts`), `faster-whisper` word-level alignment, and either deterministic 3D stages (`cartoon-3d`, default) or Character Sheet 2D scenes (`hybrid-2d`).
+You are starting an audio-first vertical `9:16` Vietnamese storytelling short (`storytelling-shorts`). This pipeline produces `45–90s` (`1080x1920 @ 30fps`, `48kHz` stereo) narrated shorts with local VoiceStudio clone TTS (`voicestudio_tts`), `faster-whisper` word-level alignment, and one of three visual modes: deterministic 3D stages (`cartoon-3d`, default), Character Sheet 2D scenes (`hybrid-2d`), or code-driven animated SVG (`svg-2d`).
 
 Your job in this stage is to lock the story concept, present and log `visual_mode_selection`, lock the VoiceStudio clone voice and `bgm_mood`, and present both composition runtimes and authoring modes before any script or generation begins.
 
-## Visual Mode Selection (MANDATORY — `cartoon-3d` default vs `hybrid-2d`)
+## Visual Mode Selection (MANDATORY — `cartoon-3d` default vs `hybrid-2d` vs `svg-2d`)
 
-Present both `production_modes` to the user and recommend **`cartoon-3d` (default, `--gl angle`)**:
+Present all three `production_modes` to the user and recommend **`cartoon-3d` (default, `--gl angle`)**:
 
 - **`cartoon-3d` (Default, `--gl angle`):** Renders stylized 3D diorama (`DioramaShort`), cel/toon (`PaintedShort`), or PBR courtroom (`CourtPBRShort`) stages with 2D paper-cutout characters and built-in Vietnamese `CaptionOverlay` in `cartoon3d-composer/`. Zero `muse2api` image/video latency, deterministic frame-exact rendering, and verified GPU-accelerated `--gl angle` render path.
 - **`hybrid-2d`:** Generates an English-only Character Sheet + scene stills/clips via `muse2api_image` / `muse2api_video` and composites them in Remotion `StoryShort916`. Best when the story demands illustrated 2D anime/cinematic art rather than stylized 3D stages.
+- **`svg-2d`:** Code-driven animated SVG via `SvgShortHost` + `@svg-kit/*`, rendered by `svg_short_renderer` with mandatory 3-Gate QA. Best for science/"what if" explainers, infographics, true-story silhouettes, and 2D rigged cartoon skits or vector-styled reference videos. See `skills/svg-2d/SKILL.md`.
 
-Record a `visual_mode_selection` entry in `decision_log` with both `cartoon-3d` and `hybrid-2d` in `options_considered`.
+Record a `visual_mode_selection` entry in `decision_log` with `cartoon-3d`, `hybrid-2d`, and `svg-2d` all in `options_considered`.
 
 ## Runtime Selection & Composition Mode (MANDATORY)
 
@@ -52,7 +53,7 @@ Also present and log `composition_mode` in `decision_log` (`category: "compositi
 ### 3. Build `brief` & `decision_log`
 
 Store in `brief.metadata`:
-- `visual_mode` (`"cartoon-3d"` | `"hybrid-2d"`, default `"cartoon-3d"`)
+- `visual_mode` (`"cartoon-3d"` | `"hybrid-2d"` | `"svg-2d"`, default `"cartoon-3d"`)
 - `style_card` (for `cartoon-3d`: `"diorama"` | `"painted"` | `"pbr"`)
 - `voice` (VoiceStudio clone voice id)
 - `bgm_mood`

@@ -2,7 +2,9 @@
 
 ## When To Use
 
-You have an approved `brief` locking `visual_mode` (`cartoon-3d` or `hybrid-2d`), VoiceStudio `voice`, and `bgm_mood`. Your job is to write a Vietnamese storytelling script targeting `45–90` seconds of spoken audio, score 3 hook candidates with `hook_scorer`, and get human approval on the final script and selected hook.
+You have an approved `brief` locking `visual_mode` (`cartoon-3d`, `hybrid-2d`, or `svg-2d`), VoiceStudio `voice`, and `bgm_mood`. Your job is to write a Vietnamese storytelling script targeting `45–90` seconds of spoken audio, score 3 hook candidates with `hook_scorer`, and get human approval on the final script and selected hook.
+
+When `visual_mode == "svg-2d"`: every number, date, or historical/scientific claim that will appear on screen or in narration needs a row in `script.metadata.sources` (`claim | value used | source URL`), and any "Nếu như" / "what if" hypothesis is marked `"GIẢ ĐỊNH"` on screen and in narration — see `skills/svg-2d/SKILL.md`.
 
 ## Process
 

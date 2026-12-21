@@ -30,6 +30,10 @@ If `style_blueprint.json` does not exist, proceed cleanly using `brief.metadata.
 - **HARD LIMIT: Every single scene MUST have `duration_sec <= 10s`** (recommended `3s–8s` per scene). `muse-video` (`muse2api_video`) supports `1–10s` per clip and `cooking_editor` rejects any clip with `duration_sec > 10.0`.
 - Compute `start_sec` cumulatively for every scene so `remotion_overlay` and `cooking_audio_mixer` stay frame-accurate.
 
+### 2b. Carry Forward `overlay_style`, `dish_title`, and `steam`
+
+Carry `brief.metadata.overlay_style` (`"card"` default | `"svg"`) into `scene_plan.metadata`. When `overlay_style == "svg"`, also carry the dish title string (`dish_title`) and, if the user wants a steam effect on a hero shot, its approximate screen position (`steam: {"x": ..., "y": ...}`) — these pass through to `remotion_overlay` at `compose`.
+
 ### 3. Plan Audio Layer Metadata (`sfx_cues`, `bgm_mood`, `keep_clip_audio`)
 
 For the timeline and each scene:
