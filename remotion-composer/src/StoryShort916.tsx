@@ -11,6 +11,9 @@ import {
   useCurrentFrame,
 } from "remotion";
 import { CaptionOverlay, WordCaption } from "./components/CaptionOverlay";
+import { loadBeVietnamPro } from "./lib/localFonts";
+
+loadBeVietnamPro();
 
 export type StorySceneKind = "image" | "video";
 
