@@ -218,10 +218,9 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
                   height: "100%",
                   backgroundColor: color,
                   borderRadius,
-                  transition:
-                    animationStyle === "step"
-                      ? "width 0.15s ease"
-                      : undefined,
+                  // No CSS transition: Remotion captures each frame independently, so a
+                  // wall-clock transition renders as random half-way widths. "step" jumps
+                  // are already computed per frame above.
                 }}
               />
             )}
