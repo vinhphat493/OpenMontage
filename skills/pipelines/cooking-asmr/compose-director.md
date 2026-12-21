@@ -50,6 +50,7 @@ Call `remotion_overlay` (`render_cooking_overlay`):
 - `text_overlay_mode`: Locked mode from `brief.metadata.text_overlay_mode` (`"vi"` | `"en"` | `"none"`)
 - `fps`: `30`
 - `output_path`: `output/<project>/final.mp4`
+- `overlay_style` (optional): `"card"` (default, static `CookingShort916` card) or `"svg"` (animated SVG overlays, `CookingShort916Svg`: written-on dish title, drawn step badge, ingredients ticked off one by one). Use `"svg"` only when the brief asks for animated overlays; with `"svg"` you may also pass `dish_title` (the approved dish name) and `steam` (`{x, y, scale?}` in 1080x1920 px, just above the pan, checked on a still first). See `docs/svg-guide.md`.
 
 Note: When `text_overlay_mode == "none"`, `remotion_overlay` performs a direct copy to `output/<project>/final.mp4` without launching Remotion; when `"vi"` or `"en"`, it stages media safely and renders `CookingShort916` at `1080x1920 @ 30fps` (`h264` + `aac`).
 

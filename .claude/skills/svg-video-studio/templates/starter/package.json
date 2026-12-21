@@ -1,0 +1,23 @@
+{
+  "name": "svg-video-starter",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "still:science": "remotion still src/index.ts ScienceDemo out/science.png --frame=150",
+    "still:story": "remotion still src/index.ts StoryDemo out/story.png --frame=100",
+    "still:character": "remotion still src/index.ts CharacterDemo out/character.png --frame=60",
+    "render:science": "remotion render src/index.ts ScienceDemo out/science.mp4 --codec=h264 --crf=20",
+    "render:story": "remotion render src/index.ts StoryDemo out/story.mp4 --codec=h264 --crf=20",
+    "render:character": "remotion render src/index.ts CharacterDemo out/character.mp4 --codec=h264 --crf=20",
+    "sfx": "python tools/make_sfx.py tools/cues.character.json public/sfx-character.wav",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.550",
+    "@types/react": "^18.3.33",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "4.0.550",
+    "typescript": "^5.9.3"
+  }
+}
