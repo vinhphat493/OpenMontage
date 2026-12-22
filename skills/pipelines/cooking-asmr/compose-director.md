@@ -24,6 +24,7 @@ This pipeline routes through `render_runtime="remotion"` (using `remotion_overla
 ### 1. Select BGM & Mix Audio (`48kHz stereo`)
 
 1. Read `bgm_mood` and `text_overlay_mode` from `brief.metadata` (`brief.metadata.bgm_mood`, `brief.metadata.text_overlay_mode`), and read `total_duration`, `edited_video_path`, and `base_audio_path` from `edit_decisions.metadata` (`edit_decisions.metadata.total_duration`, `edit_decisions.metadata.edited_video_path`, `edit_decisions.metadata.base_audio_path`).
+   - **When `bgm_mood` is `"none"` (default):** skip steps 2–4. Run `short_audio_mixer` with `total_duration`, `base_audio_path`, `keep_clip_audio: True`, any user-supplied `sfx_cues`, and the same `output_path`; pass no `mood` or `bgm_path` (`cooking_audio_mixer` requires a BGM track). If there is no `base_audio_path`, stop and ask the user for music.
 2. Pick a deterministic local BGM track using `select_bgm(bgm_mood, "assets/bgm")` (or pass `mood` + `bgm_root="assets/bgm"` directly to `cooking_audio_mixer`).
 3. Run `cooking_audio_mixer` (`mix_cooking_audio`) with:
    - `total_duration`: `edit_decisions.metadata.total_duration`
@@ -60,6 +61,6 @@ Write `render_report` pointing to `output/<project>/final.mp4` and checkpoint `c
 
 ### 5. Quality Gate
 
-- `select_bgm()` and `cooking_audio_mixer` produced `48kHz` stereo audio matching timeline duration.
+- `select_bgm()` and `cooking_audio_mixer` (or `short_audio_mixer` when `bgm_mood` is `"none"`) produced `48kHz` stereo audio matching timeline duration.
 - Audio muxed cleanly with `edited_video.mp4`.
 - `remotion_overlay` produced `output/<project>/final.mp4` in the approved `text_overlay_mode` (`vi` | `en` | `none`).

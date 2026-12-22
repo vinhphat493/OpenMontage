@@ -108,7 +108,7 @@ stages:
     review_focus:
       - 6-12 scenes totaling 30-60s, with every scene duration_sec <= 10s
       - Optional style_blueprint.json applied when present
-      - sfx_cues, bgm_mood, and per-scene keep_clip_audio (default false) defined
+      - sfx_cues, bgm_mood, and per-scene keep_clip_audio (default true when bgm_mood is none) defined
       - Every muse-video prompt explicitly specifies clean audio (no BGM/voiceover)
     success_criteria:
       - Schema-valid scene_plan artifact with 6-12 scenes (total 30-60s, max 10s/scene)
@@ -179,11 +179,12 @@ stages:
       - remotion_overlay
     tools_available:
       - cooking_audio_mixer
+      - short_audio_mixer
       - remotion_overlay
     checkpoint_required: true
     human_approval_default: false
     review_focus:
-      - BGM picked via select_bgm() and mixed at 48kHz stereo via cooking_audio_mixer
+      - Audio mixed at 48kHz stereo via cooking_audio_mixer (BGM from select_bgm()) or short_audio_mixer (bgm_mood none)
       - Proper branch selected (BGM-only vs foreground ducking with SFX/base_audio)
       - Audio muxed cleanly and Remotion CookingShort916 overlay rendered for mode (vi/en/none)
       - output/<project>/final.mp4 exists and passes initial technical checks

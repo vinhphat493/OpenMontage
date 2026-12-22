@@ -21,7 +21,7 @@ Run `ffprobe` on `output/<project>/final.mp4` (`-v error -show_format -show_stre
 - **Resolution**: `1080x1920` (`width == 1080`, `height == 1920`)
 - **Frame rate**: `30fps` (`r_frame_rate` / `avg_frame_rate` resolves to `30/1`)
 - **Audio stream**: present, `48kHz` (`sample_rate == 48000`), `stereo` (`channels == 2`)
-- **Duration**: within `30–60s` (`30.0 <= duration_sec <= 60.0`) and matching planned timeline
+- **Duration**: within `30–60s` (`30.0 <= duration_sec <= 60.0`) and matching planned timeline and `brief.metadata.target_duration_sec` (±3s)
 - **Container / Pixel format**: `h264`, `yuv420p`, `aac`, non-empty file
 
 If any check fails, fail review (`status: "revise"` or `"fail"`), report exact `ffprobe` mismatch, and route back to `edit` or `compose` before presenting to the user.
@@ -31,7 +31,7 @@ If any check fails, fail review (`status: "revise"` or `"fail"`), report exact `
 Sample at least 4 frames across opening, prep, cooking climax, and plating (`ffmpeg`) and review:
 - **Visual quality**: Appetizing vertical `9:16` framing, no black opening frame, no clipped crops or generation artifacts.
 - **Rhythm & pacing**: Smooth cuts (`<= 10s` per scene), hook lands in the opening seconds, energy peaks during sear/pour/plate.
-- **Audio balance**: BGM ducks smoothly under ASMR SFX / opted-in clip audio, no clipping, no unintended AI background music bleed.
+- **Audio balance**: Clip audio is audible; when there is music, BGM ducks smoothly under ASMR SFX / opted-in clip audio, no clipping, no unintended AI background music bleed.
 - **Overlay legibility** (when `text_overlay_mode` is `"vi"` or `"en"`): Vietnamese diacritics or English labels render cleanly inside mobile safe areas without overlapping key food action.
 
 Update `final_review` with `status: "pass"` only when every check passes.

@@ -150,7 +150,7 @@ stages:
     checkpoint_required: true
     human_approval_default: true
     review_focus:
-      - Vietnamese script targets 45-90s spoken duration with 10-16 narrative beats
+      - Script in brief.metadata.language (vi/en) targets 45-90s spoken duration with 10-16 narrative beats
       - 3 hook candidates scored via hook_scorer and hook_selection logged
       - Script follows approved visual_mode and voice persona
     success_criteria:
@@ -283,7 +283,7 @@ stages:
     human_approval_default: false
     review_focus:
       - ffprobe confirms 1080x1920, 30fps, 48kHz stereo, and 45-90s duration
-      - Vietnamese caption legibility, lip/beat sync, and Shorts safe-zone verified
+      - Caption legibility, lip/beat sync, and Shorts safe-zone verified
       - output/<project>/metadata.json and video_metadata artifact generated matching schema v2.0
     success_criteria:
       - Schema-valid final_review (status=pass) and video_metadata artifacts

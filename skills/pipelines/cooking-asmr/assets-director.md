@@ -39,8 +39,9 @@ Following standard OpenMontage asset discipline:
 ### 4. User Preview & `keep_clip_audio` Confirmation
 
 After all clips are generated, present the clip list (file paths, durations, visual summaries, and whether `ffprobe` found an audio stream) to the user for preview/listening:
-- By default every clip has `keep_clip_audio: false`.
-- **Ask the user explicitly** whether they want to set `keep_clip_audio: true` on any specific clip where the generated ASMR foley sounds clean and music-free.
+- Start from the `keep_clip_audio` value in `scene_plan` (`true` for every clip when `bgm_mood` is `"none"`).
+- When `bgm_mood` is `"none"`, measure each clip with FFmpeg `volumedetect` and tell the user which clips have no audio stream or are nearly silent (`mean_volume` below about `-50 dB`). Offer to regenerate them or add music; never ship a silent reel without saying so.
+- **Ask the user explicitly** to confirm or change `keep_clip_audio` per clip, keeping only foley that sounds clean and music-free.
 - Record the confirmed per-clip `keep_clip_audio` booleans in `asset_manifest.metadata.clips`.
 
 ### 5. Build `asset_manifest`

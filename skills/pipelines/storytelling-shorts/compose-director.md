@@ -29,6 +29,8 @@ short_audio_mixer.execute({
 })
 ```
 
+When `bgm_mood` is `"none"` (default), omit `mood` and pass `sfx_cues` only for SFX files the user supplied.
+
 ### 2. Assemble `output/<project>/final.mp4`
 
 - **`cartoon-3d`:** Run `cartoon3d_renderer` (`mode="concat_scenes"`) to invoke `concat_scenes_safe` -> `projects/<project>/renders/concat_video.mp4` (video-only), then mux `final_mix.m4a` with FFmpeg:

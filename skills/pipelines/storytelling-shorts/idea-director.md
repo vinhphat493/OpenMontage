@@ -43,12 +43,13 @@ Also present and log `composition_mode` in `decision_log` (`category: "compositi
 ### 1. Lock Concept & Reference Blueprint (if any)
 
 - If `blueprints/<ref-slug>/ideas.json` or `video_analysis_brief` exists, carry forward the user-selected concept, hook, and pacing profile.
-- Otherwise, confirm the Vietnamese topic, target audience, emotional arc, and `45–90s` target duration.
+- Otherwise, confirm the topic, target audience, emotional arc, and target duration (`45`, `60`, or `90` seconds).
+- **Ask for the narration language:** `"vi"` (default) or `"en"`. Script, hooks, narration, captions, on-screen text, titles, and description all use it. Where a later stage director says "Vietnamese", read it as this language.
 
 ### 2. Lock VoiceStudio Voice & `bgm_mood`
 
-- Inspect `assets/voices/voice_catalog.json` and select a local VoiceStudio `clone` voice for `voicestudio_tts` (zero paid cloud TTS).
-- Inspect `assets/bgm/` subdirectories and lock `bgm_mood` to match the story tone.
+- Inspect `assets/voices/voice_catalog.json` and select a local VoiceStudio `clone` voice for `voicestudio_tts` (zero paid cloud TTS). Default to `Quang-Toan` for `"vi"` and `Ziboo English Voice 2` for `"en"`.
+- `bgm_mood` defaults to `"none"` (narration only); do not ask about music. Only when the user asks for music, ask them for a track, place it in `assets/bgm/<mood>/`, and lock that `bgm_mood`. Never use the `temp_*` files in `assets/bgm/` or `assets/sfx/`; they are test tones.
 
 ### 3. Build `brief` & `decision_log`
 
@@ -59,6 +60,8 @@ Store in `brief.metadata`:
 - `bgm_mood`
 - `aspect_ratio`: `"9:16"`
 - `target_duration_range`: `"45-90s"`
+- `target_duration_sec`: `45` | `60` | `90` (user's choice)
+- `language`: `"vi"` | `"en"` (user's choice)
 - `render_runtime`: `"remotion"` | `"hyperframes"`
 - `composition_mode`: `"templated"` | `"atelier"`
 
