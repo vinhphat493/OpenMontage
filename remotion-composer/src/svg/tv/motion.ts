@@ -1,4 +1,6 @@
-import type { Pt } from "./skeleton";
+import type { Pt, View } from "./skeleton";
+
+export type { View };
 
 /** Feet are offsets from the resting ankle: y 0 is on the floor, negative is lifted. */
 export type Walk = { x: number; footL: Pt; footR: Pt; bob: number; done: boolean };
@@ -39,4 +41,15 @@ export function walkAt(
 
 export function breathe(t: number, seed = 0): number {
   return 3 * Math.sin((t * 2 * Math.PI) / 3.2 + seed * 1.7);
+}
+
+/** Shut for 3 frames about every 3 seconds. */
+export function blinkAt(t: number, seed = 0): boolean {
+  return Math.round((t + 1.1 + seed * 1.37) * 30) % 91 < 3;
+}
+
+/** A quick turn: the figure narrows, swaps view at its thinnest, and widens again. */
+export function turnAt(t: number, at: number, from: View, to: View): { view: View; squash: number } {
+  const k = clamp((t - at) / 0.2, 0, 1);
+  return { view: k < 0.5 ? from : to, squash: Math.max(0.15, Math.abs(1 - 2 * k)) };
 }
