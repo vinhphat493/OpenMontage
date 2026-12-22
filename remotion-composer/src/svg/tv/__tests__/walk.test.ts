@@ -1,0 +1,50 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { breathe, walkAt } from "../motion.ts";
+import type { Walk } from "../motion.ts";
+import type { Pt } from "../skeleton.ts";
+
+const W = { from: 1180, to: 700, start: 0, end: 2.4, stride: 110, scale: 0.88, flip: true };
+
+test("starts at from, ends at to, both feet down and together", () => {
+  assert.equal(walkAt(-1, W).x, 1180);
+  const e = walkAt(9, W);
+  assert.equal(e.x, 700);
+  assert.equal(e.done, true);
+  assert.deepEqual([e.footL.x, e.footL.y, e.footR.x, e.footR.y].map((n) => Math.abs(n)), [0, 0, 0, 0]);
+});
+
+test("one foot is always on the floor, and a foot on the floor never slides", () => {
+  const world = (w: Walk, f: Pt) => w.x - f.x * W.scale; // flip mirrors x
+  for (let i = 1; i < 72; i++) {
+    const a = walkAt((i - 1) / 30, W), b = walkAt(i / 30, W);
+    assert.ok(b.footL.y === 0 || b.footR.y === 0, `frame ${i}: nobody on the floor`);
+    for (const k of ["footL", "footR"] as const)
+      if (a[k].y === 0 && b[k].y === 0) assert.ok(Math.abs(world(a, a[k]) - world(b, b[k])) < 0.5, `frame ${i}: ${k} slid`);
+  }
+});
+
+test("the feet really take turns", () => {
+  const lifted = { footL: 0, footR: 0 };
+  for (let i = 0; i < 72; i++) {
+    const w = walkAt(i / 30, W);
+    if (w.footL.y < -10) lifted.footL++;
+    if (w.footR.y < -10) lifted.footR++;
+  }
+  assert.ok(lifted.footL > 10 && lifted.footR > 10);
+});
+
+test("body never moves backwards", () => {
+  for (let i = 1; i <= 72; i++) assert.ok(walkAt(i / 30, W).x <= walkAt((i - 1) / 30, W).x + 1e-9);
+});
+
+test("zero distance stands still", () => {
+  const w = walkAt(1, { ...W, to: 1180 });
+  assert.equal(w.x, 1180);
+  assert.ok(Number.isFinite(w.footL.x) && w.footL.y === 0);
+});
+
+test("breathing stays within 3 px and differs by seed", () => {
+  for (let i = 0; i < 300; i++) assert.ok(Math.abs(breathe(i / 30)) <= 3);
+  assert.notEqual(breathe(1, 0), breathe(1, 1));
+});
