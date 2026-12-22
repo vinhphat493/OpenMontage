@@ -49,7 +49,7 @@ const s01: React.FC<SvgSceneProps> = ({ t, globalSec }) => {
 const s02: React.FC<SvgSceneProps> = ({ t, globalSec, wordTuples }) => {
   const up = ease(t, 0, 0.5);
   return (
-    <Shot size="medium" on={{ x: 330, y: 700 }} light={LIGHT} glows={glows(up)} t={globalSec} set={Station}>
+    <Shot size="medium" on={{ x: 480, y: 700 }} light={LIGHT} glows={glows(up)} t={globalSec} set={Station}>
       <Him t={globalSec} up={up} swing={9 * Math.sin(t * 6) * Math.exp(-1.1 * t)}
         face={{ mood: "worried", look: { x: 1, y: 0.35 }, mouth: mouthAt(t, wordTuples) }} />
       <Actor who={girl} {...HER} view="front" t={globalSec} face={{ mood: "normal", look: { x: -0.8, y: -0.4 } }} hold={<Ticket view="front" />} />
