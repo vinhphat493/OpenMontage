@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { breathe, walkAt } from "../motion.ts";
+import { breathe, walkAt, walkPose } from "../motion.ts";
 import type { Walk } from "../motion.ts";
 import type { Pt } from "../skeleton.ts";
 
@@ -47,4 +47,12 @@ test("zero distance stands still", () => {
 test("breathing stays within 3 px and differs by seed", () => {
   for (let i = 0; i < 300; i++) assert.ok(Math.abs(breathe(i / 30)) <= 3);
   assert.notEqual(breathe(1, 0), breathe(1, 1));
+});
+
+test("walkPose puts foot offsets on the resting ankles and swings each arm against its own leg", () => {
+  const rest = { y: 0, lean: 0, head: 0, handL: { x: 10, y: -200 }, handR: { x: 10, y: -200 }, footL: { x: 4, y: -36 }, footR: { x: -4, y: -36 } };
+  const w = walkAt(0.7, W), p = walkPose(rest, w, 0.4);
+  assert.deepEqual(p.footL, { x: 4 + w.footL.x, y: -36 + w.footL.y });
+  assert.ok((p.handR.x - 10) * w.footR.x < 0 && (p.handL.x - 10) * w.footL.x < 0);
+  assert.deepEqual(walkPose(rest, walkAt(9, W), 0.4), rest);
 });

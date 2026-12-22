@@ -39,14 +39,17 @@ export function tube(a: Pt, b: Pt, c: Pt, w1: number, w2: number): { d: string; 
   // Pull the curve toward the joint without the overshoot of passing exactly through it.
   const q = { x: b.x + (b.x - (a.x + c.x) / 2) * 0.55, y: b.y + (b.y - (a.y + c.y) / 2) * 0.55 };
   const left: string[] = [], right: string[] = [];
+  const ax = 2 * (a.x - 2 * q.x + c.x), ay = 2 * (a.y - 2 * q.y + c.y);
   for (let i = 0; i <= STEPS; i++) {
     const s = i / STEPS, r = 1 - s;
     const x = r * r * a.x + 2 * r * s * q.x + s * s * c.x;
     const y = r * r * a.y + 2 * r * s * q.y + s * s * c.y;
     const vx = 2 * r * (q.x - a.x) + 2 * s * (c.x - q.x), vy = 2 * r * (q.y - a.y) + 2 * s * (c.y - q.y);
     const len = Math.hypot(vx, vy) || 1, h = (w1 + (w2 - w1) * s) / 2;
-    left.push(`${n1(x - (vy / len) * h)} ${n1(y + (vx / len) * h)}`);
-    right.push(`${n1(x + (vy / len) * h)} ${n1(y - (vx / len) * h)}`);
+    // Inside a tight bend the edge would tie a knot at the elbow, so it cuts straight across instead.
+    const cross = vx * ay - vy * ax, knot = i > 0 && i < STEPS && len ** 3 < Math.abs(cross) * h * 1.6;
+    if (!knot || cross < 0) left.push(`${n1(x - (vy / len) * h)} ${n1(y + (vx / len) * h)}`);
+    if (!knot || cross > 0) right.push(`${n1(x + (vy / len) * h)} ${n1(y - (vx / len) * h)}`);
   }
   const edge = `M${left.join("L")}L${right.reverse().join("L")}`;
   return { d: `${edge}A${w1 / 2} ${w1 / 2} 0 0 0 ${left[0]}Z`, edge };

@@ -2,5 +2,10 @@
   { "id": "g_front", "start_sec": 0, "duration_sec": 1 },
   { "id": "g_side", "start_sec": 1, "duration_sec": 1 },
   { "id": "g_lantern", "start_sec": 2, "duration_sec": 1 },
-  { "id": "g_mouth", "start_sec": 3, "duration_sec": 1 }
+  { "id": "g_mouth", "start_sec": 3, "duration_sec": 1 },
+  { "id": "k_front", "start_sec": 4, "duration_sec": 1 },
+  { "id": "k_side", "start_sec": 5, "duration_sec": 1 },
+  { "id": "k_walk", "start_sec": 6, "duration_sec": 1 },
+  { "id": "k_turn", "start_sec": 7, "duration_sec": 1 },
+  { "id": "duo", "start_sec": 8, "duration_sec": 1 }
 ]

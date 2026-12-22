@@ -4,6 +4,8 @@ import { Actor } from "@svg-kit/tv/Actor";
 import type { Character } from "@svg-kit/tv/Actor";
 import type { Mood } from "@svg-kit/tv/face";
 import type { Mouth } from "@svg-kit/tv/talk";
+import { turnAt, walkAt, walkPose } from "@svg-kit/tv/motion";
+import { girl, Ticket } from "@svg-kit/tv/cast/girl";
 import { guard, Lantern } from "@svg-kit/tv/cast/guard";
 
 const MOODS: Mood[] = ["normal", "happy", "worried", "surprised"];
@@ -56,4 +58,48 @@ const g_mouth: React.FC<SvgSceneProps> = ({ t }) => (
   </Page>
 );
 
-export const SCENES: SvgSceneMap = { g_front, g_side, g_lantern, g_mouth };
+const k_front = moods(girl, 0.95);
+
+const k_side: React.FC<SvgSceneProps> = ({ t }) => (
+  <Page>
+    <Actor who={girl} x={270} view="side" face={{ mood: "normal", blink: false }} t={t} hold={<Ticket view="side" />} />
+    <Actor who={girl} x={700} view="side" flip face={{ mood: "worried", blink: false }} t={t} hold={<Ticket view="side" />} />
+    <Actor who={girl} x={490} y={740} view="front" pose={{ head: 8 }} face={{ mood: "normal", blink: true }} t={t} hold={<Ticket view="front" />} />
+  </Page>
+);
+
+// Six frames of one full cycle, left foot then right foot.
+const WALK = { from: 0, to: 480, start: 0, end: 2.4, stride: 96, scale: girl.body.scale, flip: false };
+const k_walk: React.FC<SvgSceneProps> = ({ t }) => (
+  <Page>
+    {[0, 1, 2, 3, 4, 5].map((i) => {
+      const w = walkAt(0.42 + (i * 0.8) / 6, WALK), y = 760 + Math.floor(i / 3) * 560;
+      return (
+        <g key={i} transform={`translate(${210 + (i % 3) * 290} ${y}) scale(0.9)`}>
+          <Actor who={girl} x={0} y={0} view="side" pose={walkPose(girl.rest.side, w, 0.4)} face={{ mood: "normal", blink: false }} t={t} />
+        </g>
+      );
+    })}
+  </Page>
+);
+
+const k_turn: React.FC<SvgSceneProps> = ({ t }) => (
+  <Page>
+    {[-0.01, 0.05, 0.1, 0.15, 0.2].map((at, i) => (
+      <g key={i} transform={`translate(${170 + i * 160} 1000) scale(0.55)`}>
+        <Actor who={girl} x={0} y={0} {...turnAt(at, 0, "side", "front")} face={{ mood: "normal", blink: false }} t={t} />
+      </g>
+    ))}
+  </Page>
+);
+
+const duo: React.FC<SvgSceneProps> = ({ t }) => (
+  <Page>
+    <Actor who={guard} x={250} view="front" face={{ mood: "normal", blink: false }} t={t} />
+    <Actor who={guard} x={560} view="front" face={{ mood: "happy" }} t={t} />
+    <Actor who={girl} x={430} y={1320} view="front" face={{ mood: "normal", blink: false }} t={t} hold={<Ticket view="front" />} />
+    <Actor who={girl} x={760} y={1320} view="front" face={{ mood: "happy" }} t={t} />
+  </Page>
+);
+
+export const SCENES: SvgSceneMap = { g_front, g_side, g_lantern, g_mouth, k_front, k_side, k_walk, k_turn, duo };

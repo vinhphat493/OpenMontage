@@ -1,4 +1,4 @@
-import type { Pt, View } from "./skeleton";
+import type { Pose, Pt, View } from "./skeleton";
 
 export type { View };
 
@@ -52,4 +52,17 @@ export function blinkAt(t: number, seed = 0): boolean {
 export function turnAt(t: number, at: number, from: View, to: View): { view: View; squash: number } {
   const k = clamp((t - at) / 0.2, 0, 1);
   return { view: k < 0.5 ? from : to, squash: Math.max(0.15, Math.abs(1 - 2 * k)) };
+}
+
+/** Side-view walking pose. swing is how far the hands travel compared to the feet. */
+export function walkPose(rest: Pose, w: Walk, swing: number): Pose {
+  const add = (p: Pt, x: number, y: number): Pt => ({ x: p.x + x, y: p.y + y });
+  return {
+    ...rest,
+    y: rest.y + w.bob,
+    handL: add(rest.handL, w.footR.x * swing, 0),
+    handR: add(rest.handR, w.footL.x * swing, 0),
+    footL: add(rest.footL, w.footL.x, w.footL.y),
+    footR: add(rest.footR, w.footR.x, w.footR.y),
+  };
 }

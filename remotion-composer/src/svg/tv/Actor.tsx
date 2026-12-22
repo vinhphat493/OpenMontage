@@ -44,14 +44,15 @@ export const Actor: React.FC<{
   const pose = settle(body, { ...asked, y: asked.y + breathe(t, seed) }, view);
   const j = solve(body, pose, view);
 
-  const leg = (l: Limb, side: 1 | -1) => (
-    <>
-      <Tube a={l.root} b={view === "front" ? straighten(l) : l.joint} c={l.end} {...who.leg} />
+  const leg = (l: Limb, side: 1 | -1) => {
+    const knee = view === "front" ? straighten(l) : l.joint;
+    return (<>
+      <Tube a={l.root} b={knee} c={l.end} {...who.leg} />
       <g transform={`translate(${l.end.x} ${l.end.y})`}>
-        <Foot view={view} side={side} shin={(l.end.x - l.joint.x) / Math.max(20, l.end.y - l.joint.y)} />
+        <Foot view={view} side={side} shin={(l.end.x - knee.x) / Math.max(20, l.end.y - knee.y)} />
       </g>
-    </>
-  );
+    </>);
+  };
   const sleeve = (l: Limb) => <Tube a={l.root} b={l.joint} c={toward(l.joint, l.end, 14)} {...who.arm} />;
   const hand = (l: Limb) => {
     const angle = (Math.atan2(l.end.y - l.joint.y, l.end.x - l.joint.x) * 180) / Math.PI - 90;
@@ -68,15 +69,17 @@ export const Actor: React.FC<{
       {leg(j.legR, 1)}
       <g transform={upper}>
         <Torso view={view} />
-        <g transform={`rotate(${pose.head} 0 ${body.neckY})`}>
-          <Head view={view} face={{ ...face, blink: face.blink ?? blinkAt(t, seed) }} t={t} tilt={pose.head} />
-        </g>
       </g>
       {view === "front" && sleeve(j.armL)}
       {sleeve(j.armR)}
-      {Over && <g transform={upper}><Over view={view} /></g>}
-      {view === "front" && hand(j.armL)}
+      <g transform={upper}>
+        <g transform={`rotate(${pose.head} 0 ${body.neckY})`}>
+          <Head view={view} face={{ ...face, blink: face.blink ?? blinkAt(t, seed) }} t={t} tilt={pose.head} />
+        </g>
+        {Over && <Over view={view} />}
+      </g>
       {inHand}
+      {view === "front" && hand(j.armL)}
       {hand(j.armR)}
     </g>
   );
