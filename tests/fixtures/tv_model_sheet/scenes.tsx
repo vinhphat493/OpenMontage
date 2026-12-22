@@ -1,0 +1,59 @@
+import React from "react";
+import type { SvgSceneMap, SvgSceneProps } from "@svg-kit/host";
+import { Actor } from "@svg-kit/tv/Actor";
+import type { Character } from "@svg-kit/tv/Actor";
+import type { Mood } from "@svg-kit/tv/face";
+import type { Mouth } from "@svg-kit/tv/talk";
+import { guard, Lantern } from "@svg-kit/tv/cast/guard";
+
+const MOODS: Mood[] = ["normal", "happy", "worried", "surprised"];
+const LIPS: Mouth[] = ["closed", "small", "wide", "round"];
+
+const Page: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <svg viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+    <rect width={1080} height={1920} fill="#d9cdbb" />
+    {children}
+  </svg>
+);
+
+// Four figures, two by two, inside the safe box.
+const Grid: React.FC<{ k: number; draw: (i: number) => React.ReactNode }> = ({ k, draw }) => (
+  <>
+    {[0, 1, 2, 3].map((i) => (
+      <g key={i} transform={`translate(${270 + (i % 2) * 440} ${760 + Math.floor(i / 2) * 560}) scale(${k})`}>
+        {draw(i)}
+      </g>
+    ))}
+  </>
+);
+
+const moods = (who: Character, k: number): React.FC<SvgSceneProps> => ({ t }) => (
+  <Page>
+    <Grid k={k} draw={(i) => <Actor who={who} x={0} y={0} view="front" face={{ mood: MOODS[i], blink: false }} t={t} />} />
+  </Page>
+);
+
+const g_front = moods(guard, 0.64);
+
+const g_side: React.FC<SvgSceneProps> = ({ t }) => (
+  <Page>
+    <Actor who={guard} x={270} view="side" face={{ mood: "normal", blink: false }} t={t} />
+    <Actor who={guard} x={710} view="side" flip face={{ mood: "happy", blink: false }} t={t} />
+  </Page>
+);
+
+const g_lantern: React.FC<SvgSceneProps> = ({ t }) => (
+  <Page>
+    <Actor who={guard} x={300} view="front" face={{ mood: "worried", look: { x: 1, y: 0.3 }, blink: false }} t={t}
+      pose={{ handR: { x: 258, y: -610 } }} hold={<Lantern swing={5} lit />} />
+    <Actor who={guard} x={720} view="front" face={{ mood: "normal", blink: true }} t={t} hold={<Lantern swing={-4} lit={false} />} />
+  </Page>
+);
+
+const g_mouth: React.FC<SvgSceneProps> = ({ t }) => (
+  <Page>
+    <Grid k={0.64} draw={(i) => <Actor who={guard} x={0} y={0} view="front" face={{ mood: "normal", mouth: LIPS[i], blink: false }} t={t} />} />
+  </Page>
+);
+
+export const SCENES: SvgSceneMap = { g_front, g_side, g_lantern, g_mouth };

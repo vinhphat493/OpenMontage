@@ -1,0 +1,6 @@
+[
+  { "id": "g_front", "start_sec": 0, "duration_sec": 1 },
+  { "id": "g_side", "start_sec": 1, "duration_sec": 1 },
+  { "id": "g_lantern", "start_sec": 2, "duration_sec": 1 },
+  { "id": "g_mouth", "start_sec": 3, "duration_sec": 1 }
+]
