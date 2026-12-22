@@ -51,7 +51,7 @@ export function blinkAt(t: number, seed = 0): boolean {
 /** A quick turn: the figure narrows, swaps view at its thinnest, and widens again. */
 export function turnAt(t: number, at: number, from: View, to: View): { view: View; squash: number } {
   const k = clamp((t - at) / 0.2, 0, 1);
-  return { view: k < 0.5 ? from : to, squash: Math.max(0.15, Math.abs(1 - 2 * k)) };
+  return { view: k < 0.5 ? from : to, squash: Math.max(0.28, Math.abs(1 - 2 * k)) };
 }
 
 /** Side-view walking pose. swing is how far the hands travel compared to the feet. */

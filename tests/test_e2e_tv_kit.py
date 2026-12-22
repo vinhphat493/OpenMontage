@@ -35,3 +35,27 @@ def test_model_sheet_passes_all_three_gates(group: str, tmp_path: Path) -> None:
     scenes = [s for s in timeline if s["id"].startswith(group)]
     assert scenes
     assert _sheet("tv_model_sheet", tmp_path, timeline=scenes).is_file()
+
+
+def _station(name: str) -> list[dict]:
+    return json.loads((FIXTURES / "tv_station" / name).read_text(encoding="utf-8"))
+
+
+def test_station_scenes_touch_and_the_line_stays_inside_its_scene() -> None:
+    timeline, words = _station("timeline.json"), _station("words.json")
+    ends = [round(s["start_sec"] + s["duration_sec"], 3) for s in timeline]
+    assert ends[:-1] == [round(s["start_sec"], 3) for s in timeline[1:]]
+    s02 = next(s for s in timeline if s["id"] == "s02")
+    assert words
+    assert all(s02["start_sec"] <= w["start_sec"] and w["end_sec"] <= s02["start_sec"] + s02["duration_sec"] for w in words)
+
+
+@pytest.mark.parametrize(
+    ("scenes", "extra"),
+    [(["s01"], [0.8, 1.6, 2.7]), (["s02", "s03", "s04"], [3.5, 4.2, 6.0])],
+    ids=["arrive", "talk"],
+)
+def test_station_episode_sheet(scenes: list[str], extra: list[float], tmp_path: Path) -> None:
+    timeline = [s for s in _station("timeline.json") if s["id"] in scenes]
+    sheet = _sheet("tv_station", tmp_path, timeline=timeline, words=_station("words.json"), extra_sample_seconds=extra)
+    assert sheet.is_file()

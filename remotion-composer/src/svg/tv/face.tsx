@@ -26,7 +26,7 @@ export const Eyes: React.FC<{ at: EyeSpot[]; rx: number; ry: number; face: FaceS
           <path d={oval(x, y, rx * wide, h)} fill="#fff" stroke={INK} strokeWidth={4.5} />
           <circle cx={px} cy={py} r={rx * pupil} fill={INK} />
           <circle cx={px + 3} cy={py - 4} r={rx * 0.2} fill="#fff" />
-          <Stroke w={7} d={`M${x - rx * wide - 2} ${y - h * 0.56 + droop}Q${x} ${y - h * 1.36} ${x + rx * wide + 2} ${y - h * 0.56 - droop}`} />
+          {face.mood !== "surprised" && <Stroke w={7} d={`M${x - rx * wide - 2} ${y - h * 0.56 + droop}Q${x} ${y - h * 1.36} ${x + rx * wide + 2} ${y - h * 0.56 - droop}`} />}
         </g>
       );
     })}
@@ -72,7 +72,8 @@ export const Mouth: React.FC<{ x: number; y: number; k?: number; face: FaceState
       {lips === "surprised" && open(oval(0, 9, 13, 16))}
       {lips === "small" && open(oval(0, 7, 17, 7))}
       {lips === "round" && open(oval(0, 9, 15, 18))}
-      {(lips === "wide" || lips === "happy") && (
+      {lips === "wide" && open("M-25 1Q0 -9 25 1Q21 27 0 29Q-21 27 -25 1Z")}
+      {lips === "happy" && (
         <>
           {open("M-30 -6Q0 4 30 -6Q23 30 0 32Q-23 30 -30 -6Z")}
           <path d="M-13 25Q0 13 14 24Q0 34 -13 25Z" fill="#e8807a" />
