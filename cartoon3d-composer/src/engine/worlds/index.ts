@@ -4,6 +4,7 @@ import { createWorldRegistry, getWorldGroundY } from "../worldMath.ts";
 import { RailwayWorld, type WorldRenderProps } from "./RailwayWorld.tsx";
 import { TrainCabinWorld } from "./TrainCabinWorld.tsx";
 import { CourtroomWorld, DioramaStageWorld } from "./StandardWorlds.tsx";
+import { TitanicWorld } from "./TitanicWorld.tsx";
 
 export type { WorldRenderProps };
 export { getWorldGroundY };
@@ -17,6 +18,7 @@ const registry = createWorldRegistry<React.FC<WorldRenderProps>>({
   diorama_stage: DioramaStageWorld,
   courtroom: CourtroomWorld,
 });
+registry.registerCustomSet("titanic", TitanicWorld);
 
 export function registerCustomSet(
   id: string,
