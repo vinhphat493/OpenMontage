@@ -312,12 +312,13 @@ Zero-TTS vertical `9:16` cooking ASMR recipe and food reel pipeline (`cooking-as
 
 ### Storytelling Shorts Pipeline (`pipelines/storytelling-shorts/`)
 
-Audio-first vertical `9:16` Vietnamese storytelling pipeline (`storytelling-shorts.yaml`, `beta`) supporting `cartoon-3d` (`cartoon-3d/SKILL.md`, default `--gl angle`) and `hybrid-2d` (`StoryShort916`).
+Audio-first vertical `9:16` Vietnamese storytelling pipeline (`storytelling-shorts.yaml`, `beta`) supporting `cartoon-3d` (`cartoon-3d/SKILL.md`, default `--gl angle`), `hybrid-2d` (`StoryShort916`), and `svg-2d` (`svg-2d/SKILL.md`, `SvgShortHost` + `@svg-kit/*`).
 
 | Skill | File | Stage | Key Capabilities |
 |-------|------|-------|-----------------|
 | Cartoon 3D Bible | `cartoon-3d/SKILL.md` | `assets`/`edit` | `StoryShort3D` (`C3DStorySpec`, `bible/`, `presets/`), legacy `DioramaShort` / `PaintedShort` / `CourtPBRShort`, Shorts safe-zone |
-| Idea Director | `pipelines/storytelling-shorts/idea-director.md` | `idea` | `visual_mode_selection` (`cartoon-3d` \| `hybrid-2d`), VoiceStudio clone voice, `render_runtime_selection` |
+| SVG 2D Short | `svg-2d/SKILL.md` | `assets`/`edit`/`compose` | `SvgShortHost` + `@svg-kit/*`, Level 1/2 (`image_to_svg`) matrix, `svg_short_renderer` 3-Gate QA |
+| Idea Director | `pipelines/storytelling-shorts/idea-director.md` | `idea` | `visual_mode_selection` (`cartoon-3d` \| `hybrid-2d` \| `svg-2d`), VoiceStudio clone voice, `render_runtime_selection` |
 | Script Director | `pipelines/storytelling-shorts/script-director.md` | `script` | `45–90s` Vietnamese script, `hook_scorer` (`hook_selection`), `10–16` narrative beats |
 | Scene Plan Director | `pipelines/storytelling-shorts/scene-plan-director.md` | `scene_plan` | Audio-first `voicestudio_tts` (`flush-memory`) + `faster-whisper` + `vi_alignment` |
 | Assets Director | `pipelines/storytelling-shorts/assets-director.md` | `assets` | `C3DSceneSpec` (`cartoon-3d`) or English-only Character Sheet + `muse2api_*` (`hybrid-2d`) |
@@ -380,6 +381,7 @@ Claude Code accesses them via symlinks in `.claude/skills/`.
 | **Infrastructure** | `acestep`, `ltx2`, `playwright-recording` | `digitalsamba/claude-code-video-toolkit` |
 | **Animation (GSAP)** | `gsap` (router), `gsap-core`, `gsap-timeline`, `gsap-plugins`, `gsap-utils`, `gsap-react`, `gsap-performance`, `gsap-scrolltrigger`, `gsap-frameworks` | See each skill's `SKILL.md` |
 | **Character Animation** | `character-rigging`, `svg-character-animation`, `pose-library-design`, `canvas-procedural-animation`, `character-animation-qa` | Local OpenMontage skill |
+| **SVG 2D Video (`svg-2d` mode)** | `svg-video-studio` (Remotion 9:16 SVG kit workflow, `@svg-kit/*`, `SvgShortHost`), `svg-cooking-animation` (cooking overlay style) | Local OpenMontage skill (adapted) |
 | **3D Assets** | `3d-asset-generation`, `atlas-cloud` | Local OpenMontage skill |
 | **Providers (video / image / TTS / music)** | `gemini-omni`, `minimax-h3`, `comfyui`, `dashscope`, `doubao-tts`, `azure-text-to-speech`, `lyria` | Local OpenMontage skill; see each skill's `SKILL.md` |
 | **Screen Capture** | `synthetic-screen-recording` (Remotion TerminalScene demos) | Local OpenMontage skill |

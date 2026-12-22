@@ -219,6 +219,40 @@ class TestVoiceStudioTTSWireContract:
         assert result.data["metadata"]["device"] == "local_gpu_or_cpu"
         assert result.data["metadata"]["compute_duration_sec"] >= 0.0
 
+    def test_english_text_is_sent_without_vietnamese_number_expansion(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        sent: list[dict[str, Any]] = []
+
+        def fake_get(url: str, **kwargs: Any) -> MagicMock:
+            resp = MagicMock()
+            resp.json.return_value = [{"id": "prof-en", "name": "En", "kind": "clone"}]
+            return resp
+
+        def fake_post(url: str, **kwargs: Any) -> MagicMock:
+            sent.append(kwargs.get("json") or {})
+            resp = MagicMock()
+            resp.content = _make_wav_bytes()
+            return resp
+
+        monkeypatch.setattr("tools.audio.voicestudio_tts.requests.get", fake_get)
+        monkeypatch.setattr("tools.audio.voicestudio_tts.requests.post", fake_post)
+
+        text = "In 1998, 25% of 300 people paid $5."
+        result = VoiceStudioTTS(base_url="http://127.0.0.1:3900").execute(
+            {
+                "text": text,
+                "output_path": str(tmp_path / "voice.wav"),
+                "voice": "En",
+                "language": "en",
+                "flush_after": False,
+            }
+        )
+
+        assert result.success is True, result.error
+        assert sent[0]["input"] == text
+        assert sent[0]["language"] == "en"
+
     def test_port_3900_down_returns_5_step_blocker_without_auto_fallback(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:

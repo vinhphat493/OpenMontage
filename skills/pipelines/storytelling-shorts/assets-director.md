@@ -2,7 +2,7 @@
 
 ## When To Use
 
-You have an approved `scene_plan` with `10–16` TTS-aligned scenes. Build all visual assets according to the locked `visual_mode` (`cartoon-3d` or `hybrid-2d`).
+You have an approved `scene_plan` with `10–16` TTS-aligned scenes. Build all visual assets according to the locked `visual_mode` (`cartoon-3d`, `hybrid-2d`, or `svg-2d`).
 
 ## Mode A: `cartoon-3d` (Default)
 
@@ -39,10 +39,29 @@ muse2api_video.execute({
 })
 ```
 
+## Mode C: `svg-2d`
+
+1. **Read `skills/svg-2d/SKILL.md`** and `.agents/skills/svg-video-studio/SKILL.md`.
+2. **Trace Level-2 backdrops (optional):** Run `image_to_svg` on any planned reference image/keyframe → `projects/<project>/svg_episode/traced/*.svg`.
+3. **Author the episode:** Write `projects/<project>/svg_episode/timeline.json` + `scenes.tsx` (split into `scenes/s01.tsx`..`sNN.tsx` once `>= 6` scenes), importing kit components from `@svg-kit/*`.
+4. **Run `svg_short_renderer` with `mode="still_sheet"`** (Gate 1 static scan + Gate 2 `tsc --noEmit` + Gate 3 renders `projects/<project>/renders/svg_contact_sheet.png` with red/amber `SafeZones`):
+
+```python
+svg_short_renderer.execute({
+    "mode": "still_sheet",
+    "episode_dir": "projects/<project>/svg_episode",
+    "words": aligned_words,  # from projects/<project>/audio/words.json — without this, captions and lip-sync wordTuples are both empty
+    "output_path": "projects/<project>/renders/svg_contact_sheet.png",
+})
+```
+
+5. **Inspect `svg_contact_sheet.png`:** no text/face/key action in the red/amber unsafe bands, no overlap with the caption area, Vietnamese diacritics intact, no floating limbs. Fix and re-run `still_sheet` if any issue is visible.
+
 ## Quality Gate
 
 - `cartoon-3d`: unified `story_spec.json` (`C3DStorySpec`) passes Tier 1 static QA (`catalog.json` `assetId` + `.glb` budget validation), and `story_still_sheet` `contact_sheet.png` passes `REVIEW_RUBRIC.md` visual inspection.
 - `hybrid-2d`: Character Sheet + all scene images/clips exist on disk, generated with `<= 2` concurrency and 100% English prompts.
+- `svg-2d`: `svg_short_renderer` `still_sheet` passes Gates 1-2, and `svg_contact_sheet.png` passes visual SafeZone inspection.
 
 ---
 

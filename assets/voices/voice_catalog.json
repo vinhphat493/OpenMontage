@@ -8,6 +8,13 @@
       "ref_text": "Xin chào mọi người, hôm nay chúng ta sẽ cùng khám phá câu chuyện này.",
       "notes": "Primary Vietnamese narrator clone voice. Drop quang_toan_ref.wav into assets/voices/ or pre-register 'Quang-Toan' in VoiceStudio."
     },
+    "Ziboo English Voice 2": {
+      "kind": "clone",
+      "language": "en",
+      "ref_audio": "ziboo_english_voice_2_ref.wav",
+      "ref_text": "",
+      "notes": "Default English narrator clone voice, pre-registered in VoiceStudio. Confirm you have the right to publish with this voice."
+    },
     "Sample-Vi": {
       "kind": "clone",
       "language": "vi",

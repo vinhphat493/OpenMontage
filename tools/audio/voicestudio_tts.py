@@ -31,7 +31,7 @@ _DEFAULT_MODEL = "omnivoice"
 _DEFAULT_VOICE_VI = "Quang-Toan"
 _DEFAULT_NUM_STEP = 32
 _DEFAULT_VOICES_DIR = "./assets/voices"
-_DEFAULT_TIMEOUT_SEC = 180
+_DEFAULT_TIMEOUT_SEC = 1200  # measured: ~9x realtime, 78s of audio took 737s
 
 
 def _env_or_default(key: str, default: str) -> str:
@@ -284,7 +284,9 @@ class VoiceStudioTTS(BaseTool):
 
         try:
             profile_id = self.ensure_clone_voice_profile(voice_name)
-            normalized_text = normalize_for_tts(raw_text)
+            # normalize_for_tts spells numbers out in Vietnamese, so skip it for other languages.
+            is_vietnamese = language.lower().startswith("vi")
+            normalized_text = normalize_for_tts(raw_text) if is_vietnamese else raw_text
 
             payload = {
                 "model": self.model,

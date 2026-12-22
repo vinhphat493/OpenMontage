@@ -10,16 +10,16 @@ Follow `skills/core/youtube-packaging.md` verbatim for the 2-phase YouTube packa
 
 1. **Phase 1 (Text Package + Approval Gate):**
    - Load `video_metadata` (`hook_text`, `duration_sec`, `scenes`, `title_candidates`, `visual_mode`).
-   - Run `title_scorer` on 10 Vietnamese storytelling Shorts title candidates, present Top 3, and log `title_selection` in `decision_log`:
+   - Run `title_scorer` on 10 storytelling Shorts title candidates in `video_metadata.language`, present Top 3, and log `title_selection` in `decision_log`:
 
 ```python
 title_scorer.execute({
     "titles": [
-        "Title candidate 1 in Vietnamese",
-        "Title candidate 2 in Vietnamese",
+        "Title candidate 1",
+        "Title candidate 2",
     ],
     "thumbnail_text": "3 TỪ HOOK",
-    "language": "vi",
+    "language": language,  # video_metadata.language
 })
 ```
 

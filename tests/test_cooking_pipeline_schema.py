@@ -135,6 +135,7 @@ def test_director_skills_contain_required_contracts() -> None:
         "render_runtime",
         "hyperframes",
         "render_runtime_selection",
+        "overlay_style",
     ):
         assert token in contents["idea"], f"idea-director.md missing {token!r}"
 
@@ -153,6 +154,7 @@ def test_director_skills_contain_required_contracts() -> None:
         "keep_clip_audio",
         "muse-video",
         "no background music",
+        "overlay_style",
     ):
         assert token in contents["scene_plan"], (
             f"scene-plan-director.md missing {token!r}"
@@ -192,6 +194,8 @@ def test_director_skills_contain_required_contracts() -> None:
         "final.mp4",
         "render_runtime",
         "hyperframes",
+        "overlay_style",
+        "CookingShort916Svg",
     ):
         assert token in contents["compose"], f"compose-director.md missing {token!r}"
 

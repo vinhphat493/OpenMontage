@@ -36,6 +36,10 @@ Before finalizing the brief, you **MUST** explicitly ask the user which text ove
 
 Never guess `text_overlay_mode` silently. Wait for or confirm the user's explicit selection and store it in `brief.metadata.text_overlay_mode`.
 
+### 1b. Optional `overlay_style` Choice
+
+Alongside `text_overlay_mode`, the user may optionally choose `overlay_style` (`"card"` default | `"svg"`): `"card"` renders the plain `CookingShort916` step/ingredient cards; `"svg"` renders animated write-on dish title, drawn step badge, staggered ingredient ticks, and optional pan steam via `CookingShort916Svg` (`skills/svg-2d/SKILL.md`, `.agents/skills/svg-cooking-animation/SKILL.md`). Default to `"card"` when the user does not ask for the animated look. Store the choice in `brief.metadata.overlay_style`.
+
 ### 2. Lock Dish Concept & Vertical `9:16` Visual Style
 
 Define and confirm:
@@ -47,7 +51,8 @@ Define and confirm:
 ### 3. Lock `bgm_mood` & Zero-TTS Policy
 
 - **No TTS / No Voiceover**: Explicitly lock `narration: false` — this pipeline uses zero speech/TTS. Story and instructions are carried strictly by visuals, kitchen ASMR SFX, BGM, and optional `vi`/`en` text overlays.
-- **Select `bgm_mood`**: Inspect `assets/bgm/` subdirectories (e.g. `cozy-acoustic`, `lofi-chill`, `upbeat-kitchen`) and lock `bgm_mood` to match the dish energy.
+- **`bgm_mood` defaults to `"none"`**: the reel uses the sound recorded in the generated clips. Do not ask about music.
+- **Only when the user asks for music**: ask them for a track, place it in `assets/bgm/<mood>/`, and lock that `bgm_mood`. Never use the `temp_*` files in `assets/bgm/` or `assets/sfx/`; they are test tones.
 
 ### 4. Build `brief` & `decision_log`
 
@@ -56,6 +61,7 @@ Store in `brief.metadata`:
 - `text_overlay_mode` (`"vi"` | `"en"` | `"none"`)
 - `aspect_ratio`: `"9:16"`
 - `target_duration_range`: `"30-60s"`
+- `target_duration_sec`: ask the user to choose `30`, `45`, or `60`
 - `bgm_mood`
 - `visual_style`
 - `render_runtime` (`"remotion"` or `"ffmpeg"`)

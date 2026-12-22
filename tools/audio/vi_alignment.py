@@ -175,7 +175,7 @@ def _load_wav_16k_mono_float32(wav_path: Path) -> tuple[np.ndarray, float]:
 
 
 def transcribe_wav_words(
-    wav_path: Path | str, model_size: str = "small"
+    wav_path: Path | str, model_size: str = "small", language: str = "vi"
 ) -> tuple[list[dict[str, Any]], float]:
     """Transcribe a WAV file with faster-whisper using raw 16kHz float32 NumPy input.
 
@@ -206,7 +206,7 @@ def transcribe_wav_words(
         model = WhisperModel(model_size, device=dev, compute_type=ctype)
         segments_iter, _ = model.transcribe(
             audio,
-            language="vi",
+            language=language,
             word_timestamps=True,
             vad_filter=False,
         )

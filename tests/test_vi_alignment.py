@@ -2,7 +2,13 @@
 
 from __future__ import annotations
 
-from tools.audio.vi_alignment import align_whisper_to_ground_truth
+import sys
+import wave
+from types import SimpleNamespace
+
+import pytest
+
+from tools.audio.vi_alignment import align_whisper_to_ground_truth, transcribe_wav_words
 
 
 class TestViAlignment:
@@ -76,3 +82,29 @@ class TestViAlignment:
         assert [w["word"] for w in res["words"]] == ["Xin", "chào", "Việt", "Nam"]
         assert res["words"][0]["start_sec"] == 0.0
         assert res["words"][-1]["end_sec"] == 2.0
+
+
+@pytest.mark.parametrize(("kwargs", "expected"), [({}, "vi"), ({"language": "en"}, "en")])
+def test_transcribe_wav_words_uses_requested_language(
+    tmp_path, monkeypatch: pytest.MonkeyPatch, kwargs: dict[str, str], expected: str
+) -> None:
+    wav_path = tmp_path / "voice.wav"
+    with wave.open(str(wav_path), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(16000)
+        wf.writeframes(b"\x00\x00" * 1600)
+
+    seen: list[str] = []
+
+    class FakeModel:
+        def __init__(self, *args, **kw) -> None:
+            pass
+
+        def transcribe(self, audio, language, **kw):
+            seen.append(language)
+            return [], None
+
+    monkeypatch.setitem(sys.modules, "faster_whisper", SimpleNamespace(WhisperModel=FakeModel))
+    transcribe_wav_words(wav_path, **kwargs)
+    assert seen == [expected]

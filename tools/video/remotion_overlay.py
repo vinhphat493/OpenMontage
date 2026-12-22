@@ -25,7 +25,11 @@ from tools.base_tool import (
 )
 
 COMPOSITION_ID = "CookingShort916"
+SVG_COMPOSITION_ID = "CookingShort916Svg"
 ALLOWED_OVERLAY_MODES = ("vi", "en", "none")
+# "card": static step card (CookingShort916). "svg": animated SVG overlays (CookingShort916Svg):
+# written-on dish title, drawn step badge, ingredients ticked off one by one, optional steam.
+OVERLAY_STYLE_COMPOSITIONS = {"card": COMPOSITION_ID, "svg": SVG_COMPOSITION_ID}
 
 
 def build_overlay_props(
@@ -33,8 +37,14 @@ def build_overlay_props(
     scenes: list[dict[str, Any]],
     text_overlay_mode: str,
     fps: int = 30,
+    dish_title: str | None = None,
+    steam: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Convert second-based scene overlays into frame-accurate CookingShort916 props."""
+    """Convert second-based scene overlays into frame-accurate CookingShort916 props.
+
+    ``dish_title`` and ``steam`` ({"x", "y", optional "scale"} in 1080x1920 pixels) are only
+    read by CookingShort916Svg; they are left out of the props when not given.
+    """
     if text_overlay_mode not in ALLOWED_OVERLAY_MODES:
         raise ValueError(
             f"text_overlay_mode must be one of {ALLOWED_OVERLAY_MODES}, got {text_overlay_mode!r}"
@@ -75,13 +85,24 @@ def build_overlay_props(
         )
 
     total_frames = max_end_frame if built_scenes else resolved_fps * 5
-    return {
+    props: dict[str, Any] = {
         "videoFile": str(video_file).replace("\\", "/"),
         "scenes": built_scenes,
         "textOverlayMode": text_overlay_mode,
         "fps": resolved_fps,
         "durationInFrames": total_frames,
     }
+    if dish_title and str(dish_title).strip():
+        props["dishTitle"] = str(dish_title).strip()
+    if steam:
+        try:
+            steam_props: dict[str, Any] = {"x": float(steam["x"]), "y": float(steam["y"])}
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError(f"steam must have numeric 'x' and 'y', got {steam!r}") from exc
+        if steam.get("scale") is not None:
+            steam_props["scale"] = float(steam["scale"])
+        props["steam"] = steam_props
+    return props
 
 
 def render_cooking_overlay(
@@ -91,12 +112,20 @@ def render_cooking_overlay(
     output_path: Path | str,
     fps: int = 30,
     remotion_dir: Path | str | None = None,
+    overlay_style: str = "card",
+    dish_title: str | None = None,
+    steam: dict[str, Any] | None = None,
 ) -> Path:
     """Render 9:16 cooking text overlays via Remotion or copy directly when mode is 'none'."""
     if text_overlay_mode not in ALLOWED_OVERLAY_MODES:
         raise ValueError(
             f"text_overlay_mode must be one of {ALLOWED_OVERLAY_MODES}, got {text_overlay_mode!r}"
         )
+    if overlay_style not in OVERLAY_STYLE_COMPOSITIONS:
+        raise ValueError(
+            f"overlay_style must be one of {tuple(OVERLAY_STYLE_COMPOSITIONS)}, got {overlay_style!r}"
+        )
+    composition_id = OVERLAY_STYLE_COMPOSITIONS[overlay_style]
 
     src = Path(video_path)
     if not src.is_file():
@@ -135,6 +164,8 @@ def render_cooking_overlay(
             scenes=scenes,
             text_overlay_mode=text_overlay_mode,
             fps=fps,
+            dish_title=dish_title,
+            steam=steam,
         )
         with open(props_path, "w", encoding="utf-8") as handle:
             json.dump(props, handle, ensure_ascii=False, indent=2)
@@ -143,7 +174,7 @@ def render_cooking_overlay(
             npx_path,
             "remotion",
             "render",
-            COMPOSITION_ID,
+            composition_id,
             str(dst.resolve()),
             f"--props={props_path.resolve()}",
             "--codec=h264",
@@ -172,7 +203,7 @@ class RemotionOverlay(BaseTool):
     """Render 9:16 cooking step and ingredient overlays with Remotion."""
 
     name = "remotion_overlay"
-    version = "0.1.0"
+    version = "0.2.0"
     tier = ToolTier.CORE
     capability = "video_post"
     provider = "remotion"
@@ -189,6 +220,7 @@ class RemotionOverlay(BaseTool):
         "vertical_text_overlay",
         "cooking_step_cards",
         "ingredient_list_overlay",
+        "animated_svg_overlay",
     ]
 
     input_schema = {
@@ -216,6 +248,26 @@ class RemotionOverlay(BaseTool):
             "output_path": {"type": "string"},
             "fps": {"type": "integer", "default": 30, "minimum": 1},
             "remotion_dir": {"type": ["string", "null"]},
+            "overlay_style": {
+                "type": "string",
+                "enum": ["card", "svg"],
+                "default": "card",
+                "description": "card = CookingShort916 static card; svg = CookingShort916Svg animated SVG overlays",
+            },
+            "dish_title": {
+                "type": ["string", "null"],
+                "description": "svg style only: dish name written on at the top for the first 3 s",
+            },
+            "steam": {
+                "type": ["object", "null"],
+                "description": "svg style only: steam origin above the pan, 1080x1920 pixels",
+                "properties": {
+                    "x": {"type": "number"},
+                    "y": {"type": "number"},
+                    "scale": {"type": "number"},
+                },
+                "required": ["x", "y"],
+            },
         },
     }
     output_schema = {
@@ -225,6 +277,7 @@ class RemotionOverlay(BaseTool):
             "text_overlay_mode": {"type": "string"},
             "fps": {"type": "integer"},
             "scene_count": {"type": "integer"},
+            "overlay_style": {"type": "string"},
         },
     }
 
@@ -250,6 +303,7 @@ class RemotionOverlay(BaseTool):
             remotion_dir = (
                 Path(inputs["remotion_dir"]) if inputs.get("remotion_dir") else None
             )
+            overlay_style = str(inputs.get("overlay_style") or "card")
 
             rendered_path = render_cooking_overlay(
                 video_path=video_path,
@@ -258,6 +312,9 @@ class RemotionOverlay(BaseTool):
                 output_path=output_path,
                 fps=fps,
                 remotion_dir=remotion_dir,
+                overlay_style=overlay_style,
+                dish_title=inputs.get("dish_title"),
+                steam=inputs.get("steam"),
             )
         except Exception as exc:
             return ToolResult(
@@ -274,6 +331,7 @@ class RemotionOverlay(BaseTool):
                 "text_overlay_mode": mode,
                 "fps": fps,
                 "scene_count": len(scenes),
+                "overlay_style": overlay_style,
             },
             artifacts=[str(rendered_path)],
             cost_usd=0.0,

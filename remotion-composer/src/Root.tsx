@@ -26,6 +26,20 @@ import {
   StoryShort916Props,
   calculateStoryShortMetadata,
 } from "./StoryShort916";
+import {
+  CookingShort916Svg,
+  CookingShort916SvgProps,
+  calculateCookingShortSvgMetadata,
+} from "./CookingShort916Svg";
+import { ScienceDemo } from "./svg/demos/ScienceDemo";
+import { StoryDemo } from "./svg/demos/StoryDemo";
+import { CharacterDemo } from "./svg/demos/CharacterDemo";
+import svgScienceTimings from "./svg/demos/science.timings.json";
+import {
+  SvgShortHost,
+  SvgShortHostProps,
+  calculateSvgShortHostMetadata,
+} from "./SvgShortHost";
 
 // ---------------------------------------------------------------------------
 // Theme System — prevents every video from looking like dark fintech
@@ -339,6 +353,73 @@ export const Root: React.FC = () => {
           durationInFrames: 150,
         } as StoryShort916Props}
         calculateMetadata={calculateStoryShortMetadata}
+      />
+      {/* 9:16 animated-SVG overlays (src/svg kit, docs/svg-guide.md). Same props as CookingShort916. */}
+      <Composition
+        id="CookingShort916Svg"
+        component={CookingShort916Svg}
+        durationInFrames={150}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={{
+          videoFile: "",
+          scenes: [],
+          textOverlayMode: "vi",
+          fps: 30,
+          durationInFrames: 150,
+          dishTitle: "",
+          titleSeconds: 3,
+          steam: null,
+          guides: false,
+        } as CookingShort916SvgProps}
+        calculateMetadata={calculateCookingShortSvgMetadata}
+      />
+      {/* Reference scenes for the svg-video-studio skill: science explainer, true story, original character. */}
+      <Composition
+        id="SvgScienceDemo"
+        component={ScienceDemo}
+        durationInFrames={Math.round(svgScienceTimings.total * svgScienceTimings.fps)}
+        fps={svgScienceTimings.fps}
+        width={1080}
+        height={1920}
+        defaultProps={{ guides: false }}
+      />
+      <Composition
+        id="SvgStoryDemo"
+        component={StoryDemo}
+        durationInFrames={150}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={{ guides: false }}
+      />
+      <Composition
+        id="SvgCharacterDemo"
+        component={CharacterDemo}
+        durationInFrames={120}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={{ guides: false }}
+      />
+      {/* Fixed host shell preview; staged svg-2d episodes bind SCENES via createSvgShortHostComponent(). */}
+      <Composition
+        id="SvgShortHost"
+        component={SvgShortHost}
+        durationInFrames={150}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={{
+          timeline: [],
+          words: [],
+          captionsEnabled: true,
+          guides: false,
+          fps: 30,
+          durationInFrames: 150,
+        } as SvgShortHostProps}
+        calculateMetadata={calculateSvgShortHostMetadata}
       />
       <Composition
         id="EndTag"

@@ -2,45 +2,47 @@
 
 ## When To Use
 
-You have an approved `brief` locking `visual_mode` (`cartoon-3d` or `hybrid-2d`), VoiceStudio `voice`, and `bgm_mood`. Your job is to write a Vietnamese storytelling script targeting `45–90` seconds of spoken audio, score 3 hook candidates with `hook_scorer`, and get human approval on the final script and selected hook.
+You have an approved `brief` locking `visual_mode` (`cartoon-3d`, `hybrid-2d`, or `svg-2d`), VoiceStudio `voice`, and `bgm_mood`. Your job is to write a storytelling script in `brief.metadata.language` (`"vi"` or `"en"`) targeting `45–90` seconds of spoken audio, score 3 hook candidates with `hook_scorer`, and get human approval on the final script and selected hook.
+
+When `visual_mode == "svg-2d"`: every number, date, or historical/scientific claim that will appear on screen or in narration needs a row in `script.metadata.sources` (`claim | value used | source URL`), and any "Nếu như" / "what if" hypothesis is marked `"GIẢ ĐỊNH"` on screen and in narration — see `skills/svg-2d/SKILL.md`.
 
 ## Process
 
-### 1. Generate & Score 3 Vietnamese Hook Candidates
+### 1. Generate & Score 3 Hook Candidates
 
-Write 3 distinct opening hooks (first 2–4 seconds, `<= 18` words each) in Vietnamese using proven retention formulas (curiosity gap, contrarian claim, stakes/twist). Score them with `hook_scorer`:
+Write 3 distinct opening hooks (first 2–4 seconds, `<= 18` words each) in `brief.metadata.language` using proven retention formulas (curiosity gap, contrarian claim, stakes/twist). Score them with `hook_scorer`:
 
 ```python
 hook_scorer.execute({
     "hooks": [
-        "Hook candidate 1 in Vietnamese...",
-        "Hook candidate 2 in Vietnamese...",
-        "Hook candidate 3 in Vietnamese...",
+        "Hook candidate 1...",
+        "Hook candidate 2...",
+        "Hook candidate 3...",
     ],
-    "language": "vi",
+    "language": language,  # brief.metadata.language
 })
 ```
 
 Present the 3 scored hooks (with scores and formula breakdown) to the user or let them pick/regenerate, and log the chosen hook in `decision_log` under `category: "hook_selection"`.
 
-### 2. Write the `45–90` Second Vietnamese Script
+### 2. Write the `45–90` Second Script
 
-- **Target length:** `45–90` seconds spoken (`~110–210` Vietnamese words depending on speaking pace).
+- **Target length:** `brief.metadata.target_duration_sec`, within `45–90` seconds spoken (about `2.4` words per second, `~110–210` words).
 - **Beat structure:** Break the script into `10–16` crisp narrative beats (each beat `~3–7s`), ending with a payoff/loop or CTA.
-- **TTS-clean text:** Write natural spoken Vietnamese with clean punctuation (`.`, `,`, `?`, `!`) so `tts_normalizer_vi` and `voicestudio_tts` pronounce numbers, dates, and acronyms accurately. Avoid raw URLs, markdown symbols, or stage directions inside `narration_text`.
+- **TTS-clean text:** Write natural speech in `brief.metadata.language` with clean punctuation (`.`, `,`, `?`, `!`) so `voicestudio_tts` (plus `tts_normalizer_vi` for Vietnamese) pronounces numbers, dates, and acronyms accurately. Avoid raw URLs, markdown symbols, or stage directions inside `narration_text`.
 
 ### 3. Build `script` Artifact
 
 Include:
 - `hook_text` and `hook_score`
-- `full_narration_text` (Vietnamese)
+- `full_narration_text` (in `brief.metadata.language`)
 - `beats[]`: ordered list of `{beat_id, narration_text, visual_intent, emotion, sfx_cue}`
 - `estimated_duration_sec` (`45–90`)
 
 ### 4. Quality Gate
 
 - 3 hooks scored via `hook_scorer` and `hook_selection` logged in `decision_log`.
-- Script targets `45–90` seconds across `10–16` beats with clean Vietnamese TTS text.
+- Script targets `45–90` seconds across `10–16` beats with clean TTS text in `brief.metadata.language`.
 
 ---
 

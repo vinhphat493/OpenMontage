@@ -24,6 +24,7 @@ This pipeline routes through `render_runtime="remotion"` (using `remotion_overla
 ### 1. Select BGM & Mix Audio (`48kHz stereo`)
 
 1. Read `bgm_mood` and `text_overlay_mode` from `brief.metadata` (`brief.metadata.bgm_mood`, `brief.metadata.text_overlay_mode`), and read `total_duration`, `edited_video_path`, and `base_audio_path` from `edit_decisions.metadata` (`edit_decisions.metadata.total_duration`, `edit_decisions.metadata.edited_video_path`, `edit_decisions.metadata.base_audio_path`).
+   - **When `bgm_mood` is `"none"` (default):** skip steps 2–4. Run `short_audio_mixer` with `total_duration`, `base_audio_path`, `keep_clip_audio: True`, any user-supplied `sfx_cues`, and the same `output_path`; pass no `mood` or `bgm_path` (`cooking_audio_mixer` requires a BGM track). If there is no `base_audio_path`, stop and ask the user for music.
 2. Pick a deterministic local BGM track using `select_bgm(bgm_mood, "assets/bgm")` (or pass `mood` + `bgm_root="assets/bgm"` directly to `cooking_audio_mixer`).
 3. Run `cooking_audio_mixer` (`mix_cooking_audio`) with:
    - `total_duration`: `edit_decisions.metadata.total_duration`
@@ -50,8 +51,9 @@ Call `remotion_overlay` (`render_cooking_overlay`):
 - `text_overlay_mode`: Locked mode from `brief.metadata.text_overlay_mode` (`"vi"` | `"en"` | `"none"`)
 - `fps`: `30`
 - `output_path`: `output/<project>/final.mp4`
+- `overlay_style`: Carry forward `brief.metadata.overlay_style` (`"card"` default | `"svg"`). When `"svg"`, also pass `dish_title` and, if set, `steam` from `scene_plan.metadata` — `render_cooking_overlay` then invokes `CookingShort916Svg` (animated write-on title, drawn step badge, staggered ingredient ticks, optional pan steam) instead of the plain `CookingShort916` cards.
 
-Note: When `text_overlay_mode == "none"`, `remotion_overlay` performs a direct copy to `output/<project>/final.mp4` without launching Remotion; when `"vi"` or `"en"`, it stages media safely and renders `CookingShort916` at `1080x1920 @ 30fps` (`h264` + `aac`).
+Note: When `text_overlay_mode == "none"`, `remotion_overlay` performs a direct copy to `output/<project>/final.mp4` without launching Remotion; when `"vi"` or `"en"`, it stages media safely and renders `CookingShort916` (or `CookingShort916Svg` when `overlay_style="svg"`) at `1080x1920 @ 30fps` (`h264` + `aac`).
 
 ### 4. Persist `render_report`
 
@@ -59,6 +61,6 @@ Write `render_report` pointing to `output/<project>/final.mp4` and checkpoint `c
 
 ### 5. Quality Gate
 
-- `select_bgm()` and `cooking_audio_mixer` produced `48kHz` stereo audio matching timeline duration.
+- `select_bgm()` and `cooking_audio_mixer` (or `short_audio_mixer` when `bgm_mood` is `"none"`) produced `48kHz` stereo audio matching timeline duration.
 - Audio muxed cleanly with `edited_video.mp4`.
 - `remotion_overlay` produced `output/<project>/final.mp4` in the approved `text_overlay_mode` (`vi` | `en` | `none`).

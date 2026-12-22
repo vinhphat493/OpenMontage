@@ -26,16 +26,22 @@ If `style_blueprint.json` does not exist, proceed cleanly using `brief.metadata.
 ### 2. Enforce Scene Count & Hard Duration Bounds
 
 - Divide the reel into **6–12 scenes**.
-- Total runtime across all scenes MUST be **30–60s**.
+- Total runtime across all scenes MUST be **30–60s** and match `brief.metadata.target_duration_sec` (±3s, staying within 30–60s).
 - **HARD LIMIT: Every single scene MUST have `duration_sec <= 10s`** (recommended `3s–8s` per scene). `muse-video` (`muse2api_video`) supports `1–10s` per clip and `cooking_editor` rejects any clip with `duration_sec > 10.0`.
 - Compute `start_sec` cumulatively for every scene so `remotion_overlay` and `cooking_audio_mixer` stay frame-accurate.
+
+### 2b. Carry Forward `overlay_style`, `dish_title`, and `steam`
+
+Carry `brief.metadata.overlay_style` (`"card"` default | `"svg"`) into `scene_plan.metadata`. When `overlay_style == "svg"`, also carry the dish title string (`dish_title`) and, if the user wants a steam effect on a hero shot, its approximate screen position (`steam: {"x": ..., "y": ...}`) — these pass through to `remotion_overlay` at `compose`.
 
 ### 3. Plan Audio Layer Metadata (`sfx_cues`, `bgm_mood`, `keep_clip_audio`)
 
 For the timeline and each scene:
 - **`bgm_mood`**: Carry forward from `brief` (matching a directory in `assets/bgm/<bgm_mood>/`).
-- **`keep_clip_audio`**: Default to **`false`** for every scene (`keep_clip_audio: false`). Keep raw AI video audio muted by default so unwanted AI hiss/music never leaks into the mix; the user may opt in on specific clips during the `assets` review gate.
+- **`keep_clip_audio`**: With music, default to **`false`** for every scene (`keep_clip_audio: false`). Keep raw AI video audio muted by default so unwanted AI hiss/music never leaks into the mix; the user may opt in on specific clips during the `assets` review gate.
 - **`sfx_cues`**: Map concrete ASMR actions from `assets/sfx/` (`chop`, `sizzle`, `boil`, `pour`, `plate`) with exact timeline `start_sec` and `gain_db` (e.g., `0.0` to `+3.0` dB).
+
+**When `bgm_mood` is `"none"` (default):** set `keep_clip_audio: true` on every scene, use the `"natural cooking foley only, ..."` prompt below, and leave `sfx_cues` as `[]` unless the user supplied real SFX files.
 
 ### 4. Mandatory Clean-Audio Prompt Rule for `muse-video`
 
@@ -59,14 +65,14 @@ Because `schemas/artifacts/scene_plan.schema.json` enforces `additionalPropertie
   - `video_prompt` (9:16 motion prompt for `muse2api_video`, ending with clean-audio directive)
   - `step_label` (string, `""` if `text_overlay_mode == "none"`)
   - `ingredients` (list of strings, `[]` if `text_overlay_mode == "none"`)
-  - `keep_clip_audio`: `false` (default)
+  - `keep_clip_audio`: `true` when `bgm_mood` is `"none"`, else `false`
   - `sfx_cues`: list of `{"action": "...", "start_sec": ..., "gain_db": ...}`
 
 ### 6. Quality Gate
 
 - `6–12` scenes, total duration `30–60s`, every scene `duration_sec <= 10s`.
 - `style_blueprint.json` respected if present.
-- `bgm_mood`, `sfx_cues`, and `keep_clip_audio: false` default set.
+- `bgm_mood`, `sfx_cues`, and `keep_clip_audio` set per the audio rules in step 3.
 - Every `muse-video` prompt contains explicit clean-audio directives (`no background music`, no speech/voiceover).
 
 ---
