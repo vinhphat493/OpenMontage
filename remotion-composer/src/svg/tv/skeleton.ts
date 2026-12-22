@@ -15,17 +15,19 @@ const SLACK = 0.5; // keeps a stretched limb from locking into a zero-width tria
 const SIDE_SHOULDER = 0.12;
 const SIDE_HIP = 0.2;
 
-export function limb(root: Pt, target: Pt, l1: number, l2: number, bend: 1 | -1): Limb {
+/** bend is the side the joint points to, -1 or 1. In between, it points partly at the viewer and looks foreshortened. */
+export function limb(root: Pt, target: Pt, l1: number, l2: number, bend: number): Limb {
   const dx = target.x - root.x, dy = target.y - root.y;
   const dist = Math.hypot(dx, dy);
   const angle = dist < 1e-9 ? Math.PI / 2 : Math.atan2(dy, dx);
   const reach = Math.min(l1 + l2 - SLACK, Math.max(Math.abs(l1 - l2) + SLACK, dist));
   const cos = (l1 * l1 + reach * reach - l2 * l2) / (2 * l1 * reach);
-  const a = angle + bend * Math.acos(Math.min(1, Math.max(-1, cos)));
+  const along = l1 * Math.min(1, Math.max(-1, cos)), out = bend * Math.sqrt(Math.max(0, l1 * l1 - along * along));
+  const ux = Math.cos(angle), uy = Math.sin(angle);
   return {
     root,
-    joint: { x: root.x + Math.cos(a) * l1, y: root.y + Math.sin(a) * l1 },
-    end: { x: root.x + Math.cos(angle) * reach, y: root.y + Math.sin(angle) * reach },
+    joint: { x: root.x + ux * along - uy * out, y: root.y + uy * along + ux * out },
+    end: { x: root.x + ux * reach, y: root.y + uy * reach },
   };
 }
 
@@ -45,8 +47,9 @@ export function solve(body: Body, pose: Pose, view: View): Joints {
   };
   const arm = (side: 1 | -1, hand: Pt) => {
     const root = shoulder(side);
-    // From the front the elbow hangs: of the two solutions take the lower one.
-    return limb(root, hand, body.upperArm, body.foreArm, view === "side" || hand.x >= root.x ? 1 : -1);
+    // From the front the elbow hangs on the lower side, which swaps as the hand passes under the shoulder.
+    const front = Math.min(1, Math.max(-1, (hand.x - root.x) / (body.upperArm * 0.4)));
+    return limb(root, hand, body.upperArm, body.foreArm, view === "side" ? 1 : front);
   };
   const [hipL, hipR] = hips(body, pose.y, view);
   return {

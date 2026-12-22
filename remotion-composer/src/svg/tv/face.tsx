@@ -4,7 +4,7 @@ import type { Pt } from "./skeleton";
 import type { Mouth as Lips } from "./talk";
 
 export type Mood = "normal" | "happy" | "worried" | "surprised";
-/** look: -1..1 on both axes. */
+/** look: -1..1 on both axes. Leave mouth out for someone who is not speaking: they show the mouth of their mood. */
 export type FaceState = { mood: Mood; look?: Pt; mouth?: Lips; blink?: boolean };
 /** inner points from the eye toward the nose. */
 export type EyeSpot = Pt & { inner: 1 | -1 };
@@ -62,9 +62,10 @@ export const Cheeks: React.FC<{ at: Pt[] }> = ({ at }) => (
 const DARK = "#8c2f2b";
 const open = (d: string) => <path d={d} fill={DARK} stroke={INK} strokeWidth={4} strokeLinejoin="round" />;
 
-/** Drawn around (0,0). Spoken lip shapes win over the resting mouth of the mood. */
+/** Drawn around (0,0). A speaker's lips are really shut in pauses, so a happy grin cannot hang open there. */
 export const Mouth: React.FC<{ x: number; y: number; k?: number; face: FaceState }> = ({ x, y, k = 1, face }) => {
-  const lips = face.mouth && face.mouth !== "closed" ? face.mouth : face.mood;
+  const shut = face.mood === "worried" ? "worried" : "normal";
+  const lips = face.mouth === "closed" ? shut : face.mouth ?? face.mood;
   return (
     <g transform={`translate(${x} ${y}) scale(${k} 1)`}>
       {lips === "normal" && <Stroke d="M-18 4Q0 15 18 4" />}

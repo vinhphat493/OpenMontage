@@ -90,6 +90,7 @@ export const girl: Character = {
     front: { y: 0, lean: 0, head: 0, handL: { x: -36, y: -240 }, handR: { x: 40, y: -240 }, footL: { x: -32, y: -36 }, footR: { x: 32, y: -36 } },
     side: { y: 0, lean: 0, head: 0, handL: { x: 66, y: -238 }, handR: { x: 56, y: -234 }, footL: { x: 5, y: -36 }, footR: { x: -5, y: -36 } },
   },
+  seed: 0.5,
   Head, Torso, Foot, Hand,
   arm: { fill: COAT, shade: COAT_SH, w: [50, 44] },
   leg: { fill: LIMB, shade: LIMB_SH, w: [42, 40] },

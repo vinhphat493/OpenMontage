@@ -7,6 +7,7 @@ export type Walk = { x: number; footL: Pt; footR: Pt; bob: number; done: boolean
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const LIFT = 34;
+const MIN_STEP = 4; // px; anything shorter would be stepping on the spot
 
 export function walkAt(
   t: number,
@@ -14,7 +15,7 @@ export function walkAt(
 ): Walk {
   const still = (x: number, done: boolean): Walk => ({ x, footL: { x: 0, y: 0 }, footR: { x: 0, y: 0 }, bob: 0, done });
   const dist = w.to - w.from;
-  if (t >= w.end || dist === 0) return still(w.to, true);
+  if (t >= w.end || Math.abs(dist) < MIN_STEP) return still(w.to, true);
   if (t <= w.start) return still(w.from, false);
 
   // The standing foot is nailed to a footprint and the body stays halfway between the feet.
@@ -45,7 +46,8 @@ export function breathe(t: number, seed = 0): number {
 
 /** Shut for 3 frames about every 3 seconds. */
 export function blinkAt(t: number, seed = 0): boolean {
-  return Math.round((t + 1.1 + seed * 1.37) * 30) % 91 < 3;
+  const frame = Math.round((t + 1.1 + seed * 1.37) * 30) % 91;
+  return (frame + 91) % 91 < 3;
 }
 
 /** A quick turn: the figure narrows, swaps view at its thinnest, and widens again. */

@@ -1,6 +1,6 @@
 import React from "react";
 import type { FaceState } from "./face";
-import { Tube } from "./ink";
+import { FlipContext, Tube } from "./ink";
 import { blinkAt, breathe } from "./motion";
 import { settle, solve } from "./skeleton";
 import type { Body, Limb, Pose, Pt, View } from "./skeleton";
@@ -9,6 +9,8 @@ type Cloth = { fill: string; shade: string; w: [number, number] };
 export type Character = {
   body: Body;
   rest: Record<View, Pose>;
+  /** Keeps characters from blinking and breathing in step. */
+  seed: number;
   /** tilt is the head angle in degrees, for hair that lags behind. */
   Head: React.FC<{ view: View; face: FaceState; t: number; tilt: number }>;
   Torso: React.FC<{ view: View }>;
@@ -38,8 +40,7 @@ export const Actor: React.FC<{
   /** Drawn at the palm of the R hand, under the fingers. */
   hold?: React.ReactNode;
 }> = ({ who, x, y = GROUND, view, flip = false, squash = 1, pose: change, face, t, hold }) => {
-  const { body, Head, Torso, Over, Foot, Hand } = who;
-  const seed = x / 100;
+  const { body, seed, Head, Torso, Over, Foot, Hand } = who;
   const asked = { ...who.rest[view], ...change };
   const pose = settle(body, { ...asked, y: asked.y + breathe(t, seed) }, view);
   const j = solve(body, pose, view);
@@ -62,6 +63,7 @@ export const Actor: React.FC<{
   const inHand = hold && <g transform={`translate(${j.armR.end.x} ${j.armR.end.y})`}>{hold}</g>;
 
   return (
+    <FlipContext.Provider value={flip}>
     <g transform={`translate(${x} ${y}) scale(${(flip ? -1 : 1) * body.scale * squash} ${body.scale})`}>
       <ellipse cx={0} cy={2} rx={body.hipX * 3.8} ry={body.hipX * 0.46} fill="#6b5a4c" opacity={0.35} />
       {view === "side" && <>{sleeve(j.armL)}{hand(j.armL)}</>}
@@ -82,5 +84,6 @@ export const Actor: React.FC<{
       {view === "front" && hand(j.armL)}
       {hand(j.armR)}
     </g>
+    </FlipContext.Provider>
   );
 };

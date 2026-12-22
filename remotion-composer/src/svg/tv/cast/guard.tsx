@@ -103,6 +103,7 @@ export const guard: Character = {
     front: { y: 0, lean: 0, head: 0, handL: { x: -174, y: -336 }, handR: { x: 174, y: -336 }, footL: { x: -46, y: -44 }, footR: { x: 46, y: -44 } },
     side: { y: 0, lean: 0, head: 0, handL: { x: 40, y: -330 }, handR: { x: 22, y: -326 }, footL: { x: 6, y: -44 }, footR: { x: -8, y: -44 } },
   },
+  seed: 0,
   Head, Torso, Over, Foot, Hand,
   arm: { fill: COAT, shade: COAT_SH, w: [72, 54] },
   leg: { fill: "#4a4f63", shade: "#3b3f51", w: [86, 74] },

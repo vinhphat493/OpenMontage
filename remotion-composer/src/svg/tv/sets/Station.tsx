@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useId } from "react";
 import { FONT } from "../../core";
 import { layerShift } from "../camera";
 import type { Cam } from "../camera";
@@ -94,13 +94,14 @@ const Platform: React.FC = () => (
 
 export const Station: React.FC<{ cam: Cam; t: number }> = ({ cam, t }) => {
   const p = usePalette();
+  const sky = `tv-sky${useId().replace(/:/g, "")}`;
   const at = (depth: number, drift = 0) => `translate(${n1(layerShift(depth, cam) + drift)} 0)`;
   return (
     <>
       <defs>
-        <linearGradient id="tv-sky" x2="0" y2="0.62"><stop stopColor={p.sky[0]} /><stop offset="1" stopColor={p.sky[1]} /></linearGradient>
+        <linearGradient id={sky} x2="0" y2="0.62"><stop stopColor={p.sky[0]} /><stop offset="1" stopColor={p.sky[1]} /></linearGradient>
       </defs>
-      <rect x={LEFT} width={WIDE} height={1920} fill="url(#tv-sky)" />
+      <rect x={LEFT} width={WIDE} height={1920} fill={`url(#${sky})`} />
       {p.sun && <circle cx={800 + layerShift(0, cam)} cy={560} r={120} fill={p.sun} />}
       <g transform={at(0.15, t * 5)}>
         <Cloud x={90} y={250} k={1.5} fill={p.cloud} /><Cloud x={620} y={150} k={1.2} fill={p.cloud} />

@@ -35,3 +35,10 @@ test("blink lasts 3 frames and differs by seed", () => {
   assert.ok(count >= 6 && count <= 15);
   assert.notDeepEqual(n(0), n(1));
 });
+
+test("nobody starts with their eyes stuck shut before time zero", () => {
+  for (const seed of [-3, -2, -1]) {
+    const shut = Array.from({ length: 300 }, (_, i) => (blinkAt(i / 30, seed) ? "x" : ".")).join("");
+    assert.ok(!shut.includes("xxxx"), `seed ${seed}`);
+  }
+});

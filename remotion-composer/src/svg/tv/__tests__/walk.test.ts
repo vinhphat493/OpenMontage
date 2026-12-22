@@ -56,3 +56,10 @@ test("walkPose puts foot offsets on the resting ankles and swings each arm again
   assert.ok((p.handR.x - 10) * w.footR.x < 0 && (p.handL.x - 10) * w.footL.x < 0);
   assert.deepEqual(walkPose(rest, walkAt(9, W), 0.4), rest);
 });
+
+test("a distance too short to step stands still", () => {
+  for (let i = 0; i < 72; i++) {
+    const w = walkAt(i / 30, { ...W, to: W.from + 1 });
+    assert.ok(w.footL.y === 0 && w.footR.y === 0 && w.x === W.from + 1);
+  }
+});

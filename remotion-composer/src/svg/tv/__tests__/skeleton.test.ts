@@ -62,3 +62,15 @@ test("mixPose goes from one pose to the other", () => {
   assert.deepEqual(mixPose(rest, up, 1), up);
   assert.equal(mixPose(rest, up, 0.5).handR.x, 205);
 });
+
+test("the elbow glides when a hand crosses in front of the shoulder", () => {
+  // Across the chest, and up over the head. Half an upper arm per frame is a fast but readable move.
+  for (const to of [{ x: 20, y: -480 }, { x: 40, y: -700 }]) {
+    let last: Pt | undefined;
+    for (let i = 0; i <= 15; i++) {
+      const { joint } = solve(body, mixPose(rest, { ...rest, handR: to }, i / 15), "front").armR;
+      if (last) assert.ok(d(last, joint) < body.upperArm / 2, `frame ${i} to ${to.x}: elbow jumped ${d(last, joint).toFixed(0)} px`);
+      last = joint;
+    }
+  }
+});
