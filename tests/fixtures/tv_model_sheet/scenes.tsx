@@ -5,6 +5,10 @@ import type { Character } from "@svg-kit/tv/Actor";
 import type { Mood } from "@svg-kit/tv/face";
 import type { Mouth } from "@svg-kit/tv/talk";
 import { turnAt, walkAt, walkPose } from "@svg-kit/tv/motion";
+import { Shot } from "@svg-kit/tv/Shot";
+import type { ShotSize } from "@svg-kit/tv/camera";
+import type { LightName } from "@svg-kit/tv/light";
+import { Station, STATION_GLOWS } from "@svg-kit/tv/sets/Station";
 import { girl, Ticket } from "@svg-kit/tv/cast/girl";
 import { guard, Lantern } from "@svg-kit/tv/cast/guard";
 
@@ -102,4 +106,21 @@ const duo: React.FC<SvgSceneProps> = ({ t }) => (
   </Page>
 );
 
-export const SCENES: SvgSceneMap = { g_front, g_side, g_lantern, g_mouth, k_front, k_side, k_walk, k_turn, duo };
+const LAMP = { x: 522, y: 850, r: 420 };
+const station = (light: LightName, size: ShotSize, on: { x: number; y: number }): React.FC<SvgSceneProps> => ({ t }) => (
+  <Shot size={size} on={on} light={light} glows={[...STATION_GLOWS, LAMP]} t={t} set={Station}>
+    <Actor who={guard} x={300} view="front" pose={{ handR: { x: 258, y: -610 } }} face={{ mood: "worried", look: { x: 1, y: 0.3 }, blink: false }} t={t}
+      hold={<Lantern swing={4} lit />} />
+    <Actor who={girl} x={700} y={1330} view="front" face={{ mood: "surprised", look: { x: -1, y: -0.3 }, blink: false }} t={t} hold={<Ticket view="front" />} />
+  </Shot>
+);
+const FAR = { x: 540, y: 960 }, HIS_FACE = { x: 300, y: 690 }, HER_FACE = { x: 700, y: 960 };
+const st_day = station("day", "wide", FAR);
+const st_sunset = station("sunset", "wide", FAR);
+const st_night = station("night-rain", "wide", FAR);
+const st_medium = station("day", "medium", HIS_FACE);
+const st_close = station("night-rain", "close", HER_FACE);
+
+export const SCENES: SvgSceneMap = {
+  g_front, g_side, g_lantern, g_mouth, k_front, k_side, k_walk, k_turn, duo, st_day, st_sunset, st_night, st_medium, st_close,
+};

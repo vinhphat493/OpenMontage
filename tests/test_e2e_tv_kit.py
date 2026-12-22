@@ -29,7 +29,7 @@ def _sheet(name: str, tmp_path: Path, **extra) -> Path:
 
 
 # One group per character or place, so the groups can be run side by side with -k.
-@pytest.mark.parametrize("group", ["g_", "k_", "duo"])
+@pytest.mark.parametrize("group", ["g_", "k_", "duo", "st_"])
 def test_model_sheet_passes_all_three_gates(group: str, tmp_path: Path) -> None:
     timeline = json.loads((FIXTURES / "tv_model_sheet" / "timeline.json").read_text(encoding="utf-8"))
     scenes = [s for s in timeline if s["id"].startswith(group)]
