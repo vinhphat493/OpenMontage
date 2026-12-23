@@ -10,7 +10,7 @@ import { Cane, granny } from "@svg-kit/tv/cast/granny";
 import { Lantern, guard } from "@svg-kit/tv/cast/guard";
 import { mom } from "@svg-kit/tv/cast/mom";
 import { pupil } from "@svg-kit/tv/cast/pupil";
-import { IllustrationTag, Silhouette } from "@svg-kit/tv/cast/Silhouette";
+import { IllustrationTag, PEOPLE, Silhouette } from "@svg-kit/tv/cast/Silhouette";
 import { youth } from "@svg-kit/tv/cast/youth";
 import { CHAIR_SEAT, CLASS_GLOWS, Classroom, SchoolDesk } from "@svg-kit/tv/sets/Classroom";
 import { COUNTRY_GLOWS, Countryside } from "@svg-kit/tv/sets/Countryside";
@@ -123,7 +123,7 @@ const c_shapes: React.FC<SvgSceneProps> = ({ t }) => (
       <Silhouette who="woman" x={440} view="side" t={t} />
       <Silhouette who="child" x={640} y={1330} view="front" pose={{ handR: { x: 128, y: -330 } }} t={t} />
       <rect x={805} y={1160} width={150} height={140} rx={10} fill="#b98b63" stroke="#2b2320" strokeWidth={4} />
-      <Silhouette who="man" x={865} view="side" flip sit t={t} />
+      <Silhouette who="man" x={865} view="side" flip pose={sitPose(PEOPLE.man.body, PEOPLE.man.rest.side, "side")} t={t} />
     </Shot>
     <IllustrationTag />
   </>

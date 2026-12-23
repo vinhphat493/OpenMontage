@@ -39,7 +39,7 @@ const her = ({ hands = 0, h = 0, y = 0, head = 0 }): Partial<Pose> => {
 };
 const spring = (t: number, size: number) => (t < 0 ? 0 : size * Math.abs(Math.sin(t * 10)) * Math.exp(-4 * t));
 
-const WALK = { from: 1180, to: HER.x, start: 0, end: 2.6, stride: 96, scale: girl.body.scale, flip: true };
+const WALK = { from: 1180, to: HER.x, start: 0, end: 2.6, stride: 96, body: girl.body, flip: true };
 
 const s01: React.FC<SvgSceneProps> = ({ t, globalSec }) => {
   const walk = walkAt(t, WALK);

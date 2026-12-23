@@ -2,9 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { breathe, walkAt, walkPose } from "../motion.ts";
 import type { Walk } from "../motion.ts";
-import type { Pt } from "../skeleton.ts";
+import type { Body, Pt } from "../skeleton.ts";
 
-const W = { from: 1180, to: 700, start: 0, end: 2.4, stride: 110, scale: 0.88, flip: true };
+const BODY: Body = { hipX: 27, hipY: -160, shoulderX: 60, shoulderY: -300, neckY: -340, upperArm: 70, foreArm: 60, thigh: 75, shin: 75, scale: 0.88 };
+const W = { from: 1180, to: 700, start: 0, end: 2.4, stride: 110, body: BODY, flip: true };
 
 test("starts at from, ends at to, both feet down and together", () => {
   assert.equal(walkAt(-1, W).x, 1180);
@@ -15,7 +16,7 @@ test("starts at from, ends at to, both feet down and together", () => {
 });
 
 test("one foot is always on the floor, and a foot on the floor never slides", () => {
-  const world = (w: Walk, f: Pt) => w.x - f.x * W.scale; // flip mirrors x
+  const world = (w: Walk, f: Pt) => w.x - f.x * W.body.scale; // flip mirrors x
   for (let i = 1; i < 72; i++) {
     const a = walkAt((i - 1) / 30, W), b = walkAt(i / 30, W);
     assert.ok(b.footL.y === 0 || b.footR.y === 0, `frame ${i}: nobody on the floor`);

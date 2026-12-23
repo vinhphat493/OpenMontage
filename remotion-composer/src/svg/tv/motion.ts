@@ -1,4 +1,4 @@
-import type { Pose, Pt, View } from "./skeleton";
+import type { Body, Pose, Pt, View } from "./skeleton";
 
 export type { View };
 
@@ -14,9 +14,10 @@ const LIFT = 34;
 const TIP = 24; // degrees
 const MIN_STEP = 4; // px; anything shorter would be stepping on the spot
 
+/** stride is the longest step wanted. Short legs take shorter steps, or the walker would sink into the splits. */
 export function walkAt(
   t: number,
-  w: { from: number; to: number; start: number; end: number; stride: number; scale: number; flip: boolean },
+  w: { from: number; to: number; start: number; end: number; stride: number; body: Body; flip: boolean },
 ): Walk {
   const still = (x: number, done: boolean): Walk => ({
     x, footL: { x: 0, y: 0 }, footR: { x: 0, y: 0 }, bob: 0, done, tiltL: 0, tiltR: 0, lean: 0, nod: 0,
@@ -26,7 +27,8 @@ export function walkAt(
   if (t <= w.start) return still(w.from, false);
 
   // The standing foot is nailed to a footprint and the body stays halfway between the feet.
-  const steps = Math.max(1, Math.round(Math.abs(dist) / w.stride));
+  const { thigh, shin, scale } = w.body;
+  const steps = Math.ceil(Math.abs(dist) / Math.min(w.stride, (thigh + shin) * scale));
   const print = (j: number) => w.from + (clamp(j, 0, steps) * dist) / steps;
   const s = ((t - w.start) / (w.end - w.start)) * (steps + 1);
   const k = Math.min(steps, Math.floor(s)), f = s - k;
@@ -34,7 +36,7 @@ export function walkAt(
   const x = (print(k) + back + (front - back) * f) / 2;
   const swing = back + (front - back) * f * f * (3 - 2 * f);
 
-  const local = (world: number) => ((world - x) / w.scale) * (w.flip ? -1 : 1);
+  const local = (world: number) => ((world - x) / scale) * (w.flip ? -1 : 1);
   const standing = { x: local(print(k)), y: 0 };
   const moving = { x: local(swing), y: -LIFT * Math.sin(Math.PI * f) };
   const rightStands = k % 2 === 0;

@@ -80,7 +80,7 @@ const Shelf: React.FC<{ t: number }> = ({ t }) => (
       const x = -58 + all.slice(0, i).reduce((s, b) => s + (b[1] as number) + 4, 0), top = 1080 - (h as number);
       return <React.Fragment key={i}><Shape d={`M${x} ${top}h${w}v${h}h-${w}Z`} fill={c as string} w={3.5} /><Stroke w={3} color="#fff6da" d={`M${x + 6} ${top + 16}h${(w as number) - 12}`} /></React.Fragment>;
     })}
-    {[["#7fb069", 74], ["#e8743b", 66], ["#6f9fb5", 80]].map(([c, w], i) => <Shape key={i} d={`M${-50 + i * 4} ${1192 - i * 24}h${w}v24h-${w}Z`} fill={c as string} shade="#00000022" dx={0} dy={-7} w={3.5} />)}
+    {[["#7fb069", "#669354", 74], ["#e8743b", "#c85e2a", 66], ["#6f9fb5", "#5684a0", 80]].map(([c, shade, w], i) => <Shape key={i} d={`M${-50 + i * 4} ${1192 - i * 24}h${w}v24h-${w}Z`} fill={c as string} shade={shade as string} dx={0} dy={-7} w={3.5} />)}
     <Shape d={oval(120, 1174, 40)} fill="#f4efe4" shade="#d5ccb9" dx={-9} w={3.5} />
     <Stroke w={3.5} color="#d8504a" d="M82 1166q38 18 76 0M120 1134q-22 40 0 80M120 1134q22 40 0 80" />
     <Shape d="M-94 928h332v26h-332Z" fill="#e0b27e" shade={WOOD_SH} dx={0} dy={-9} w={4} />

@@ -73,7 +73,7 @@ const k_side: React.FC<SvgSceneProps> = ({ t }) => (
 );
 
 // Six frames of one full cycle, left foot then right foot.
-const WALK = { from: 0, to: 480, start: 0, end: 2.4, stride: 96, scale: girl.body.scale, flip: false };
+const WALK = { from: 0, to: 480, start: 0, end: 2.4, stride: 96, body: girl.body, flip: false };
 const k_walk: React.FC<SvgSceneProps> = ({ t }) => (
   <Page>
     {[0, 1, 2, 3, 4, 5].map((i) => {

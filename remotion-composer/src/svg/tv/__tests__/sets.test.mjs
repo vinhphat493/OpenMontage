@@ -12,6 +12,7 @@ test("every place draws cleanly in every light, and two lights can share a page"
   for (const set of SETS) {
     const html = await render(LIGHTS.map((light) => shot(set, light)).join("") + shot(set, "day", "close"), IMPORTS);
     assert.ok(!/NaN|undefined|Infinity/.test(html), set);
+    assert.deepEqual(html.match(/fill="#[0-9a-f]{8}"/g), null, `${set}: a shade you can see through shows what is behind it`);
     const drawn = new Map();
     for (const [, tag, id, body] of html.matchAll(/<(clipPath|linearGradient|radialGradient) id="([^"]+)"[^>]*>(.*?)<\/\1>/g)) {
       assert.ok(!drawn.has(id) || drawn.get(id) === body, `${set}: ${tag} ${id} means two different things`);

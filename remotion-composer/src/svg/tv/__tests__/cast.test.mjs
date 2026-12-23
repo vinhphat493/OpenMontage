@@ -5,6 +5,7 @@ import { render } from "./render.mjs";
 const CAST = ["guard", "girl", "mom", "youth", "pupil", "granny"];
 const IMPORTS = `import { Actor } from "./Actor"; import { MOODS } from "./face"; import { sitPose, settle, solve } from "./skeleton"; import { walkAt, walkPose } from "./motion";
   ${CAST.map((n) => `import { ${n} } from "./cast/${n}";`).join(" ")} const CAST = { ${CAST.join(", ")} };
+  import { PEOPLE, Silhouette } from "./cast/Silhouette"; import { SOFA } from "./sets/LivingRoom"; const EVERYONE = { ...CAST, ...PEOPLE };
   const Json = ({ of }) => <text>{JSON.stringify(of)}</text>;`;
 const measure = async (expr) => JSON.parse((await render(`<Json of={${expr}} />`, IMPORTS)).match(/<text>(.*)<\/text>/)[1].replaceAll("&quot;", '"'));
 
@@ -30,24 +31,33 @@ test("resting hands are within reach, so no arm is stretched stiff", async () =>
   for (const [name, gap] of gaps) assert.ok(gap < 0.5, `${name}: hand ends ${gap} away`);
 });
 
-test("strides longer than the legs still leave a foot on the ground and no leg stretched", async () => {
-  const steps = await measure(`Object.entries(CAST).flatMap(([name, who]) => Array.from({ length: 40 }, (_, i) => {
-    const w = walkAt(i / 20, { from: 0, to: 700, start: 0, end: 2, stride: 200, scale: who.body.scale, flip: false });
-    const { legL, legR } = solve(who.body, settle(who.body, walkPose(who.rest.side, w, 0.4), "side"), "side");
-    const long = (l) => Math.hypot(l.root.x - l.end.x, l.root.y - l.end.y) - who.body.thigh - who.body.shin;
-    return [name, Math.max(legL.end.y, legR.end.y) - who.rest.side.footL.y, Math.max(long(legL), long(legR))];
-  }))`);
-  for (const [name, lift, stretch] of steps) {
+test("whatever stride is asked for, planted feet stay put and the hips stay up", async () => {
+  const steps = await measure(`Object.entries(EVERYONE).flatMap(([name, who]) => [[96, 140], [96, 480], [200, 700]].flatMap(([stride, to]) => Array.from({ length: 40 }, (_, i) => {
+    const w = walkAt(i / 20, { from: 0, to, start: 0, end: 2, stride, body: who.body, flip: false });
+    const pose = settle(who.body, walkPose(who.rest.side, w, 0.4), "side"), { legL, legR } = solve(who.body, pose, "side");
+    const off = (l, foot) => Math.hypot(l.end.x - foot.x, l.end.y - foot.y);
+    return [name + " " + stride + "/" + to, Math.max(legL.end.y, legR.end.y) - who.rest.side.footL.y, Math.max(off(legL, pose.footL), off(legR, pose.footR)), 1 + pose.y / who.body.hipY];
+  })))`);
+  assert.equal(steps.length, 9 * 3 * 40);
+  for (const [name, lift, slide, height] of steps) {
     assert.ok(Math.abs(lift) < 0.5, `${name}: lowest foot is ${lift} off the ground`);
-    assert.ok(stretch < 0.01, `${name}: leg ${stretch} too long`);
+    assert.ok(slide < 0.6, `${name}: foot is ${slide} from where it was put`);
+    assert.ok(height > 0.7, `${name}: hips down to ${height}`);
   }
+});
+
+test("everyone fits the sofa, people in true stories too", async () => {
+  const hips = await measure(`Object.entries(EVERYONE).flatMap(([name, who]) => ["front", "side"].map((view) =>
+    [name + " " + view, -solve(who.body, sitPose(who.body, who.rest[view], view, SOFA.seat / who.body.scale), view).legR.root.y * who.body.scale - SOFA.seat]))`);
+  assert.equal(hips.length, 18);
+  for (const [name, gap] of hips) assert.ok(Math.abs(gap) < 0.01, `${name}: ${gap} above the seat`);
 });
 
 test("a real person is one flat shape: no face, whatever they do", async () => {
   const people = await render(
     `{["man", "woman", "child"].flatMap((who) => ["front", "side"].flatMap((view) => [false, true].map((sit) => (
-      <Silhouette key={who + view + sit} who={who} x={0} view={view} sit={sit} headView="front" t={0.4} />))))}`,
-    `import { Silhouette } from "./cast/Silhouette";`);
+      <Silhouette key={who + view + sit} who={who} x={0} view={view} headView="front" t={0.4}
+        pose={sit ? sitPose(PEOPLE[who].body, PEOPLE[who].rest[view], view) : undefined} />))))}`, IMPORTS);
   assert.ok(!/NaN|undefined/.test(people));
   const fills = new Set([...people.matchAll(/fill="([^"]+)"/g)].map((m) => m[1]));
   fills.delete("none");

@@ -3,7 +3,6 @@ import { FONT } from "../../core";
 import { Actor } from "../Actor";
 import type { Character } from "../Actor";
 import { INK, InkContext, Shape, oval } from "../ink";
-import { sitPose } from "../skeleton";
 import { mom } from "./mom";
 import { shoe } from "./parts";
 import { pupil } from "./pupil";
@@ -15,7 +14,8 @@ const flat = (front: string, side: string): Character["Torso"] => ({ view }) => 
 const Hand: Character["Hand"] = () => <Shape d="M-20 -16Q-30 12 -20 32Q-4 42 14 34Q30 22 22 -14Q0 -24 -20 -16Z" fill={FILL} />;
 const limb = (w: [number, number]) => ({ fill: FILL, shade: FILL, w });
 
-const PEOPLE: Record<"man" | "woman" | "child", Character> = {
+/** Pose them like the rest of the cast: sitPose and walkPose take body and rest from here. */
+export const PEOPLE: Record<"man" | "woman" | "child", Character> = {
   man: {
     body: youth.body, rest: youth.rest, seed: 3.5, Hand, Foot: shoe(FILL, FILL),
     // Side parting, ears, collar.
@@ -42,16 +42,11 @@ const PEOPLE: Record<"man" | "woman" | "child", Character> = {
   },
 };
 
-export const Silhouette: React.FC<Omit<React.ComponentProps<typeof Actor>, "who" | "face"> & {
-  who: keyof typeof PEOPLE; sit?: boolean;
-}> = ({ who, sit, pose, ...rest }) => {
-  const person = PEOPLE[who];
-  return (
-    <InkContext.Provider value={FILL}>
-      <Actor {...rest} who={person} pose={sit ? { ...sitPose(person.body, person.rest[rest.view], rest.view), ...pose } : pose} face={{ mood: "normal" }} />
-    </InkContext.Provider>
-  );
-};
+export const Silhouette: React.FC<Omit<React.ComponentProps<typeof Actor>, "who" | "face"> & { who: keyof typeof PEOPLE }> = ({ who, ...rest }) => (
+  <InkContext.Provider value={FILL}>
+    <Actor {...rest} who={PEOPLE[who]} face={{ mood: "normal" }} />
+  </InkContext.Provider>
+);
 
 /** Goes with every Silhouette. Put it after the Shot, not inside: the camera must not move it. */
 export const IllustrationTag: React.FC<{ text?: string }> = ({ text = "minh hoạ" }) => {

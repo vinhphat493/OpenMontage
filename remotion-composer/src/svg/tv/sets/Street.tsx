@@ -44,13 +44,13 @@ const Front: React.FC<{ x: number; w: number; y: number; fill: string; shade: st
   </>
 );
 
-const Awning: React.FC<{ x: number; y: number; w: number; a: string; b: string }> = ({ x, y, w, a, b }) => {
+const Awning: React.FC<{ x: number; y: number; w: number; a: string; aShade: string }> = ({ x, y, w, a, aShade }) => {
   const n = Math.round(w / 48), s = w / n;
   return (
     <>
       <path d={`M${x} ${y + 88}h${w}v34h-${w}Z`} fill={SHADOW} opacity={0.22} />
       {range(n).map((i) => (
-        <Shape key={i} d={`M${n1(x + 14 + i * ((w - 28) / n))} ${y}h${n1((w - 28) / n)}L${n1(x + (i + 1) * s)} ${y + 74}q0 26 ${n1(-s / 2)} 26t${n1(-s / 2)} -26Z`} fill={i % 2 ? b : a} shade={i % 2 ? "#d9ccb2" : "#00000026"} dx={0} dy={-14} w={3.5} />
+        <Shape key={i} d={`M${n1(x + 14 + i * ((w - 28) / n))} ${y}h${n1((w - 28) / n)}L${n1(x + (i + 1) * s)} ${y + 74}q0 26 ${n1(-s / 2)} 26t${n1(-s / 2)} -26Z`} fill={i % 2 ? "#fff1d6" : a} shade={i % 2 ? "#d9ccb2" : aShade} dx={0} dy={-14} w={3.5} />
       ))}
     </>
   );
@@ -73,7 +73,7 @@ const Houses: React.FC<{ t: number }> = ({ t }) => {
       <Casement x={880} y={510} w={80} h={140} shutter="#fff1d6" shade="#d9c79f" />
       <Balcony x={650} y={724} w={340} t={t} />
       <Shape d="M660 800h320v66h-320Z" fill="#4f6d8f" shade="#3d5774" dx={0} dy={-9} w={4} />
-      <text x={820} y={848} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={42} fill="#fff1d6">TIỆM SÁCH GIÓ</text>
+      <text x={820} y={846} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={38} fill="#fff1d6">TIỆM SÁCH GIÓ</text>
       <Shape d={`M650 972h196v${FLOOR - 1000}h-196Z`} fill="#8a5f45" shade="#6d4934" dx={-8} dy={-8} w={4} />
       <Shape d="M664 986h168v150h-168Z" fill={glass} shade={glassShade} dx={-30} dy={-22} w={3.5} />
       {[["#d8504a", 22, 74], ["#f0c04a", 18, 62], ["#6f9fb5", 24, 80], ["#9676b8", 18, 66], ["#7fb069", 22, 72], ["#e8743b", 18, 60]].map(([c, w, h], i, all) => {
@@ -83,7 +83,7 @@ const Houses: React.FC<{ t: number }> = ({ t }) => {
       <Shape d={`M866 972h124v${FLOOR - 974}h-124Z`} fill="#a86c48" shade="#875337" dx={-9} dy={-8} w={4} />
       <Shape d="M884 990h88v116h-88Z" fill={glass} shade={glassShade} dx={-18} dy={-14} w={3.5} />
       <Shape d={oval(962, 1132, 7)} fill="#f0c04a" w={3} />
-      <Awning x={636} y={872} w={368} a="#4f6d8f" b="#fff1d6" />
+      <Awning x={636} y={872} w={368} a="#4f6d8f" aShade="#3d5774" />
 
       <Front x={1020} w={260} y={300} fill="#eaa79b" shade="#cf8a7d" />
       <Casement x={1100} y={420} w={90} h={150} shutter="#8a5f45" shade="#6d4934" />
@@ -111,7 +111,7 @@ const Houses: React.FC<{ t: number }> = ({ t }) => {
       <Stroke w={4} color="#fbe0b0" d="M228 1126h224v62h-224Z" />
       <Shape d={`M500 940h96v${FLOOR - 942}h-96Z`} fill="#8a5f45" shade="#6d4934" dx={-8} dy={-8} w={4} />
       <Shape d="M514 956h68v120h-68Z" fill={glass} shade={glassShade} dx={-16} dy={-12} w={3.5} /><Shape d={oval(584, 1112, 6)} fill="#f0c04a" w={3} />
-      <Awning x={180} y={844} w={436} a="#d8504a" b="#fff1d6" />
+      <Awning x={180} y={844} w={436} a="#d8504a" aShade="#b43c38" />
       <Shape d={`M${LEFT} ${FLOOR - 16}h${WIDE}v18h-${WIDE}Z`} fill="#a8a097" shade="#8f877e" dx={0} dy={-7} w={3.5} />
     </>
   );
