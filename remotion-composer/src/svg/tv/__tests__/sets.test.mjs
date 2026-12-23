@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { render } from "./render.mjs";
 
-const SETS = ["Station", "LivingRoom", "Classroom"];
+const SETS = ["Station", "LivingRoom", "Classroom", "Street", "Countryside"];
 const INDOOR = ["LivingRoom", "Classroom"];
 const IMPORTS = `import { Shot } from "./Shot"; ${SETS.map((n) => `import { ${n} } from "./sets/${n}";`).join(" ")}`;
 const shot = (set, light, size = "wide") => `<Shot size="${size}" on={{x:300,y:690}} light="${light}" t={1.3} set={${set}}>{null}</Shot>`;

@@ -11,7 +11,9 @@ import { mom } from "@svg-kit/tv/cast/mom";
 import { pupil } from "@svg-kit/tv/cast/pupil";
 import { youth } from "@svg-kit/tv/cast/youth";
 import { CHAIR_SEAT, CLASS_GLOWS, Classroom, SchoolDesk } from "@svg-kit/tv/sets/Classroom";
+import { COUNTRY_GLOWS, Countryside } from "@svg-kit/tv/sets/Countryside";
 import { LIVING_GLOWS, LivingRoom, SOFA } from "@svg-kit/tv/sets/LivingRoom";
+import { STREET_GLOWS, Street } from "@svg-kit/tv/sets/Street";
 import { Shot } from "@svg-kit/tv/Shot";
 import type { Place } from "@svg-kit/tv/Shot";
 import type { Glow, LightName } from "@svg-kit/tv/light";
@@ -67,8 +69,23 @@ const classroom = place(Classroom, CLASS_GLOWS, (t) => (
   </>
 ));
 
+const street = place(Street, STREET_GLOWS, (t) => (
+  <>
+    <Actor who={youth} x={180} view="front" face={{ mood: "happy", blink: false }} t={t} />
+    <Actor who={mom} x={600} view="side" flip face={{ mood: "normal", blink: false }} t={t} />
+  </>
+));
+const country = place(Countryside, COUNTRY_GLOWS, (t) => (
+  <>
+    <Actor who={granny} x={230} view="side" face={{ mood: "normal", blink: false }} t={t} hold={<Cane />} />
+    <Actor who={pupil} x={500} y={1330} view="front" pose={{ handR: { x: 128, y: -330 } }} face={{ mood: "happy", blink: false }} t={t} />
+  </>
+));
+
 export const SCENES: SvgSceneMap = {
   c_guard: page(guard), c_girl: page(girl), c_mom: page(mom), c_youth: page(youth), c_pupil: page(pupil), c_granny: page(granny, <Cane />),
   living_day: living("day"), living_sunset: living("sunset"), living_night: living("night-rain"),
   class_day: classroom("day"), class_sunset: classroom("sunset"), class_night: classroom("night-rain"),
+  street_day: street("day"), street_sunset: street("sunset"), street_night: street("night-rain"),
+  country_day: country("day"), country_sunset: country("sunset"), country_night: country("night-rain"),
 };

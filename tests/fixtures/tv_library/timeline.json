@@ -10,5 +10,11 @@
   { "id": "living_night", "start_sec": 8, "duration_sec": 1 },
   { "id": "class_day", "start_sec": 9, "duration_sec": 1 },
   { "id": "class_sunset", "start_sec": 10, "duration_sec": 1 },
-  { "id": "class_night", "start_sec": 11, "duration_sec": 1 }
+  { "id": "class_night", "start_sec": 11, "duration_sec": 1 },
+  { "id": "street_day", "start_sec": 12, "duration_sec": 1 },
+  { "id": "street_sunset", "start_sec": 13, "duration_sec": 1 },
+  { "id": "street_night", "start_sec": 14, "duration_sec": 1 },
+  { "id": "country_day", "start_sec": 15, "duration_sec": 1 },
+  { "id": "country_sunset", "start_sec": 16, "duration_sec": 1 },
+  { "id": "country_night", "start_sec": 17, "duration_sec": 1 }
 ]
