@@ -4,14 +4,13 @@ import { Brows, Cheeks, Eyes, Mouth } from "../face";
 import type { EyeSpot } from "../face";
 import { Shape, Stroke, oval } from "../ink";
 import type { View } from "../skeleton";
+import { LIMB, LIMB_SH, SKIN, SKIN_SH, SmallPalm, lift } from "./parts";
 
 // Cô bé áo mưa: an original character.
-const SKIN = "#f9cda6", SKIN_SH = "#eab38a", LIMB = "#f4c39b", LIMB_SH = "#e0a67d";
 const COAT = "#f6cf57", COAT_SH = "#dcae37", HAIR = "#4a3028", HAIR_SH = "#38231d", TIE = "#58b0a4";
 
 const FRONT_EYES: EyeSpot[] = [{ x: -50, y: -428, inner: 1 }, { x: 54, y: -428, inner: -1 }];
 const SIDE_EYE: EyeSpot[] = [{ x: 74, y: -426, inner: 1 }];
-const lift = (at: EyeSpot[], dy: number) => at.map((e) => ({ ...e, y: e.y + dy }));
 
 /** Hangs on the left of the head; the right one is its mirror image. */
 const Braid: React.FC<{ swing: number; at?: string }> = ({ swing, at }) => (
@@ -82,8 +81,6 @@ const Foot: Character["Foot"] = ({ view, side, shin }) => {
   );
 };
 
-const Hand: Character["Hand"] = () => <Shape d={oval(0, 2, 18, 17)} fill={SKIN} shade={SKIN_SH} dx={-5} dy={-4} w={4} />;
-
 export const girl: Character = {
   body: { hipX: 31, hipY: -144, shoulderX: 62, shoulderY: -300, neckY: -326, upperArm: 62, foreArm: 60, thigh: 58, shin: 52, scale: 0.88 },
   rest: {
@@ -91,7 +88,7 @@ export const girl: Character = {
     side: { y: 0, lean: 0, head: 0, handL: { x: 66, y: -238 }, handR: { x: 56, y: -234 }, footL: { x: 5, y: -36 }, footR: { x: -5, y: -36 } },
   },
   seed: 0.5,
-  Head, Torso, Foot, Hand,
+  Head, Torso, Foot, Hand: SmallPalm,
   arm: { fill: COAT, shade: COAT_SH, w: [50, 44] },
   lap: { fill: COAT, shade: COAT_SH },
   leg: { fill: LIMB, shade: LIMB_SH, w: [42, 40] },

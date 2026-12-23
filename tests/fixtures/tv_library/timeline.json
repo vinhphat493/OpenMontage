@@ -1,4 +1,8 @@
 [
   { "id": "c_guard", "start_sec": 0, "duration_sec": 1 },
-  { "id": "c_girl", "start_sec": 1, "duration_sec": 1 }
+  { "id": "c_girl", "start_sec": 1, "duration_sec": 1 },
+  { "id": "c_mom", "start_sec": 2, "duration_sec": 1 },
+  { "id": "c_youth", "start_sec": 3, "duration_sec": 1 },
+  { "id": "c_pupil", "start_sec": 4, "duration_sec": 1 },
+  { "id": "c_granny", "start_sec": 5, "duration_sec": 1 }
 ]

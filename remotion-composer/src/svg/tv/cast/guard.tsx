@@ -3,21 +3,21 @@ import type { Character } from "../Actor";
 import { Brows, Cheeks, Eyes, Mouth } from "../face";
 import type { EyeSpot } from "../face";
 import { Shape, Stroke, oval } from "../ink";
+import { LIMB, LIMB_SH, Palm, SKIN, SKIN_SH, lift, shoe } from "./parts";
 
 // Ông gác ghi: an original character.
-const COAT = "#3f6fa8", COAT_SH = "#325a8b", SKIN = "#f9cda6", SKIN_SH = "#eab38a";
-const HAND = "#f4c39b", HAND_SH = "#e0a67d", ORANGE = "#e8743b", ORANGE_SH = "#c95d29";
+const COAT = "#3f6fa8", COAT_SH = "#325a8b";
+const ORANGE = "#e8743b", ORANGE_SH = "#c95d29";
 const GOLD = "#f0c04a", GOLD_SH = "#d19f2c", HAIR = "#f3f0e9", HAIR_SH = "#d6d2c8", NAVY = "#2f3a4f";
 
 const FRONT_EYES: EyeSpot[] = [{ x: -44, y: -724, inner: 1 }, { x: 46, y: -724, inner: -1 }];
 const SIDE_EYE: EyeSpot[] = [{ x: 72, y: -724, inner: 1 }];
-const lift = (at: EyeSpot[], dy: number) => at.map((e) => ({ ...e, y: e.y + dy }));
 
 const Head: Character["Head"] = ({ view, face }) =>
   view === "front" ? (
     <>
-      <Shape d={oval(-138, -742, 26, 34)} fill={HAND} shade={HAND_SH} dx={-6} />
-      <Shape d={oval(138, -742, 26, 34)} fill={HAND} shade={HAND_SH} dx={-8} />
+      <Shape d={oval(-138, -742, 26, 34)} fill={LIMB} shade={LIMB_SH} dx={-6} />
+      <Shape d={oval(138, -742, 26, 34)} fill={LIMB} shade={LIMB_SH} dx={-8} />
       <Stroke w={3.5} d="M-146 -752q14 8 6 24M146 -752q-14 8 -6 24" />
       <Shape d="M-134 -790Q-146 -640 -92 -606Q0 -572 92 -606Q146 -640 134 -790Q0 -900 -134 -790Z" fill={SKIN} shade={SKIN_SH} dx={-20} dy={-8} />
       <Shape d="M-140 -800L-124 -742Q-110 -790 -84 -800Z" fill="#e9e6df" shade="#cfcbc2" w={4} />
@@ -37,7 +37,7 @@ const Head: Character["Head"] = ({ view, face }) =>
     <>
       <Shape d="M-126 -800Q-146 -650 -84 -608Q0 -580 66 -602Q112 -622 120 -664Q132 -700 124 -800Q0 -900 -126 -800Z" fill={SKIN} shade={SKIN_SH} dx={-14} dy={-9} />
       <Shape d="M-132 -806Q-140 -730 -118 -684Q-84 -690 -70 -728Q-52 -770 -34 -806Z" fill="#e9e6df" shade="#cfcbc2" w={4} />
-      <Shape d={oval(-28, -724, 25, 33)} fill={HAND} shade={HAND_SH} dx={-7} />
+      <Shape d={oval(-28, -724, 25, 33)} fill={LIMB} shade={LIMB_SH} dx={-7} />
       <Stroke w={3.5} d="M-22 -738q-16 6 -8 26" />
       <Shape d="M-146 -812Q-172 -912 -92 -936Q10 -958 104 -930Q152 -904 134 -812Z" fill={COAT} shade={COAT_SH} dx={-22} dy={-6} />
       <Shape d="M-147 -836Q0 -858 136 -836L136 -800Q0 -826 -145 -800Z" fill={ORANGE} shade={ORANGE_SH} dy={-2} />
@@ -81,21 +81,7 @@ const Over: Character["Over"] = ({ view }) => (
   />
 );
 
-const Foot: Character["Foot"] = ({ view, side }) => (
-  <Shape
-    d={view === "side"
-      ? "M-40 -4Q-46 44 -42 44L62 44Q74 14 42 4Q36 0 36 -4Z"
-      : `M${-42 * side} -2L${-42 * side} 44L${82 * side} 44L${82 * side} 30Q${82 * side} 0 ${42 * side} -2Z`}
-    fill="#5a3b2c" shade="#46291f"
-  />
-);
-
-const Hand: Character["Hand"] = () => (
-  <>
-    <Shape d="M-22 -16Q-34 12 -22 32Q-4 44 16 34Q32 22 24 -14Q0 -24 -22 -16Z" fill={HAND} shade={HAND_SH} dx={-8} dy={-5} />
-    <Stroke w={3.5} d="M-6 36q-5 -14 -1 -27M9 34q-3 -12 0 -24" />
-  </>
-);
+const Foot = shoe("#5a3b2c", "#46291f");
 
 export const guard: Character = {
   body: { hipX: 44, hipY: -300, shoulderX: 99, shoulderY: -556, neckY: -610, upperArm: 122, foreArm: 118, thigh: 130, shin: 127, scale: 0.86 },
@@ -104,7 +90,7 @@ export const guard: Character = {
     side: { y: 0, lean: 0, head: 0, handL: { x: 40, y: -330 }, handR: { x: 22, y: -326 }, footL: { x: 6, y: -44 }, footR: { x: -8, y: -44 } },
   },
   seed: 0,
-  Head, Torso, Over, Foot, Hand,
+  Head, Torso, Over, Foot, Hand: Palm,
   arm: { fill: COAT, shade: COAT_SH, w: [72, 54] },
   leg: { fill: "#4a4f63", shade: "#3b3f51", w: [86, 74] },
 };
