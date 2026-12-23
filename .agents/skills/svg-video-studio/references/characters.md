@@ -1,86 +1,79 @@
-# Original 2D characters with the rig
+# Drawing a new character or set
 
-The rig (`src/kit/rig.tsx`) is the same for every character; a character is a `CharacterDesign`
-(head, torso, optional foot, colours, body proportions). Reference builds: "Mít vs Xoài" (18 s chibi
-fight), "Miếu Bông" (walk, pull a bell rope, clasp hands, voice line), "Tiệm bánh Tí và Na" (walk,
-set down a box, open a lid, point, grab a slice, three short lines).
+Look in the library first (`skills/svg-2d/SKILL.md`, section 2). This file is for what it lacks. That
+skill also has a full example of a character made from an existing one.
 
-## 1. Design an original character (before any code)
+## 1. Design sheet (before any code)
 
-Write a design sheet in `timeline.md`:
+Write it in `timeline.md`:
 - Name (new, not from any show), age feel, personality in one line.
-- Silhouette hook: one hair shape + one clothing item + one accessory that read at thumbnail size
-  (e.g. bob with leaf clip; buzz cut + striped tee + overalls; two braids + yellow tee).
-- Palette: skin, skinDark, top, topDark, bottom, bottomDark, shoe, shoeDark, hair, hairDark, accent.
-  Two characters on screen must contrast (warm vs cool tops).
-- Setting: local and generic (village shrine, alley bakery, dojo yard), no branded places.
+- Silhouette hook: one hair shape + one clothing item + one accessory that read at thumbnail size.
+- Palette: skin, hair, top, bottom, shoes, each with one darker shade. Two characters who share the
+  screen must contrast, with each other and with the set.
+- Setting: local and generic (village shrine, alley bakery, school yard), no branded places.
 
 If the brief references an existing character, show, studio style or "make it look like X":
-keep only the generic beat ("two kids share a pizza", "rival fighters trade punches"), design a
-different cast/setting as above, and tell the human: "Mình làm nhân vật mới tên <A>, <B> thay cho
-<X> vì không dùng nhân vật có bản quyền." Do not draw X, a recolour of X, or X's signature features.
+keep only the generic beat ("two kids share a pizza"), design a different cast and setting as above,
+and tell the human: "Mình làm nhân vật mới tên <A>, <B> thay cho <X> vì không dùng nhân vật có bản
+quyền." Do not draw X, a recolour of X, or X's signature features.
 
-## 2. Build it
+## 2. The look
 
-Copy `src/demos/characters.tsx` (Bé Hạt) and change:
-- `Head`: back hair, ear, face circle (r ≈ `body.headR`), front hair, accessory, then shared parts
-  `Blush`, `Eye` x2, `Brows`, nose, `MouthShape`. Face x shifts with `fs.turn` (`fx = 12 - 18*turn`).
-  Add a little time-based hair sway so the head never freezes.
-- `Torso`: drawn in hip coordinates; hip at (0,0), shoulders at y = `body.shY` (≈ -86 for kids).
-  Draw the waistband/skirt first, then the shirt, collar, print.
-- `sleeve` (px, 0 = long sleeves), `legs` ('shorts' | 'pants' | 'skirt'), optional `Foot`
-  (sole near y = `body.sh + 12` in shin coordinates).
-- `body`: `KID_BODY` or `ADULT_BODY`, then tweak per character (an elderly character: longer torso,
-  slight forward `lean`, smaller steps).
+- Outline `#2b2320`, 5 px on characters, 3.5-4 px on small details and in sets.
+- One flat colour and one darker shade, on the lower right. `Shape` does both (`fill`, `shade`, `dx`, `dy`).
+  No gradients on characters.
+- Adults are about 3 heads tall, children about 2.2. Hair covers the top of the skull and has one light
+  streak. Faces use the shared `Eyes`, `Brows`, `Cheeks`, `Mouth`, so all 7 moods work at once.
 
-## 3. Pose it
+## 3. The fields of a `Character` (`@svg-kit/tv/Actor`)
 
-Angles: 0 = limb straight down, 90 = forward, 180 = up. `e` bends the elbow forward, `k` bends the
-knee backward. `lean` tilts the torso, `rot` rotates the whole body (falls, flips), `lift` raises it
-(jumps). `rootY` snaps the lowest point (feet, head or back) to `GROUND`, so sitting/lying never floats.
+| Field | What it is |
+|---|---|
+| `body` | joint positions and limb lengths, plus `scale` |
+| `rest` | resting pose from the `front` and from the `side`: hands and feet as points |
+| `seed` | keeps blinking and breathing out of step; unique per character |
+| `Head` | gets `view`, `face`, `t`, `tilt`; `tilt` lets the hair lag behind |
+| `Torso` | the clothes, for both views |
+| `Over` | optional, worn over head and body, such as a scarf |
+| `Foot`, `Hand` | drawn around the ankle and the palm; `shoe()` and `Palm` in `cast/parts` fit most people |
+| `arm`, `leg` | fill, shade and width of the limbs at both ends |
+| `lap` | optional, what covers the knees when sitting, if not the trousers |
 
-Three ways to drive a pose, combine freely in one `xxxAt(t)` function per character:
+Coordinates: the origin is on the floor between the feet, y goes down, so a head is at about y -760. From
+the side a character faces right; `flip` on the `Actor` turns it left. L and R are screen sides from the
+front; from the side L is the far limb and R the near one.
+
+Copy the closest file in `remotion-composer/src/svg/tv/cast/`, or spread one and replace a part.
+
+## 4. Putting a hand on something
+
+A hand is a target in character space; the elbow follows by itself. Turn a scene point into one with
+`toLocal` (`@svg-kit/tv/skeleton`):
 
 ```ts
-// a) procedural walk: 3 steps from x=160 to 470 between 0 and 1.3 s (legs, bounce, arm swing)
-let p: Pose = {...REST, ...walk(t, 0, 1.3, 160, 470, 3)};
-
-// b) keyframes for action (only list what changes; easing per segment; face switches at keys)
-const KEYS = resolve([
-  {t: 0,   x: 300, aF: 50, eF: 115, face: {eyes: 'open', mouth: 'flat'}},
-  {t: 2.6, aF: 92, eF: 0, lean: 12, ease: 'out', face: {brows: 1}},   // punch
-  {t: 3.0, aF: 50, eF: 115, lean: 6},
-]);
-const {pose, face} = poseAt(KEYS, t);
-
-// c) IK: put a hand exactly on something (rope, box edge, other hand, own chest)
-p = reach(b, p, true, ropeEnd(t));                       // front hand to a screen point
-p = reach(b, p, false, chestPoint(b, p, 40, -40));       // back hand clasped in front of the chest
+const handR = toLocal({ x: 640, y: 900 }, { x: 480, y: 1300, scale: youth.body.scale, flip: false });
+// <Actor who={youth} x={480} view="front" pose={{ handR }} ... />
 ```
 
-- Waves/gestures with kid proportions: the arm reaches only ~104 px. Wave beside the head
-  (`chestPoint(b, p, 108 ± 12, -132)`), never above it, or the hand covers the face.
-- Facing left: `flip` on `Character`, and pass `flip=true` to `armIK/reach/chestPoint/handAt`.
-- Props held in hands: draw them in the `mid` slot (between body and front arm) at `handAt(...)`.
-  Props on the table and machinery (lid hinge, bell swing, rope) are their own functions of `t` with
-  damped springs, e.g. `amp * Math.exp(-u * 0.9) * Math.sin(u * 5.1)` after release.
-- Face states: `eyes` open/closed/smile/wide/hurt/dizzy, `mouth` closed/smile/small/wide/o/grin/flat/wavy,
-  `look`/`lookY` (-1..1) move pupils, `brows` -1 worried .. 1 angry. Blink is automatic (~every 3 s);
-  give each character a different `blinkOffset`.
-- Lip sync: `mouthFromWords(t, voiceStart, words)` with syllable `[start, end]` pairs relative to
-  the clip start. Get them from the aligned `faster-whisper` word timestamps (each word ≈ one or more syllables; make
-  each window ~0.15-0.3 s around the peak). Without audio, `mouthFromSyllables`.
-- Speed effects: `Smear pts={trail(tt => handAt(b, poseAt(tt), true), t, fps)}` only shows when
-  the hand moves > `minSpeed` px/frame. Add `ImpactWord`, `Burst`, `Dust`, `shakeAt` on hits/landings.
-- Camera: wrap the scene in `translate(cx cy) scale(k) translate(-cx -cy)` so characters read big on
-  a phone (k 1.28-1.45 worked). Floor screen y = `CAM.y + (GROUND - CAM.y) * k`: keep it <= 1500.
-- Draw order matters: back leg, back arm, front leg, torso, head, `mid` props, front arm. The other
-  character goes before/after depending on who is in front at that moment.
+- Out of reach, the arm just stretches straight and stops short: move the character closer.
+- Move the target with `interpolate` and an easing; add a small drop before a lift and a small overshoot
+  after it, so the arm has weight.
+- What is carried goes in `hold` (R hand). What is only touched is drawn in the scene.
 
-## 4. Check (stills at every contact moment)
+## 5. A new set
 
-Look for: hand actually on the object, feet on the floor, no limb through the face, no clipping at
-frame edges, both characters fully inside x 60-920 for key action, expressions readable at phone
-size, speech subtitle not covering heads. Known stiff spots to improve when time allows: shoulder
-sleeve can read as a blob, run cycles need >3 keyframes, rigid whole-body rotation on falls
-(add knee/arm follow-through), generic mouth shapes when there is no voice to sync.
+A set is a `Place` (`@svg-kit/tv/Shot`): a component that gets `cam` and `t` and fills 1080x1920. Copy the
+closest file in `tv/sets/`.
+- At least three depths: far (sky or wall), middle (houses, furniture), near (ground, something in front).
+  Shift the far ones with `slide(cam, depth)` from `sets/scenery`.
+- The floor's far edge is at y 1215 and people stand at 1300 (children 1330).
+- Something small always moves: leaves, clouds, a clock, steam. Compute it from `t`.
+- An indoor set gets `indoor = true` and shows the weather through its window.
+- Export the light spots (lamps, windows) as a `Glow[]` for `sunset` and `night-rain`.
+- No brand names or real shop signs.
+
+## 6. Check
+
+Render stills of the character standing, sitting and mid-step from both sides, in every mood, and of the
+set in all three lights. Look for: a head that does not meet the neck, gaps at shoulders, hips and wrists,
+feet off the floor, hands through the face, clothes that vanish against the set.

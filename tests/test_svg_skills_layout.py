@@ -2,8 +2,6 @@ import re
 import subprocess
 from pathlib import Path
 
-import pytest
-
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -34,6 +32,10 @@ def test_svg_layer3_skills_exist_without_starter_bloat_and_match_claude_mirror()
     assert "SvgShortHost" in studio_skill
     assert "voicestudio_tts" in studio_skill
     assert "audio-elevenlabs.md" not in studio_skill
+    description = next(line for line in studio_skill.splitlines() if line.startswith("description:"))
+    assert "characters" in description and "science" not in description
+    for kept in ("@svg-kit/tv/", "skills/svg-2d/SKILL.md", "sources table", "Original characters only", "y 220"):
+        assert kept in studio_skill, kept
     assert (ROOT / ".agents" / "skills" / "svg-video-studio" / "scripts" / "make_sfx.py").is_file()
     assert (ROOT / ".agents" / "skills" / "svg-video-studio" / "scripts" / "finalize.py").is_file()
 
@@ -62,9 +64,8 @@ OLD_KIT = re.compile(
 )
 
 
-@pytest.mark.parametrize("folder", ["remotion-composer", "tests", "tools", "skills", "docs", "pipeline_defs", "schemas"])
-def test_nothing_points_at_the_old_svg_kit(folder: str) -> None:
-    listed = subprocess.run(["git", "ls-files", "-z", folder], cwd=ROOT, capture_output=True, check=True).stdout
+def test_nothing_points_at_the_old_svg_kit() -> None:
+    listed = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, check=True).stdout
     files = [ROOT / p for p in listed.decode("utf-8").split("\0") if p and not p.startswith("docs/superpowers/")]
     hits = [
         str(f.relative_to(ROOT))

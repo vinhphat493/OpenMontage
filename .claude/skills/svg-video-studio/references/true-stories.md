@@ -9,12 +9,12 @@ Reference build: "33 thợ mỏ Chile: 69 ngày dưới lòng đất" (58.5 s, 6
   they got out. End on the human outcome or a question to the viewer ("Nếu là bạn...?").
 - No gore, injuries, bodies or graphic detail; no dramatised death. If the event had deaths, state it
   once, plainly and respectfully, only if sourced and necessary; never animate it.
-- Real people = generic `Silhouette`s (helmet/cap/lamp variants). No faces, no likeness, no photos,
+- Real people = generic `Silhouette`s (`who="man" | "woman" | "child"`). No faces, no likeness, no photos,
   no copyrighted portraits or news imagery. Names only if sourced and needed.
 - Quotes: original language + Vietnamese translation, both sourced (e.g. the note
   "Estamos bien en el refugio los 33").
-- Maps, cross-sections, machines are simplified drawings: add `IllustrationTag` ("minh hoạ, không
-  đúng tỉ lệ") and keep geography roughly right.
+- Maps, cross-sections, machines are simplified drawings: add `<IllustrationTag />` ("minh hoạ"),
+  or `<IllustrationTag text="illustration" />` in an English video, and keep geography roughly right.
 - Platform policies and Vietnamese law apply; avoid recent tragedies where families are grieving
   unless the human has a clear, respectful angle.
 
@@ -23,14 +23,15 @@ Reference build: "33 thợ mỏ Chile: 69 ngày dưới lòng đất" (58.5 s, 6
 | Scene | Job | Visuals |
 |---|---|---|
 | C1 | date + place + what went wrong | big date title, simple map with pulsing pin, then cross-section, shake on the collapse |
-| C2 | conditions of survival | shelter room, rations as icons, `DayCounter` starts |
+| C2 | conditions of survival | shelter room, rations as icons, the day count starts |
 | C3 | turning point (contact) | counter jumps to the day, the found object (note) with translation |
 | C4 | effort above ground | supplies down the borehole, three drills racing (labels A/B/C) |
 | C5 | breakthrough | the rescue machine drawn from sourced dimensions |
 | C6 | outcome | final day, "33/33 an toàn", viewer question |
 
-`DayCounter keys` are `[seconds, day]` pairs taken from the script ("ngày 17" when the voice says it);
-`startDateUTC=[2010, 8, 5]` adds the calendar date. Check the day arithmetic yourself
+The kit has no day counter: draw the day as SVG text in the episode (`txt()` from `@svg-kit/core`) and
+change it when the voice says it ("ngày 17"). Maps, cross-sections and machines are also drawn for the
+episode. Check the day arithmetic yourself
 (5/8 → 13/10 = 69 days) and put it in the sources table as "(tự đếm)".
 
 ## Sources

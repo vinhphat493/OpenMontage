@@ -5,4 +5,5 @@
 - `timeline-character-fight.md`: second-by-second action timeline for two original chibi characters.
 - `timeline-character-dialogue.md`: timeline for a short dialogue scene (walk, prop, voice line).
 
-Use them as format references. Do not reuse their facts without re-reading the sources.
+Use them as format references for scripts, sources and timelines. They were made before the current
+kit, so take pictures and movement from `skills/svg-2d/SKILL.md`. Do not reuse their facts without re-reading the sources.
