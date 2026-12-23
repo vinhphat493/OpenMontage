@@ -49,7 +49,7 @@ export const Actor: React.FC<{
   // Nobody stands like a statue: a slow drift of body and head, out of step with the breath.
   const pose = settle(body, {
     ...asked,
-    y: asked.y + dip + breathe(t, seed) * (asked.sit ? 0.4 : 1), // a seat holds the hips
+    y: asked.y + (asked.sit ? breathe(t, seed) * 0.4 : dip + breathe(t, seed)), // a seat holds the hips
     lean: asked.lean + 0.5 * Math.sin(t * 1.1 + seed * 3),
     head: asked.head + 1.2 * Math.sin(t * 0.83 + seed * 5),
   }, view);

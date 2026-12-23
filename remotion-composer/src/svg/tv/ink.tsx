@@ -6,7 +6,7 @@ export const INK = "#2b2320";
 /** True inside a mirrored figure, so its shade still falls on the lower right of the screen. */
 export const FlipContext = createContext(false);
 
-/** Outline colour of everything inside; a silhouette sets it to its own fill. */
+/** Outline colour of every Shape inside; a silhouette sets it to its own fill. */
 export const InkContext = createContext(INK);
 
 /** Flat fill, one shade tone on the lower right, thin outline. */

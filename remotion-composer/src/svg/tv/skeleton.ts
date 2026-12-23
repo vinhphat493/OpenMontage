@@ -75,6 +75,7 @@ export function mixPose(a: Pose, b: Pose, k: number): Pose {
     y: n(a.y, b.y), lean: n(a.lean, b.lean), head: n(a.head, b.head),
     handL: pt(a.handL, b.handL), handR: pt(a.handR, b.handR),
     footL: pt(a.footL, b.footL), footR: pt(a.footR, b.footR),
+    tiltL: n(a.tiltL ?? 0, b.tiltL ?? 0), tiltR: n(a.tiltR ?? 0, b.tiltR ?? 0),
     ...((k < 0.5 ? a : b).sit && { sit: true }),
   };
 }

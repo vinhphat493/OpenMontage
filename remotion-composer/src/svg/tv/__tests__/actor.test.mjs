@@ -58,3 +58,10 @@ test("seven moods look like seven moods, and any of them can shut the eyes", asy
   for (const [mood, svg] of part(1)) assert.ok(!svg.includes('fill="#fff"'), `${mood} with shut eyes`);
   for (const [mood, svg] of part(2)) assert.ok(!svg.includes("#8c2f2b"), `${mood} between words`);
 });
+
+test("turning round on a seat does not push the hips into it", async () => {
+  const hips = async (dip, sit) => Number((await render(`<Actor who={girl} x={0} view="side" pose={${sit} ? sitPose(girl.body, girl.rest.side, "side") : undefined} dip={${dip}} face={{ mood: "normal" }} t={0} />`,
+    `import { Actor } from "./Actor"; import { girl } from "./cast/girl"; import { sitPose } from "./skeleton";`)).match(/translate\(0 ([-\d.e]+)\) rotate/)[1]);
+  assert.equal(await hips(14, true), await hips(0, true));
+  assert.ok(await hips(14, false) > await hips(0, false));
+});

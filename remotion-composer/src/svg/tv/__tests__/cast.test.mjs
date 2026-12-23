@@ -76,3 +76,12 @@ test("the illustration label sits inside the safe box, clear of the captions", a
   const [, x, y, w, h] = html.match(/<rect x="(\d+)" y="(\d+)" width="([\d.]+)" height="(\d+)"/).map(Number);
   assert.ok(x >= 60 && x + w <= 920 && y >= 220 && y + h <= 1335);
 });
+
+test("what a silhouette holds keeps its own outline", async () => {
+  const lantern = "<Lantern swing={0} lit={false} />";
+  const inks = (html) => [...html.matchAll(/stroke="([^"]+)"/g)].map((m) => m[1]);
+  const own = inks(await render(lantern, `import { Lantern } from "./cast/guard";`));
+  const held = inks(await render(`<Silhouette who="man" x={0} view="front" t={0} hold={${lantern}} />`, `${IMPORTS} import { Lantern } from "./cast/guard";`));
+  assert.ok(own.length > 0);
+  assert.equal(held.filter((ink) => ink === own[0]).length, own.length);
+});

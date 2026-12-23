@@ -11,7 +11,8 @@ const WOOD = "#a97a55", WOOD_SH = "#8c6142", DARK_WOOD = "#8a5f45", DARK_WOOD_SH
 const CLOTH = "#7d9cc0", CLOTH_SH = "#6482a6", TRIM = "#e0c79c";
 const WINDOW = { x: 400, y: 400, w: 330, h: 400 };
 
-/** Someone on the sofa stands at y 1300 and uses sitPose(body, rest, view, SOFA.seat / body.scale). */
+/** Someone on the sofa stands at y 1300 and uses sitPose(body, rest, view, SOFA.seat / body.scale).
+ *  x is the seat between the two arms: one person sits at 610, two at about 500 and 740. */
 export const SOFA = { x: [420, 810] as [number, number], y: 1300, seat: 120 };
 
 const Curtain: React.FC<{ x: number; dir: 1 | -1; t: number }> = ({ x, dir, t }) => {

@@ -57,10 +57,11 @@ test("settle lowers the hips just enough for a wide step to touch the floor", ()
 });
 
 test("mixPose goes from one pose to the other", () => {
-  const up = { ...rest, y: -10, handR: { x: 260, y: -600 } };
-  assert.deepEqual(mixPose(rest, up, 0), rest);
+  const flat = { ...rest, tiltL: 0, tiltR: 0 }, up = { ...rest, y: -10, handR: { x: 260, y: -600 }, tiltL: 20, tiltR: -8 };
+  assert.deepEqual(mixPose(rest, up, 0), flat);
   assert.deepEqual(mixPose(rest, up, 1), up);
   assert.equal(mixPose(rest, up, 0.5).handR.x, 205);
+  assert.equal(mixPose(up, rest, 0.5).tiltL, 10);
 });
 
 test("the elbow glides when a hand crosses in front of the shoulder", () => {

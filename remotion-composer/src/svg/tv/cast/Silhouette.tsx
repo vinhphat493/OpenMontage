@@ -42,9 +42,9 @@ export const PEOPLE: Record<"man" | "woman" | "child", Character> = {
   },
 };
 
-export const Silhouette: React.FC<Omit<React.ComponentProps<typeof Actor>, "who" | "face"> & { who: keyof typeof PEOPLE }> = ({ who, ...rest }) => (
+export const Silhouette: React.FC<Omit<React.ComponentProps<typeof Actor>, "who" | "face"> & { who: keyof typeof PEOPLE }> = ({ who, hold, ...rest }) => (
   <InkContext.Provider value={FILL}>
-    <Actor {...rest} who={PEOPLE[who]} face={{ mood: "normal" }} />
+    <Actor {...rest} who={PEOPLE[who]} face={{ mood: "normal" }} hold={hold && <InkContext.Provider value={INK}>{hold}</InkContext.Provider>} />
   </InkContext.Provider>
 );
 
