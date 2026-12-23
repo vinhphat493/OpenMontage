@@ -1,4 +1,8 @@
+import re
+import subprocess
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -46,3 +50,26 @@ def test_svg_layer3_skills_exist_without_starter_bloat_and_match_claude_mirror()
             assert "templates\\starter" not in text, f"{md_path} still references templates\\starter"
             assert "voice_check.py" not in text, f"{md_path} still references dropped voice_check.py"
             assert "ElevenLabs" not in text, f"{md_path} still references ElevenLabs"
+
+
+# The first 2D kit was replaced by src/svg/tv/. Old plans and specs may still name it.
+OLD_KIT = re.compile(
+    r"@svg-kit/(\{|(rig|science|story|effects|captions|theme)\b)"
+    r"|svg/(rig|science|story|effects|captions|theme|demos)\b|src/(kit|demos)/"
+    r"|Svg(Science|Story|Character)Demo"
+    r"|\b(mouthFromWords|mouthFromSyllables|CountUp|WhatIfTitle|ScaleBar|FlowArrow|SpaceBg|spinPos"
+    r"|DayCounter|SilhouetteGrid|ImpactWord|Smear|poseAt|chestPoint|handAt|armIK|KID_BODY|ADULT_BODY)\b"
+)
+
+
+@pytest.mark.parametrize("folder", ["remotion-composer", "tests", "tools"])
+def test_nothing_points_at_the_old_svg_kit(folder: str) -> None:
+    listed = subprocess.run(["git", "ls-files", "-z", folder], cwd=ROOT, capture_output=True, check=True).stdout
+    files = [ROOT / p for p in listed.decode("utf-8").split("\0") if p and not p.startswith("docs/superpowers/")]
+    hits = [
+        str(f.relative_to(ROOT))
+        for f in files
+        if f.is_file() and f != Path(__file__).resolve() and OLD_KIT.search(f.read_text("utf-8", "ignore"))
+    ]
+    assert files
+    assert hits == []

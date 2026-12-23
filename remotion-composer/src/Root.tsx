@@ -31,10 +31,6 @@ import {
   CookingShort916SvgProps,
   calculateCookingShortSvgMetadata,
 } from "./CookingShort916Svg";
-import { ScienceDemo } from "./svg/demos/ScienceDemo";
-import { StoryDemo } from "./svg/demos/StoryDemo";
-import { CharacterDemo } from "./svg/demos/CharacterDemo";
-import svgScienceTimings from "./svg/demos/science.timings.json";
 import {
   SvgShortHost,
   SvgShortHostProps,
@@ -374,34 +370,6 @@ export const Root: React.FC = () => {
           guides: false,
         } as CookingShort916SvgProps}
         calculateMetadata={calculateCookingShortSvgMetadata}
-      />
-      {/* Reference scenes for the svg-video-studio skill: science explainer, true story, original character. */}
-      <Composition
-        id="SvgScienceDemo"
-        component={ScienceDemo}
-        durationInFrames={Math.round(svgScienceTimings.total * svgScienceTimings.fps)}
-        fps={svgScienceTimings.fps}
-        width={1080}
-        height={1920}
-        defaultProps={{ guides: false }}
-      />
-      <Composition
-        id="SvgStoryDemo"
-        component={StoryDemo}
-        durationInFrames={150}
-        fps={30}
-        width={1080}
-        height={1920}
-        defaultProps={{ guides: false }}
-      />
-      <Composition
-        id="SvgCharacterDemo"
-        component={CharacterDemo}
-        durationInFrames={120}
-        fps={30}
-        width={1080}
-        height={1920}
-        defaultProps={{ guides: false }}
       />
       {/* Fixed host shell preview; staged svg-2d episodes bind SCENES via createSvgShortHostComponent(). */}
       <Composition
