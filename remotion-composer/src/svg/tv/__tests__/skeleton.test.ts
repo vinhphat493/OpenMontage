@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { limb, mixPose, settle, solve, toLocal } from "../skeleton.ts";
+import { limb, mixPose, settle, solve, toLocal, sitPose } from "../skeleton.ts";
 import type { Body, Pose, Pt } from "../skeleton.ts";
 
 const d = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -73,4 +73,20 @@ test("the elbow glides when a hand crosses in front of the shoulder", () => {
       last = joint;
     }
   }
+});
+
+test("sitting puts the hips on the seat and never stretches a leg to the floor", () => {
+  const natural = body.shin - rest.footL.y;
+  for (const view of ["front", "side"] as const) {
+    for (const seat of [natural - 40, natural, natural + 70]) {
+      const pose = settle(body, sitPose(body, rest, view, seat), view), j = solve(body, pose, view);
+      for (const leg of [j.legL, j.legR]) {
+        assert.ok(Math.abs(leg.root.y + seat) < 1e-6, `${view} ${seat}: hips at ${leg.root.y}`);
+        assert.ok(Math.abs(d(leg.root, leg.joint) - body.thigh) < 1e-6 && Math.abs(d(leg.joint, leg.end) - body.shin) < 1e-6);
+        const foot = seat > natural ? -seat + body.shin : rest.footL.y;
+        assert.ok(Math.abs(leg.end.y - foot) < 1e-6, `${view} ${seat}: foot at ${leg.end.y}, not ${foot}`);
+      }
+    }
+  }
+  assert.equal(sitPose(body, rest, "side").y, -natural - body.hipY);
 });

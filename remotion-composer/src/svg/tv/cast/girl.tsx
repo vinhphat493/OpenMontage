@@ -93,6 +93,7 @@ export const girl: Character = {
   seed: 0.5,
   Head, Torso, Foot, Hand,
   arm: { fill: COAT, shade: COAT_SH, w: [50, 44] },
+  lap: { fill: COAT, shade: COAT_SH },
   leg: { fill: LIMB, shade: LIMB_SH, w: [42, 40] },
 };
 

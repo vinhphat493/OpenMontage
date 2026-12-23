@@ -3,7 +3,10 @@ import { INK, Stroke, oval } from "./ink";
 import type { Pt } from "./skeleton";
 import type { Mouth as Lips } from "./talk";
 
-export type Mood = "normal" | "happy" | "worried" | "surprised";
+export const MOODS = ["normal", "happy", "worried", "surprised", "sad", "angry", "scared"] as const;
+export type Mood = (typeof MOODS)[number];
+/** Slant of the upper lid and the eyebrow: positive lifts the end near the nose. */
+const DROOP: Partial<Record<Mood, number>> = { worried: 6, sad: 9, angry: -11 };
 /** look: -1..1 on both axes. Leave mouth out for someone who is not speaking: they show the mouth of their mood. */
 export type FaceState = { mood: Mood; look?: Pt; mouth?: Lips; blink?: boolean };
 /** inner points from the eye toward the nose. */
@@ -16,17 +19,19 @@ export const Eyes: React.FC<{ at: EyeSpot[]; rx: number; ry: number; face: FaceS
         const up = face.mood === "happy" ? -ry * 1.1 : ry * 0.5;
         return <Stroke key={x} w={7} d={`M${x - rx} ${y + ry * 0.2}Q${x} ${y + ry * 0.2 + up} ${x + rx} ${y + ry * 0.2}`} />;
       }
-      const wide = face.mood === "surprised" ? 1.18 : 1;
-      const pupil = face.mood === "surprised" ? 0.4 : 0.56;
+      const startled = face.mood === "surprised" || face.mood === "scared";
+      const wide = startled ? 1.18 : 1;
+      const pupil = face.mood === "scared" ? 0.28 : startled ? 0.4 : 0.56;
       const px = x + inner * 2 + (face.look?.x ?? 0) * rx * 0.36, py = y + 2 + (face.look?.y ?? 0) * ry * 0.34;
       const h = ry * wide;
-      const droop = face.mood === "worried" ? inner * 6 : 0; // outer corner down, inner corner up
+      const droop = inner * (DROOP[face.mood] ?? 0);
       return (
         <g key={x}>
           <path d={oval(x, y, rx * wide, h)} fill="#fff" stroke={INK} strokeWidth={4.5} />
           <circle cx={px} cy={py} r={rx * pupil} fill={INK} />
           <circle cx={px + 3} cy={py - 4} r={rx * 0.2} fill="#fff" />
-          {face.mood !== "surprised" && <Stroke w={7} d={`M${x - rx * wide - 2} ${y - h * 0.56 + droop}Q${x} ${y - h * 1.36} ${x + rx * wide + 2} ${y - h * 0.56 - droop}`} />}
+          {face.mood === "sad" && inner > 0 && <path d={`M${x - rx * 0.6} ${y + h + 4}q-11 17 0 22q11 -5 0 -22Z`} fill="#9fdcf2" stroke={INK} strokeWidth={3} />}
+          {!startled && <Stroke w={7} d={`M${x - rx * wide - 2} ${y - h * 0.56 + droop}Q${x} ${y - h * 1.36} ${x + rx * wide + 2} ${y - h * 0.56 - droop}`} />}
         </g>
       );
     })}
@@ -38,6 +43,9 @@ const BROW: Record<Mood, { lift: number; inner: number }> = {
   happy: { lift: -5, inner: 0 },
   worried: { lift: -4, inner: -11 },
   surprised: { lift: -20, inner: 0 },
+  sad: { lift: 2, inner: -14 },
+  angry: { lift: 9, inner: 13 },
+  scared: { lift: -17, inner: -13 },
 };
 
 export const Brows: React.FC<{ at: EyeSpot[]; half: number; w: number; color?: string; mood: Mood }> = ({ at, half, w, color, mood }) => (
@@ -64,12 +72,20 @@ const open = (d: string) => <path d={d} fill={DARK} stroke={INK} strokeWidth={4}
 
 /** Drawn around (0,0). A speaker's lips are really shut in pauses, so a happy grin cannot hang open there. */
 export const Mouth: React.FC<{ x: number; y: number; k?: number; face: FaceState }> = ({ x, y, k = 1, face }) => {
-  const shut = face.mood === "worried" ? "worried" : "normal";
+  const shut = face.mood === "normal" || face.mood === "happy" || face.mood === "surprised" ? "normal" : "worried";
   const lips = face.mouth === "closed" ? shut : face.mouth ?? face.mood;
   return (
     <g transform={`translate(${x} ${y}) scale(${k} 1)`}>
       {lips === "normal" && <Stroke d="M-18 4Q0 15 18 4" />}
       {lips === "worried" && <Stroke d="M-18 12Q0 0 18 12" />}
+      {lips === "sad" && <Stroke d="M-22 18Q0 -6 22 18M-7 25q7 -4 14 0" />}
+      {lips === "angry" && (
+        <>
+          <path d="M-24 3Q0 -5 24 3L21 20Q0 13 -21 20Z" fill="#fffaf0" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+          <Stroke w={3} d="M-22 11Q0 4 22 11M-8 1V15M8 1V15" />
+        </>
+      )}
+      {lips === "scared" && <Stroke d="M-26 10q6.5 -11 13 0t13 0t13 0t13 0" />}
       {lips === "surprised" && open(oval(0, 9, 13, 16))}
       {lips === "small" && open(oval(0, 7, 17, 7))}
       {lips === "round" && open(oval(0, 9, 15, 18))}

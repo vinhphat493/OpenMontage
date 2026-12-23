@@ -7,7 +7,7 @@ export type Body = {
   upperArm: number; foreArm: number; thigh: number; shin: number; scale: number;
 };
 /** y moves the hips and everything above them, lean, head and tilt (of a foot, toe down) are degrees, feet are ankles. */
-export type Pose = { y: number; lean: number; head: number; handL: Pt; handR: Pt; footL: Pt; footR: Pt; tiltL?: number; tiltR?: number };
+export type Pose = { y: number; lean: number; head: number; handL: Pt; handR: Pt; footL: Pt; footR: Pt; tiltL?: number; tiltR?: number; sit?: boolean };
 export type Limb = { root: Pt; joint: Pt; end: Pt };
 export type Joints = { armL: Limb; armR: Limb; legL: Limb; legR: Limb };
 
@@ -75,6 +75,23 @@ export function mixPose(a: Pose, b: Pose, k: number): Pose {
     y: n(a.y, b.y), lean: n(a.lean, b.lean), head: n(a.head, b.head),
     handL: pt(a.handL, b.handL), handR: pt(a.handR, b.handR),
     footL: pt(a.footL, b.footL), footR: pt(a.footR, b.footR),
+    ...((k < 0.5 ? a : b).sit && { sit: true }),
+  };
+}
+
+/** Sitting with the hands on the lap. seat is the height of the seat; left out, the thighs are level. */
+export function sitPose(body: Body, rest: Pose, view: View, seat = body.shin - rest.footL.y): Pose {
+  const y = -seat - body.hipY;
+  const [hipL, hipR] = hips(body, y, view);
+  // On a seat higher than the shin the feet dangle.
+  const floor = Math.min(rest.footL.y, -seat + body.shin);
+  const side = view === "side";
+  return {
+    ...rest, y, sit: true,
+    handL: { x: side ? body.thigh * 0.7 : -body.hipX, y: -seat - body.hipX * (side ? 0.8 : 0.3) },
+    handR: { x: side ? body.thigh * 0.6 : body.hipX, y: -seat - body.hipX * (side ? 0.7 : 0.3) },
+    footL: { x: side ? hipL.x + body.thigh + 10 : rest.footL.x * 1.2, y: floor },
+    footR: { x: side ? hipR.x + body.thigh : rest.footR.x * 1.2, y: floor },
   };
 }
 

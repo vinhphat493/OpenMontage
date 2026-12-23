@@ -46,3 +46,15 @@ test("someone standing still keeps moving a little", async () => {
     if (i > 1) assert.ok(y(poses[i]) !== y(poses[i - 1]), `frozen at ${i}: ${poses[i]}`);
   }
 });
+
+test("seven moods look like seven moods, and any of them can shut the eyes", async () => {
+  const html = await render(
+    `{MOODS.map((mood) => [{}, { blink: true }, { mouth: "closed" }].map((extra, i) => (
+      <g key={mood + i} id={mood + i}><Eyes at={EYES} rx={22} ry={25} face={{ mood, ...extra }} /><Brows at={EYES} half={29} w={5} mood={mood} /><Mouth x={0} y={90} face={{ mood, ...extra }} /></g>)))}`,
+    `import { MOODS, Eyes, Brows, Mouth } from "./face"; const EYES = [{ x: -44, y: 0, inner: 1 }, { x: 46, y: 0, inner: -1 }];`);
+  const part = (i) => [...html.matchAll(new RegExp(`<g id="(\\w+)${i}">(.*?)(?=<g id=|</svg>)`, "g"))].map((m) => [m[1], m[2]]);
+  assert.deepEqual(part(0).map(([mood]) => mood).sort(), ["angry", "happy", "normal", "sad", "scared", "surprised", "worried"]);
+  assert.equal(new Set(part(0).map(([, svg]) => svg)).size, 7);
+  for (const [mood, svg] of part(1)) assert.ok(!svg.includes('fill="#fff"'), `${mood} with shut eyes`);
+  for (const [mood, svg] of part(2)) assert.ok(!svg.includes("#8c2f2b"), `${mood} between words`);
+});

@@ -1,6 +1,6 @@
 import React from "react";
 import type { FaceState } from "./face";
-import { FlipContext, Tube } from "./ink";
+import { FlipContext, Shape, Tube, oval } from "./ink";
 import { blinkAt, breathe } from "./motion";
 import { settle, solve } from "./skeleton";
 import type { Body, Limb, Pose, Pt, View } from "./skeleton";
@@ -22,6 +22,8 @@ export type Character = {
   Hand: React.FC<{ view: View }>;
   arm: Cloth;
   leg: Cloth;
+  /** What covers the knees when sitting, if not the trousers. */
+  lap?: { fill: string; shade: string };
 };
 
 export const GROUND = 1300;
@@ -47,16 +49,19 @@ export const Actor: React.FC<{
   // Nobody stands like a statue: a slow drift of body and head, out of step with the breath.
   const pose = settle(body, {
     ...asked,
-    y: asked.y + dip + breathe(t, seed),
+    y: asked.y + dip + breathe(t, seed) * (asked.sit ? 0.4 : 1), // a seat holds the hips
     lean: asked.lean + 0.5 * Math.sin(t * 1.1 + seed * 3),
     head: asked.head + 1.2 * Math.sin(t * 0.83 + seed * 5),
   }, view);
   const j = solve(body, pose, view);
 
+  const lap = view === "front" && pose.sit; // the thighs point at the viewer
   const leg = (l: Limb, side: 1 | -1, tilt = 0) => {
-    const knee = view === "front" ? straighten(l) : l.joint;
+    const knee = lap ? { x: l.end.x, y: l.root.y + 14 } : view === "front" ? straighten(l) : l.joint;
+    const w = who.leg.w[0];
     return (<>
-      <Tube a={l.root} b={knee} c={l.end} {...who.leg} />
+      <Tube a={lap ? knee : l.root} b={lap ? { x: knee.x, y: (knee.y + l.end.y) / 2 } : knee} c={l.end} {...who.leg} />
+      {lap && <Shape d={oval(knee.x, knee.y - w * 0.12, w * 0.56, w * 0.5)} fill={(who.lap ?? who.leg).fill} shade={(who.lap ?? who.leg).shade} dx={-9} dy={-7} />}
       <g transform={`translate(${l.end.x} ${l.end.y}) rotate(${tilt})`}>
         <Foot view={view} side={side} shin={(l.end.x - knee.x) / Math.max(20, l.end.y - knee.y)} />
       </g>
@@ -67,6 +72,7 @@ export const Actor: React.FC<{
     const angle = (Math.atan2(l.end.y - l.joint.y, l.end.x - l.joint.x) * 180) / Math.PI - 90;
     return <g transform={`translate(${l.end.x} ${l.end.y}) rotate(${angle})`}><Hand view={view} /></g>;
   };
+  const legs = <>{leg(j.legL, -1, pose.tiltL)}{leg(j.legR, 1, pose.tiltR)}</>;
   const upper = `translate(0 ${pose.y}) rotate(${pose.lean} 0 ${body.hipY})`;
   const inHand = hold && <g transform={`translate(${j.armR.end.x} ${j.armR.end.y})`}>{hold}</g>;
 
@@ -75,11 +81,11 @@ export const Actor: React.FC<{
     <g transform={`translate(${x} ${y}) scale(${(flip ? -1 : 1) * body.scale * squash} ${body.scale})`}>
       <ellipse cx={0} cy={2} rx={body.hipX * 3.8} ry={body.hipX * 0.46} fill="#6b5a4c" opacity={0.35} />
       {view === "side" && <>{sleeve(j.armL)}{hand(j.armL)}</>}
-      {leg(j.legL, -1, pose.tiltL)}
-      {leg(j.legR, 1, pose.tiltR)}
+      {!lap && legs}
       <g transform={upper}>
         <Torso view={view} />
       </g>
+      {lap && legs}
       {view === "front" && sleeve(j.armL)}
       {sleeve(j.armR)}
       <g transform={upper}>
