@@ -42,8 +42,8 @@ muse2api_video.execute({
 ## Mode C: `svg-2d`
 
 1. **Read `skills/svg-2d/SKILL.md`** and `.agents/skills/svg-video-studio/SKILL.md`.
-2. **Trace Level-2 backdrops (optional):** Run `image_to_svg` on any planned reference image/keyframe → `projects/<project>/svg_episode/traced/*.svg`.
-3. **Author the episode:** Write `projects/<project>/svg_episode/timeline.json` + `scenes.tsx` (split into `scenes/s01.tsx`..`sNN.tsx` once `>= 6` scenes), importing kit components from `@svg-kit/*`.
+2. **Draw what the library lacks:** new characters and sets go to `svg_episode/cast/` and `svg_episode/sets/`. Move the reusable ones into the library as that skill describes. `image_to_svg` is optional, only for a reference picture the user supplied; it writes to `projects/<project>/svg_episode/traced/*.svg`.
+3. **Author the episode:** Write `projects/<project>/svg_episode/timeline.json` + `scenes.tsx` (split into `scenes/s01.tsx`..`sNN.tsx` once `>= 6` scenes), importing from `@svg-kit/tv/*`. Stage each scene as its entry in `scene_plan.metadata.svg_2d` says: set, light, shot size, cast, and lips moving on the `speaker` only.
 4. **Run `svg_short_renderer` with `mode="still_sheet"`** (Gate 1 static scan + Gate 2 `tsc --noEmit` + Gate 3 renders `projects/<project>/renders/svg_contact_sheet.png` with red/amber `SafeZones`):
 
 ```python
@@ -51,11 +51,12 @@ svg_short_renderer.execute({
     "mode": "still_sheet",
     "episode_dir": "projects/<project>/svg_episode",
     "words": aligned_words,  # from projects/<project>/audio/words.json — without this, captions and lip-sync wordTuples are both empty
+    "extra_sample_seconds": [1.4, 6.0],  # seconds of the whole video: turns, sitting down, touching a prop, talking
     "output_path": "projects/<project>/renders/svg_contact_sheet.png",
 })
 ```
 
-5. **Inspect `svg_contact_sheet.png`:** no text/face/key action in the red/amber unsafe bands, no overlap with the caption area, Vietnamese diacritics intact, no floating limbs. Fix and re-run `still_sheet` if any issue is visible.
+5. **Inspect `svg_contact_sheet.png`:** no text/face/key action in the red/amber unsafe bands, no overlap with the caption area, Vietnamese diacritics intact, feet on the floor, no loose joints, nobody but the `speaker` with an open mouth. Fix and re-run `still_sheet` if any issue is visible.
 
 ## Quality Gate
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -13,12 +14,12 @@ from tools.video.svg_short_renderer import SvgShortRenderer
 FIXTURES = REPO_ROOT / "tests" / "fixtures"
 
 
-def _sheet(name: str, tmp_path: Path, **extra) -> Path:
-    out = tmp_path / f"{name}.png"
+def _sheet(episode: Path, tmp_path: Path, **extra) -> Path:
+    out = tmp_path / f"{episode.name}.png"
     result = SvgShortRenderer().execute(
         {
             "mode": "still_sheet",
-            "episode_dir": str(FIXTURES / name),
+            "episode_dir": str(episode),
             "output_path": str(out),
             "work_dir": str(tmp_path / "work"),
             **extra,
@@ -38,7 +39,7 @@ def test_sheet_passes_all_three_gates(fixture: str, group: str, tmp_path: Path) 
     timeline = json.loads((FIXTURES / fixture / "timeline.json").read_text(encoding="utf-8"))
     scenes = [s for s in timeline if s["id"].startswith(group)]
     assert scenes
-    assert _sheet(fixture, tmp_path, timeline=scenes).is_file()
+    assert _sheet(FIXTURES / fixture, tmp_path, timeline=scenes).is_file()
 
 
 def _station(name: str) -> list[dict]:
@@ -61,5 +62,18 @@ def test_station_scenes_touch_and_the_line_stays_inside_its_scene() -> None:
 )
 def test_station_episode_sheet(scenes: list[str], extra: list[float], tmp_path: Path) -> None:
     timeline = [s for s in _station("timeline.json") if s["id"] in scenes]
-    sheet = _sheet("tv_station", tmp_path, timeline=timeline, words=_station("words.json"), extra_sample_seconds=extra)
+    sheet = _sheet(FIXTURES / "tv_station", tmp_path, timeline=timeline, words=_station("words.json"), extra_sample_seconds=extra)
     assert sheet.is_file()
+
+
+def test_guide_examples_pass_all_three_gates(tmp_path: Path) -> None:
+    guide = (REPO_ROOT / "skills" / "svg-2d" / "SKILL.md").read_text(encoding="utf-8")
+    files = dict(re.findall(r"```tsx\n// (\S+)\n(.*?)```", guide, re.S))
+    assert set(files) == {"scenes.tsx", "cast/shopkeeper.tsx"}
+    episode = tmp_path / "guide"
+    for name, code in files.items():
+        (episode / name).parent.mkdir(parents=True, exist_ok=True)
+        (episode / name).write_text(code, encoding="utf-8")
+    timeline = [{"id": "s01", "start_sec": 0, "duration_sec": 2}, {"id": "s02", "start_sec": 2, "duration_sec": 2}]
+    words = [{"word": "Cháu", "start_sec": 0.5, "end_sec": 1.5}]
+    assert _sheet(episode, tmp_path, timeline=timeline, words=words).is_file()

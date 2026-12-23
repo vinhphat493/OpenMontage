@@ -5,8 +5,8 @@ description: >
   local VoiceStudio clone TTS + faster-whisper word-level alignment, supporting
   three visual modes: cartoon-3d (cartoon3d-composer React 19 + Three.js + R3F v9
   + n8ao, default --gl angle), hybrid-2d (Character Sheet + muse2api_image /
-  muse2api_video + Remotion StoryShort916), and svg-2d (SvgShortHost + @svg-kit/*
-  animated SVG via svg_short_renderer, optional image_to_svg Level-2 backdrops),
+  muse2api_video + Remotion StoryShort916), and svg-2d ("Hoạt hình 2D",
+  a TV-cartoon look drawn in code with @svg-kit/tv/*, via svg_short_renderer),
   plus short_audio_mixer (48kHz stereo) and 2-phase YouTube Shorts packaging.
   Zero paid cloud APIs.
 category: custom
@@ -60,10 +60,10 @@ production_modes:
 
   - name: svg-2d
     description: >
-      Code-driven animated-SVG shorts rendered through the fixed host shell
-      SvgShortHost (@svg-kit/*), with mandatory 3-Gate QA (svg_short_renderer)
-      before any full render. Text-to-SVG by default; optional Level-2
-      image_to_svg tracing for reference-image or reference-video backdrops.
+      "Hoạt hình 2D": a TV-cartoon look drawn in code. A library of characters
+      and sets (@svg-kit/tv/*) rendered through the fixed host shell SvgShortHost,
+      with mandatory 3-Gate QA (svg_short_renderer) before any full render.
+      Optional image_to_svg tracing of a reference picture the user supplies.
     required_tools:
       - voicestudio_tts
       - svg_short_renderer
@@ -75,8 +75,8 @@ production_modes:
       - title_scorer
       - thumbnail_compositor
     best_for:
-      - Science/"what if" explainers, infographics, true-story silhouettes
-      - 2D rigged cartoon skits and vector-styled reference videos
+      - Stories carried by characters who walk, sit, act and talk
+      - True stories told with faceless silhouettes
 
 orchestration:
   mode: stage-by-stage
@@ -305,13 +305,14 @@ stages:
     tools_available:
       - title_scorer
       - muse2api_image
+      - svg_short_renderer
       - thumbnail_compositor
     checkpoint_required: true
     human_approval_default: true
     review_focus:
       - Phase 1 text package approved by user (Top 3 title_scorer titles, <= 120 char lead description, <= 3 hashtags, <= 500 char tags, 9:16 thumbnail brief, <= 3 word thumbnail_text)
       - Zero muse2api_image calls before Phase 1 approval
-      - Phase 2 English-only prompt -> thumbnail_bg.png -> thumbnail_compositor -> thumbnail.png
+      - Phase 2 English-only prompt (svg-2d uses a frame of the episode instead) -> thumbnail_bg.png -> thumbnail_compositor -> thumbnail.png
       - output/<project>/publish_package.json and publish_package.md written (UTF-8)
     success_criteria:
       - Schema-valid publish_log artifact with human_approved=true

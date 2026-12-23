@@ -71,10 +71,12 @@ test("a real person is one flat shape: no face, whatever they do", async () => {
 });
 
 test("the illustration label sits inside the safe box, clear of the captions", async () => {
-  const html = await render("<IllustrationTag />", `import { IllustrationTag } from "./cast/Silhouette";`);
-  assert.ok(html.includes("minh hoạ"));
-  const [, x, y, w, h] = html.match(/<rect x="(\d+)" y="(\d+)" width="([\d.]+)" height="(\d+)"/).map(Number);
-  assert.ok(x >= 60 && x + w <= 920 && y >= 220 && y + h <= 1335);
+  for (const [tag, says] of [["<IllustrationTag />", "minh hoạ"], [`<IllustrationTag text="illustration" />`, "illustration"]]) {
+    const html = await render(tag, `import { IllustrationTag } from "./cast/Silhouette";`);
+    assert.ok(html.includes(says));
+    const [, x, y, w, h] = html.match(/<rect x="(\d+)" y="(\d+)" width="([\d.]+)" height="(\d+)"/).map(Number);
+    assert.ok(x >= 60 && x + w <= 920 && y >= 220 && y + h <= 1335);
+  }
 });
 
 test("what a silhouette holds keeps its own outline", async () => {

@@ -62,7 +62,7 @@ OLD_KIT = re.compile(
 )
 
 
-@pytest.mark.parametrize("folder", ["remotion-composer", "tests", "tools"])
+@pytest.mark.parametrize("folder", ["remotion-composer", "tests", "tools", "skills", "docs", "pipeline_defs", "schemas"])
 def test_nothing_points_at_the_old_svg_kit(folder: str) -> None:
     listed = subprocess.run(["git", "ls-files", "-z", folder], cwd=ROOT, capture_output=True, check=True).stdout
     files = [ROOT / p for p in listed.decode("utf-8").split("\0") if p and not p.startswith("docs/superpowers/")]
