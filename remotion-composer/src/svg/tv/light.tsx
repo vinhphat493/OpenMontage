@@ -37,15 +37,30 @@ export const Glows: React.FC<{ name: LightName; glows: Glow[]; t: number }> = ({
     </g>
   );
 
-export const Tint: React.FC<{ name: LightName }> = ({ name }) =>
+/** Indoors the lamps are on, so night is less dark there. */
+export const Tint: React.FC<{ name: LightName; indoor?: boolean }> = ({ name, indoor }) =>
   name === "day" ? null : (
     <rect width={1080} height={1920} style={{ mixBlendMode: "multiply" }}
-      fill={name === "sunset" ? "#f7a66b" : "#5c6ea6"} opacity={name === "sunset" ? 0.34 : 0.6} />
+      fill={name === "sunset" ? "#f7a66b" : "#5c6ea6"} opacity={name === "sunset" ? 0.34 : indoor ? 0.42 : 0.6} />
   );
 
 const DROPS = 90;
+export const Rain: React.FC<{ t: number }> = ({ t }) => (
+  <>
+    {Array.from({ length: DROPS }, (_, i) => {
+      // Each drop falls a whole number of laps, so the loop has no visible seam.
+      const fall = (i * 311 + t * (1900 + (i % 5) * 160)) % 2080;
+      const x = ((i * 137) % 1280) - 40 - fall * 0.12 + 120, len = 46 + (i % 5) * 9;
+      return (
+        <path key={i} d={`M${x.toFixed(1)} ${(fall - 100).toFixed(1)}l${(-len * 0.12).toFixed(1)} ${len}`}
+          stroke="#dbe7ff" strokeWidth={3} strokeLinecap="round" opacity={0.22 + (i % 4) * 0.08} />
+      );
+    })}
+  </>
+);
+
 /** What sits on the lens: sun shafts, rain, dark corners. */
-export const Lens: React.FC<{ name: LightName; t: number }> = ({ name, t }) =>
+export const Lens: React.FC<{ name: LightName; t: number; indoor?: boolean }> = ({ name, t, indoor }) =>
   name === "day" ? null : (
     <>
       <defs>
@@ -62,15 +77,7 @@ export const Lens: React.FC<{ name: LightName; t: number }> = ({ name, t }) =>
       {name === "sunset" && (
         <path d="M1080 200L1080 1300L240 1920L-600 1920L-600 1500Z" fill="url(#tv-shaft)" style={{ mixBlendMode: "screen" }} />
       )}
-      {name === "night-rain" && Array.from({ length: DROPS }, (_, i) => {
-        // Each drop falls a whole number of laps, so the loop has no visible seam.
-        const fall = (i * 311 + t * (1900 + (i % 5) * 160)) % 2080;
-        const x = ((i * 137) % 1280) - 40 - fall * 0.12 + 120, len = 46 + (i % 5) * 9;
-        return (
-          <path key={i} d={`M${x.toFixed(1)} ${(fall - 100).toFixed(1)}l${(-len * 0.12).toFixed(1)} ${len}`}
-            stroke="#dbe7ff" strokeWidth={3} strokeLinecap="round" opacity={0.22 + (i % 4) * 0.08} />
-        );
-      })}
+      {name === "night-rain" && !indoor && <Rain t={t} />}
       <rect width={1080} height={1920} fill="url(#tv-vignette)" opacity={name === "sunset" ? 0.5 : 0.75} />
     </>
   );

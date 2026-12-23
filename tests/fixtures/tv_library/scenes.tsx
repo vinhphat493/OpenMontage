@@ -10,6 +10,11 @@ import { guard } from "@svg-kit/tv/cast/guard";
 import { mom } from "@svg-kit/tv/cast/mom";
 import { pupil } from "@svg-kit/tv/cast/pupil";
 import { youth } from "@svg-kit/tv/cast/youth";
+import { CHAIR_SEAT, CLASS_GLOWS, Classroom, SchoolDesk } from "@svg-kit/tv/sets/Classroom";
+import { LIVING_GLOWS, LivingRoom, SOFA } from "@svg-kit/tv/sets/LivingRoom";
+import { Shot } from "@svg-kit/tv/Shot";
+import type { Place } from "@svg-kit/tv/Shot";
+import type { Glow, LightName } from "@svg-kit/tv/light";
 
 // One page per character: standing, side, sitting twice, then the seven moods.
 const page = (who: Character, hold?: React.ReactNode): React.FC<SvgSceneProps> => ({ t }) => {
@@ -36,6 +41,34 @@ const page = (who: Character, hold?: React.ReactNode): React.FC<SvgSceneProps> =
   );
 };
 
+// Every place in every light, with people in it: <name>_day, <name>_sunset, <name>_night.
+const place = (set: Place, glows: Glow[], people: (t: number) => React.ReactNode) => (light: LightName): React.FC<SvgSceneProps> => ({ t }) => (
+  <Shot size="wide" on={{ x: 540, y: 960 }} light={light} glows={glows} t={t} set={set}>{people(t)}</Shot>
+);
+
+const onSofa = (who: Character) => sitPose(who.body, who.rest.front, "front", SOFA.seat / who.body.scale);
+const living = place(LivingRoom, LIVING_GLOWS, (t) => (
+  <>
+    <Actor who={mom} x={500} view="front" pose={onSofa(mom)} face={{ mood: "happy", blink: false }} t={t} />
+    <Actor who={granny} x={740} view="front" pose={onSofa(granny)} face={{ mood: "normal", look: { x: -1, y: 0 }, blink: false }} t={t} />
+    <Actor who={girl} x={200} y={1330} view="side" face={{ mood: "normal", blink: false }} t={t} />
+  </>
+));
+
+const atDesk = (who: Character) => ({
+  ...sitPose(who.body, who.rest.front, "front", CHAIR_SEAT / who.body.scale), handL: { x: -70, y: -200 }, handR: { x: 30, y: -200 },
+});
+const classroom = place(Classroom, CLASS_GLOWS, (t) => (
+  <>
+    <Actor who={pupil} x={270} y={1330} view="front" pose={atDesk(pupil)} face={{ mood: "happy", blink: false }} t={t} />
+    <SchoolDesk x={270} />
+    <Actor who={girl} x={690} y={1330} view="front" pose={atDesk(girl)} face={{ mood: "normal", look: { x: -1, y: 0 }, blink: false }} t={t} />
+    <SchoolDesk x={690} />
+  </>
+));
+
 export const SCENES: SvgSceneMap = {
   c_guard: page(guard), c_girl: page(girl), c_mom: page(mom), c_youth: page(youth), c_pupil: page(pupil), c_granny: page(granny, <Cane />),
+  living_day: living("day"), living_sunset: living("sunset"), living_night: living("night-rain"),
+  class_day: classroom("day"), class_sunset: classroom("sunset"), class_night: classroom("night-rain"),
 };
