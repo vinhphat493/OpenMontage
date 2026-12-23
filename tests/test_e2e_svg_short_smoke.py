@@ -60,18 +60,21 @@ def test_e2e_svg_short_host_hybrid_level1_and_level2_render(tmp_path: Path) -> N
     assert trace_result.success is True, trace_result.error
     assert (traced_dir / "bg.svg").is_file()
 
-    # --- Level 1: hand-authored scenes combining rig + science kit ---
+    # --- Level 1: hand-authored scenes using the TV kit ---
     scenes_tsx = episode_dir / "scenes.tsx"
     scenes_tsx.write_text(
         """
 import React from "react";
-import { mouthFromWords } from "@svg-kit/rig";
-import { CountUp } from "@svg-kit/science";
+import { Actor } from "@svg-kit/tv/Actor";
+import { Shot } from "@svg-kit/tv/Shot";
+import { guard } from "@svg-kit/tv/cast/guard";
+import { Station } from "@svg-kit/tv/sets/Station";
+import { mouthAt } from "@svg-kit/tv/talk";
 import { TracedSvg } from "@svg-kit/host";
 import type { SvgSceneMap, SvgSceneProps } from "@svg-kit/host";
 
 export const s01: React.FC<SvgSceneProps> = ({ t, wordTuples }) => {
-  const mouth = mouthFromWords(t, 0, wordTuples);
+  const mouth = mouthAt(t, wordTuples);
   return (
     <svg viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
       <TracedSvg file="traced/bg.svg" x={0} y={0} width={1080} height={1920} />
@@ -83,13 +86,12 @@ export const s01: React.FC<SvgSceneProps> = ({ t, wordTuples }) => {
 };
 
 export const s02: React.FC<SvgSceneProps> = ({ t }) => (
-  <svg viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
-    <rect width={1080} height={1920} fill="#0f172a" />
-    <CountUp to={1670} start={0} x={540} y={900} unit=" km/h" decimals={0} />
+  <Shot size="wide" on={{ x: 540, y: 960 }} light="day" t={t} set={Station}>
+    <Actor who={guard} x={540} y={1300} view="front" t={t} face={{ mood: "normal" }} />
     <text x={540} y={1050} fontSize={48} fill="#ffffff" textAnchor="middle">
       {"\\u1EA4n t\\u01B0\\u1EE3ng: 1.670 km/h \\u2014 \\u0110\\u1ED7 Ph\\u1EDF"}
     </text>
-  </svg>
+  </Shot>
 );
 
 export const SCENES: SvgSceneMap = { s01, s02 };
