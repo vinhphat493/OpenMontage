@@ -29,12 +29,16 @@ def _sheet(name: str, tmp_path: Path, **extra) -> Path:
 
 
 # One group per character or place, so the groups can be run side by side with -k.
-@pytest.mark.parametrize("group", ["g_", "k_", "duo", "st_"])
-def test_model_sheet_passes_all_three_gates(group: str, tmp_path: Path) -> None:
-    timeline = json.loads((FIXTURES / "tv_model_sheet" / "timeline.json").read_text(encoding="utf-8"))
+@pytest.mark.parametrize(
+    ("fixture", "group"),
+    [("tv_model_sheet", g) for g in ("g_", "k_", "duo", "st_")]
+    + [("tv_library", g) for g in ("c_", "station_", "living_", "class_", "street_", "country_")],
+)
+def test_sheet_passes_all_three_gates(fixture: str, group: str, tmp_path: Path) -> None:
+    timeline = json.loads((FIXTURES / fixture / "timeline.json").read_text(encoding="utf-8"))
     scenes = [s for s in timeline if s["id"].startswith(group)]
     assert scenes
-    assert _sheet("tv_model_sheet", tmp_path, timeline=scenes).is_file()
+    assert _sheet(fixture, tmp_path, timeline=scenes).is_file()
 
 
 def _station(name: str) -> list[dict]:
