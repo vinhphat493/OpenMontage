@@ -6,8 +6,8 @@ export type Body = {
   hipX: number; hipY: number; shoulderX: number; shoulderY: number; neckY: number;
   upperArm: number; foreArm: number; thigh: number; shin: number; scale: number;
 };
-/** y moves the hips and everything above them, lean and head are degrees, feet are ankles. */
-export type Pose = { y: number; lean: number; head: number; handL: Pt; handR: Pt; footL: Pt; footR: Pt };
+/** y moves the hips and everything above them, lean, head and tilt (of a foot, toe down) are degrees, feet are ankles. */
+export type Pose = { y: number; lean: number; head: number; handL: Pt; handR: Pt; footL: Pt; footR: Pt; tiltL?: number; tiltR?: number };
 export type Limb = { root: Pt; joint: Pt; end: Pt };
 export type Joints = { armL: Limb; armR: Limb; legL: Limb; legR: Limb };
 

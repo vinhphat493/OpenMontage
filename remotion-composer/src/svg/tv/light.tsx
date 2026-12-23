@@ -3,13 +3,15 @@ import React, { createContext, useContext } from "react";
 export type LightName = "day" | "sunset" | "night-rain";
 export type Glow = { x: number; y: number; r: number };
 type Palette = {
-  sky: [string, string]; cloud: string; cloudFar: string; hill: string; hillNear: string; glass: string; glassShade: string; sun?: string;
+  sky: [string, string]; cloud: string; cloudFar: string; cloudShade: string; hill: string; hillNear: string;
+  /** Far houses: wall, roof. */
+  village: [string, string]; glass: string; glassShade: string; sun?: string; lamps?: boolean; rain?: boolean;
 };
 
 const PALETTE: Record<LightName, Palette> = {
-  day: { sky: ["#8fd0e6", "#d8f0ec"], cloud: "#ffffff", cloudFar: "#f1fafa", hill: "#a9d0b4", hillNear: "#93c29a", glass: "#cfeaf0", glassShade: "#a9d0da" },
-  sunset: { sky: ["#ee8f63", "#ffd9a0"], cloud: "#ffd6a6", cloudFar: "#ffc48e", hill: "#c98f7c", hillNear: "#a97f68", glass: "#ffe6ae", glassShade: "#f7c884", sun: "#fff0c4" },
-  "night-rain": { sky: ["#46557c", "#8593ab"], cloud: "#6d7b9c", cloudFar: "#7483a2", hill: "#5d7386", hillNear: "#50677a", glass: "#ffe49a", glassShade: "#ffcf6b" },
+  day: { sky: ["#8fd0e6", "#d8f0ec"], cloud: "#ffffff", cloudFar: "#f1fafa", cloudShade: "#cfe5ee", village: ["#f2ead6", "#d39a80"], hill: "#a9d0b4", hillNear: "#93c29a", glass: "#cfeaf0", glassShade: "#a9d0da" },
+  sunset: { sky: ["#ee8f63", "#ffd9a0"], cloud: "#ffd6a6", cloudFar: "#ffc48e", cloudShade: "#f2a273", village: ["#e9b995", "#a8604f"], lamps: true, hill: "#c98f7c", hillNear: "#a97f68", glass: "#ffe6ae", glassShade: "#f7c884", sun: "#fff0c4" },
+  "night-rain": { sky: ["#46557c", "#8593ab"], cloud: "#6d7b9c", cloudFar: "#7483a2", cloudShade: "#5b688a", village: ["#64738c", "#48556d"], lamps: true, rain: true, hill: "#5d7386", hillNear: "#50677a", glass: "#ffe49a", glassShade: "#ffcf6b" },
 };
 
 const LightContext = createContext<LightName>("day");

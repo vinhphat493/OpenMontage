@@ -27,3 +27,22 @@ test("two stations in different light keep their own sky", async () => {
   assert.notEqual(skies[0], skies[1]);
   for (const id of skies) assert.ok(html.includes(`url(#${id})`));
 });
+
+test("eyes are shut while the head has turned and the body has not", async () => {
+  const html = (head) => render(`<Actor who={girl} x={0} view="side" headView="${head}" face={{ mood: "normal", blink: false }} t={0} />`,
+    `import { Actor } from "./Actor"; import { girl } from "./cast/girl";`);
+  const iris = 'fill="#fff"';
+  assert.ok((await html("side")).includes(iris));
+  assert.ok(!(await html("front")).includes(iris));
+});
+
+test("someone standing still keeps moving a little", async () => {
+  const at = (t) => render(`<Actor who={girl} x={0} view="front" face={{ mood: "normal", blink: false }} t={${t}} />`,
+    `import { Actor } from "./Actor"; import { girl } from "./cast/girl";`);
+  // The torso follows the hips, so its transform shows breathing and sway.
+  const poses = await Promise.all(Array.from({ length: 24 }, (_, i) => at(i * 0.13).then((h) => h.match(/translate\(0 [^)]+\) rotate\([^)]+\)/)[0])));
+  for (let i = 1; i < poses.length; i++) {
+    const y = (p) => Number(p.match(/translate\(0 ([-\d.e]+)\)/)[1]);
+    if (i > 1) assert.ok(y(poses[i]) !== y(poses[i - 1]), `frozen at ${i}: ${poses[i]}`);
+  }
+});

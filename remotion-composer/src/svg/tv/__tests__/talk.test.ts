@@ -19,12 +19,17 @@ test("zero-length and touching words never leave the mouth open", () => {
   assert.notEqual(mouthAt(0.55, w), "closed");
 });
 
-test("turn swaps view at the thinnest moment", () => {
-  assert.deepEqual(turnAt(0.9, 1, "side", "front"), { view: "side", squash: 1 });
-  assert.equal(turnAt(1.05, 1, "side", "front").view, "side");
-  assert.equal(turnAt(1.15, 1, "side", "front").view, "front");
-  assert.ok(turnAt(1.1, 1, "side", "front").squash < 0.3);
-  assert.deepEqual(turnAt(1.3, 1, "side", "front"), { view: "front", squash: 1 });
+test("the head leads a turn, the body follows, and nobody goes paper-thin", () => {
+  const still = { view: "side", headView: "side", squash: 1, dip: 0 };
+  assert.deepEqual(turnAt(0.9, 1, "side", "front"), still);
+  assert.deepEqual(turnAt(1.6, 1, "side", "front"), { ...still, view: "front", headView: "front" });
+  const seen: string[] = [];
+  for (let i = 0; i <= 18; i++) {
+    const k = turnAt(1 + i / 30, 1, "side", "front");
+    if (seen.at(-1) !== `${k.headView}/${k.view}`) seen.push(`${k.headView}/${k.view}`);
+    assert.ok(k.squash >= 0.85 && k.squash <= 1, `frame ${i}: squash ${k.squash}`);
+  }
+  assert.deepEqual(seen, ["side/side", "front/side", "front/front"]);
 });
 
 test("blink lasts 3 frames and differs by seed", () => {

@@ -35,21 +35,29 @@ const toward = (from: Pt, to: Pt, px: number): Pt => {
 const straighten = ({ root, joint, end }: Limb): Pt => ({ x: joint.x * 0.3 + (root.x + end.x) * 0.35, y: joint.y });
 
 export const Actor: React.FC<{
-  who: Character; x: number; y?: number; view: View; flip?: boolean; squash?: number;
+  who: Character; x: number; y?: number; view: View; flip?: boolean;
+  /** From turnAt: a head that already faces the new way, and how far the knees give. */
+  headView?: View; squash?: number; dip?: number;
   pose?: Partial<Pose>; face: FaceState; t: number;
   /** Drawn at the palm of the R hand, under the fingers. */
   hold?: React.ReactNode;
-}> = ({ who, x, y = GROUND, view, flip = false, squash = 1, pose: change, face, t, hold }) => {
+}> = ({ who, x, y = GROUND, view, headView = view, flip = false, squash = 1, dip = 0, pose: change, face, t, hold }) => {
   const { body, seed, Head, Torso, Over, Foot, Hand } = who;
   const asked = { ...who.rest[view], ...change };
-  const pose = settle(body, { ...asked, y: asked.y + breathe(t, seed) }, view);
+  // Nobody stands like a statue: a slow drift of body and head, out of step with the breath.
+  const pose = settle(body, {
+    ...asked,
+    y: asked.y + dip + breathe(t, seed),
+    lean: asked.lean + 0.5 * Math.sin(t * 1.1 + seed * 3),
+    head: asked.head + 1.2 * Math.sin(t * 0.83 + seed * 5),
+  }, view);
   const j = solve(body, pose, view);
 
-  const leg = (l: Limb, side: 1 | -1) => {
+  const leg = (l: Limb, side: 1 | -1, tilt = 0) => {
     const knee = view === "front" ? straighten(l) : l.joint;
     return (<>
       <Tube a={l.root} b={knee} c={l.end} {...who.leg} />
-      <g transform={`translate(${l.end.x} ${l.end.y})`}>
+      <g transform={`translate(${l.end.x} ${l.end.y}) rotate(${tilt})`}>
         <Foot view={view} side={side} shin={(l.end.x - knee.x) / Math.max(20, l.end.y - knee.y)} />
       </g>
     </>);
@@ -67,8 +75,8 @@ export const Actor: React.FC<{
     <g transform={`translate(${x} ${y}) scale(${(flip ? -1 : 1) * body.scale * squash} ${body.scale})`}>
       <ellipse cx={0} cy={2} rx={body.hipX * 3.8} ry={body.hipX * 0.46} fill="#6b5a4c" opacity={0.35} />
       {view === "side" && <>{sleeve(j.armL)}{hand(j.armL)}</>}
-      {leg(j.legL, -1)}
-      {leg(j.legR, 1)}
+      {leg(j.legL, -1, pose.tiltL)}
+      {leg(j.legR, 1, pose.tiltR)}
       <g transform={upper}>
         <Torso view={view} />
       </g>
@@ -76,7 +84,7 @@ export const Actor: React.FC<{
       {sleeve(j.armR)}
       <g transform={upper}>
         <g transform={`rotate(${pose.head} 0 ${body.neckY})`}>
-          <Head view={view} face={{ ...face, blink: face.blink ?? blinkAt(t, seed) }} t={t} tilt={pose.head} />
+          <Head view={headView} face={{ ...face, blink: headView !== view || (face.blink ?? blinkAt(t, seed)) }} t={t} tilt={pose.head} />
         </g>
         {Over && <Over view={view} />}
       </g>

@@ -45,7 +45,7 @@ test("zero distance stands still", () => {
 });
 
 test("breathing stays within 3 px and differs by seed", () => {
-  for (let i = 0; i < 300; i++) assert.ok(Math.abs(breathe(i / 30)) <= 3);
+  for (let i = 0; i < 300; i++) assert.ok(breathe(i / 30) >= 0 && breathe(i / 30) <= 6);
   assert.notEqual(breathe(1, 0), breathe(1, 1));
 });
 
@@ -62,4 +62,16 @@ test("a distance too short to step stands still", () => {
     const w = walkAt(i / 30, { ...W, to: W.from + 1 });
     assert.ok(w.footL.y === 0 && w.footR.y === 0 && w.x === W.from + 1);
   }
+});
+
+test("only the foot in the air tips, and it lands flat", () => {
+  let tipped = 0;
+  for (let i = 0; i <= 90; i++) {
+    const w = walkAt(i / 30, W);
+    for (const [foot, tilt] of [[w.footL, w.tiltL], [w.footR, w.tiltR]] as const) {
+      if (foot.y === 0) assert.equal(Math.abs(tilt) < 1e-9, true, `frame ${i}`);
+      tipped = Math.max(tipped, Math.abs(tilt));
+    }
+  }
+  assert.ok(tipped > 15);
 });

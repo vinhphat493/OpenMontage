@@ -27,8 +27,8 @@ const crosses = (p, q, r, s) => {
 };
 
 test("the outline of a tightly bent sleeve never crosses itself", async () => {
-  // The girl's arm at rest from the front, at rest from the side, and at the back of a walking swing.
-  for (const c of ["a={{x:-62,y:-300}} b={{x:-106,y:-256}} c={{x:-46,y:-240}}", "a={{x:7,y:-300}} b={{x:-4,y:-239}} c={{x:42,y:-235}}", "a={{x:7,y:-300}} b={{x:-19,y:-244}} c={{x:22,y:-236}}"]) {
+  // The girl's arm at rest from the front, at rest from the side, at the back of a walking swing, and with both hands raised.
+  for (const c of ["a={{x:-62,y:-300}} b={{x:-106,y:-256}} c={{x:-46,y:-240}}", "a={{x:7,y:-300}} b={{x:-4,y:-239}} c={{x:42,y:-235}}", "a={{x:7,y:-300}} b={{x:-19,y:-244}} c={{x:22,y:-236}}", "a={{x:-62,y:-300}} b={{x:-92.6,y:-246}} c={{x:-49.2,y:-261.3}}"]) {
     const html = await render(`<Tube ${c} w={[50,44]} fill="#fff"/>`);
     const edge = [...html.matchAll(/ d="([^"]+)"/g)].at(-1)[1];
     const pts = edge.slice(1).split("L").map((p) => p.split(" ").map(Number));
