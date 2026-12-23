@@ -6,13 +6,16 @@ export const INK = "#2b2320";
 /** True inside a mirrored figure, so its shade still falls on the lower right of the screen. */
 export const FlipContext = createContext(false);
 
+/** Outline colour of everything inside; a silhouette sets it to its own fill. */
+export const InkContext = createContext(INK);
+
 /** Flat fill, one shade tone on the lower right, thin outline. */
 export const Shape: React.FC<{
   d: string; fill: string; shade?: string; w?: number; dx?: number; dy?: number; ink?: string;
   /** Outline to draw instead of d, for shapes that melt into a neighbour. */
   edge?: string;
-}> = ({ d, fill, shade, w = 5, dx = -16, dy = -9, ink = INK, edge }) => {
-  const flip = useContext(FlipContext);
+}> = ({ d, fill, shade, w = 5, dx = -16, dy = -9, ink, edge }) => {
+  const flip = useContext(FlipContext), line = useContext(InkContext);
   const id = `tv${useId().replace(/:/g, "")}`;
   return (
     <>
@@ -23,7 +26,7 @@ export const Shape: React.FC<{
           <g clipPath={`url(#${id})`}><path d={d} fill={fill} transform={`translate(${flip ? -dx : dx} ${dy})`} /></g>
         </>
       )}
-      <path d={edge ?? d} fill="none" stroke={ink} strokeWidth={w} strokeLinejoin="round" strokeLinecap="round" />
+      <path d={edge ?? d} fill="none" stroke={ink ?? line} strokeWidth={w} strokeLinejoin="round" strokeLinecap="round" />
     </>
   );
 };

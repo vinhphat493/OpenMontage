@@ -9,6 +9,7 @@ import { Cane, granny } from "@svg-kit/tv/cast/granny";
 import { guard } from "@svg-kit/tv/cast/guard";
 import { mom } from "@svg-kit/tv/cast/mom";
 import { pupil } from "@svg-kit/tv/cast/pupil";
+import { IllustrationTag, Silhouette } from "@svg-kit/tv/cast/Silhouette";
 import { youth } from "@svg-kit/tv/cast/youth";
 import { CHAIR_SEAT, CLASS_GLOWS, Classroom, SchoolDesk } from "@svg-kit/tv/sets/Classroom";
 import { COUNTRY_GLOWS, Countryside } from "@svg-kit/tv/sets/Countryside";
@@ -82,8 +83,22 @@ const country = place(Countryside, COUNTRY_GLOWS, (t) => (
   </>
 ));
 
+// Real people in a true story.
+const c_shapes: React.FC<SvgSceneProps> = ({ t }) => (
+  <>
+    <Shot size="wide" on={{ x: 540, y: 960 }} light="day" t={t} set={Countryside}>
+      <Silhouette who="man" x={185} view="front" t={t} />
+      <Silhouette who="woman" x={410} view="side" t={t} />
+      <Silhouette who="child" x={600} y={1330} view="front" pose={{ handR: { x: 128, y: -330 } }} t={t} />
+      <rect x={790} y={1160} width={150} height={140} rx={10} fill="#b98b63" stroke="#2b2320" strokeWidth={4} />
+      <Silhouette who="man" x={850} view="side" flip sit t={t} />
+    </Shot>
+    <IllustrationTag />
+  </>
+);
+
 export const SCENES: SvgSceneMap = {
-  c_guard: page(guard), c_girl: page(girl), c_mom: page(mom), c_youth: page(youth), c_pupil: page(pupil), c_granny: page(granny, <Cane />),
+  c_guard: page(guard), c_girl: page(girl), c_mom: page(mom), c_youth: page(youth), c_pupil: page(pupil), c_granny: page(granny, <Cane />), c_shapes,
   living_day: living("day"), living_sunset: living("sunset"), living_night: living("night-rain"),
   class_day: classroom("day"), class_sunset: classroom("sunset"), class_night: classroom("night-rain"),
   street_day: street("day"), street_sunset: street("sunset"), street_night: street("night-rain"),

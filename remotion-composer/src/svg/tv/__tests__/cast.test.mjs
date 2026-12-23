@@ -42,3 +42,27 @@ test("strides longer than the legs still leave a foot on the ground and no leg s
     assert.ok(stretch < 0.01, `${name}: leg ${stretch} too long`);
   }
 });
+
+test("a real person is one flat shape: no face, whatever they do", async () => {
+  const people = await render(
+    `{["man", "woman", "child"].flatMap((who) => ["front", "side"].flatMap((view) => [false, true].map((sit) => (
+      <Silhouette key={who + view + sit} who={who} x={0} view={view} sit={sit} headView="front" t={0.4} />))))}`,
+    `import { Silhouette } from "./cast/Silhouette";`);
+  assert.ok(!/NaN|undefined/.test(people));
+  const fills = new Set([...people.matchAll(/fill="([^"]+)"/g)].map((m) => m[1]));
+  fills.delete("none");
+  fills.delete("#6b5a4c"); // shadow on the ground
+  assert.equal(fills.size, 1, [...fills].join(" "));
+  const lines = new Set([...people.matchAll(/stroke="([^"]+)"/g)].map((m) => m[1]));
+  assert.deepEqual([...lines], [...fills], "no line may show inside the shape");
+  // Eyes, cheeks and pupils are circles and ellipses; the only ellipse left is the shadow.
+  assert.ok(!people.includes("<circle"));
+  assert.equal(people.split("<ellipse").length - 1, 12);
+});
+
+test("the illustration label sits inside the safe box, clear of the captions", async () => {
+  const html = await render("<IllustrationTag />", `import { IllustrationTag } from "./cast/Silhouette";`);
+  assert.ok(html.includes("minh hoạ"));
+  const [, x, y, w, h] = html.match(/<rect x="(\d+)" y="(\d+)" width="([\d.]+)" height="(\d+)"/).map(Number);
+  assert.ok(x >= 60 && x + w <= 920 && y >= 220 && y + h <= 1335);
+});
