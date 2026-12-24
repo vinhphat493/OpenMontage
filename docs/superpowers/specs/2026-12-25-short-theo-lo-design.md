@@ -1,7 +1,7 @@
 # Thiết kế: Làm Short theo lô 10/20/30 video cho một tháng
 
 - **Ngày:** 2026-12-25
-- **Trạng thái:** Chờ duyệt
+- **Trạng thái:** Đã duyệt (2026-12-25)
 - **Sửa lần 2 (2026-12-25):** thêm lần duyệt kịch bản, giữ cảnh và nhân vật mới vào kho, thêm giọng ElevenLabs cho máy cloud, cập nhật README, đánh giá skill `explainer-video`.
 - **Cỡ việc:** Dự án, chia 4 mốc. Mốc nào cũng có thứ để xem.
 
@@ -250,7 +250,9 @@ Kiểm bằng cách tải repo vào một thư mục trống, làm đúng README
 | Kiểu hình | Nhiều mẫu mô phỏng phong cách kênh nổi tiếng. Kênh dùng theo dễ bị coi là nhái |
 | Cần để ý | Hướng dẫn của nó bảo trợ lý chèn link giới thiệu dịch vụ trả phí khi giao video |
 
-**Quyết định:** không cài, không đưa vào repo. Chỉ lấy một ý: tự kiểm khung đứng yên và khung đen bằng máy (mục 6), làm bằng FFmpeg. Nếu sau này muốn có loại video bản đồ 3D thì xét lại như một dự án riêng.
+**Quyết định:** không nằm trong dự án này. Chỉ lấy một ý: tự kiểm khung đứng yên và khung đen bằng máy (mục 6), làm bằng FFmpeg.
+
+Chủ dự án muốn làm thêm ngách giải thích, bản đồ, máy móc **sau khi phần làm lô xong**. Hướng dự kiến lúc đó, sẽ thiết kế riêng: skill chỉ dựng clip câm, pipeline này lo giọng, phụ đề, nhạc và gói đăng.
 
 ## 14. Bốn mốc
 
