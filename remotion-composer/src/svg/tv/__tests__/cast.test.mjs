@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { render } from "./render.mjs";
 
 const CAST = ["guard", "girl", "mom", "youth", "pupil", "granny"];
+const EVERYONE = CAST.length + 3; // the silhouettes: man, woman, child
 const IMPORTS = `import { Actor } from "./Actor"; import { MOODS } from "./face"; import { sitPose, settle, solve } from "./skeleton"; import { walkAt, walkPose } from "./motion";
   ${CAST.map((n) => `import { ${n} } from "./cast/${n}";`).join(" ")} const CAST = { ${CAST.join(", ")} };
   import { PEOPLE, Silhouette } from "./cast/Silhouette"; import { SOFA } from "./sets/LivingRoom"; const EVERYONE = { ...CAST, ...PEOPLE };
@@ -13,7 +14,7 @@ test("everyone can stand and sit, both ways round, in every mood", async () => {
   const html = await render(
     `{Object.values(CAST).flatMap((who, i) => ["front", "side"].flatMap((view) => MOODS.flatMap((mood) => [undefined, sitPose(who.body, who.rest[view], view)].map((pose, k) => (
       <g key={i + view + mood + k} className="pose"><Actor who={who} x={0} view={view} pose={pose} face={{ mood }} t={0.4} /></g>)))))}`, IMPORTS);
-  assert.equal(html.split('class="pose"').length - 1, 6 * 2 * 7 * 2);
+  assert.equal(html.split('class="pose"').length - 1, CAST.length * 2 * 7 * 2);
   assert.ok(!/NaN|undefined|Infinity/.test(html));
 });
 
@@ -27,7 +28,7 @@ test("resting hands are within reach, so no arm is stretched stiff", async () =>
     const j = solve(who.body, who.rest[view], view);
     return [[j.armL, who.rest[view].handL], [j.armR, who.rest[view].handR]].map(([arm, hand]) => [name + " " + view, Math.hypot(arm.end.x - hand.x, arm.end.y - hand.y)]);
   }))`);
-  assert.equal(gaps.length, 24);
+  assert.equal(gaps.length, CAST.length * 2 * 2);
   for (const [name, gap] of gaps) assert.ok(gap < 0.5, `${name}: hand ends ${gap} away`);
 });
 
@@ -38,7 +39,7 @@ test("whatever stride is asked for, planted feet stay put and the hips stay up",
     const off = (l, foot) => Math.hypot(l.end.x - foot.x, l.end.y - foot.y);
     return [name + " " + stride + "/" + to, Math.max(legL.end.y, legR.end.y) - who.rest.side.footL.y, Math.max(off(legL, pose.footL), off(legR, pose.footR)), 1 + pose.y / who.body.hipY];
   })))`);
-  assert.equal(steps.length, 9 * 3 * 40);
+  assert.equal(steps.length, EVERYONE * 3 * 40);
   for (const [name, lift, slide, height] of steps) {
     assert.ok(Math.abs(lift) < 0.5, `${name}: lowest foot is ${lift} off the ground`);
     assert.ok(slide < 0.6, `${name}: foot is ${slide} from where it was put`);
@@ -49,7 +50,7 @@ test("whatever stride is asked for, planted feet stay put and the hips stay up",
 test("everyone fits the sofa, people in true stories too", async () => {
   const hips = await measure(`Object.entries(EVERYONE).flatMap(([name, who]) => ["front", "side"].map((view) =>
     [name + " " + view, -solve(who.body, sitPose(who.body, who.rest[view], view, SOFA.seat / who.body.scale), view).legR.root.y * who.body.scale - SOFA.seat]))`);
-  assert.equal(hips.length, 18);
+  assert.equal(hips.length, EVERYONE * 2);
   for (const [name, gap] of hips) assert.ok(Math.abs(gap) < 0.01, `${name}: ${gap} above the seat`);
 });
 

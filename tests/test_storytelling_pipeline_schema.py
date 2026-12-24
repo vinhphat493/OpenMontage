@@ -304,3 +304,11 @@ def test_svg_2d_thumbnail_comes_from_the_episode() -> None:
     publish = (SKILLS_DIR / "publish-director.md").read_text(encoding="utf-8")
     assert "svg-2d" in publish and "captions_enabled" in publish
     assert "svg_short_renderer" in get_stage_tools(load_pipeline(PIPELINE_NAME), "publish")
+
+
+def test_every_svg_2d_route_to_the_final_video_sets_the_loudness() -> None:
+    text = (REPO_ROOT / "skills/pipelines/storytelling-shorts/compose-director.md").read_text(encoding="utf-8")
+    routes = [line for line in text.splitlines() if "**`svg-2d`:**" in line and "final.mp4" in line]
+    assert len(routes) == 2
+    for route in routes:
+        assert "finalize.py" in route, route

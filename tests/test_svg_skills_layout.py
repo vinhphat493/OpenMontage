@@ -1,5 +1,6 @@
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -80,3 +81,15 @@ def test_batdau_offers_the_tv_cartoon_look() -> None:
     text = (ROOT / ".claude" / "commands" / "batdau.md").read_text(encoding="utf-8")
     assert "Hoạt hình 2D" in text
     assert "SVG động" not in text
+
+
+def test_finalize_keeps_the_video_ready_to_stream(tmp_path: Path) -> None:
+    src, dst = tmp_path / "in.mp4", tmp_path / "out.mp4"
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=s=64x64:d=4", "-f", "lavfi", "-i", "sine=d=4", "-shortest", str(src)],
+        check=True,
+    )
+    script = ROOT / ".agents" / "skills" / "svg-video-studio" / "scripts" / "finalize.py"
+    subprocess.run([sys.executable, str(script), str(src), str(dst)], check=True, capture_output=True)
+    data = dst.read_bytes()
+    assert data.index(b"moov") < data.index(b"mdat")

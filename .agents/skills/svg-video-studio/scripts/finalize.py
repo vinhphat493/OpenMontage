@@ -33,7 +33,7 @@ def main(src, dst):
     af = (f"loudnorm={TARGET}:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
           f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true"
           ",alimiter=limit=0.8:level=false")  # safety limiter so AAC encoding stays under -1 dBTP
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-af', af, '-ar', '48000', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', dst], check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-af', af, '-ar', '48000', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', dst], check=True)
     a = measure(dst)
     print(f"after:  {a['input_i']} LUFS, true peak {a['input_tp']} dBTP -> {dst}")
 

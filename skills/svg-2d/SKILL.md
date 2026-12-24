@@ -139,7 +139,7 @@ export const shopkeeper: Character = {
 - Outline `#2b2320` (the default of `Shape`): 5 px on characters, 3.5-4 px on small details and sets. One flat colour and one darker shade, on the lower right. No gradients on characters.
 - Adults are about 3 heads tall, children about 2.2. Give each character its own `seed`, or two of them blink together.
 - A set is a `Place`: it gets `cam` and `t`, fills the whole 1080x1920 frame and has far, middle and near layers. Copy the closest file in `tv/sets/`.
-- **Reusable? Put it in the library:** move the file to `tv/cast/` or `tv/sets/`, and add its name to the list at the top of `cast.test.mjs` or `sets.test.mjs` and to the tables in section 2. An episode must never redraw what the library already has.
+- **Reusable? Put it in the library:** move the file to `tv/cast/` or `tv/sets/`, and add its name to the list at the top of `cast.test.mjs` or `sets.test.mjs` and to the tables in section 2. An indoor set also goes in `INDOOR` in `sets.test.mjs`, which checks that it does not rain inside. An episode must never redraw what the library already has.
 - `image_to_svg` can trace a reference picture the user supplies into `traced/*.svg`, shown with `<TracedSvg />` or `backdrop_svg`. It is optional. Do not use AI images for characters or backgrounds here.
 
 ## 6. Mandatory 3-Gate QA Before Any Full Render
