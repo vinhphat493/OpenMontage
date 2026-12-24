@@ -214,15 +214,15 @@ elevenlabs_tts.execute({
 
 **Files:** Modify `README.md` (chỉ phần tiếng Việt phía trên `<details>`), `requirements.txt`, `.env.example` nếu thiếu biến.
 
-- [ ] **Step 1:** Thêm `faster-whisper>=1.2.1` và `yt-dlp` vào `requirements.txt`.
-- [ ] **Step 2: Viết lại phần đầu README**, theo thứ tự: repo làm được gì (Short chuyện có thật, kể chuyện 3D/2D, nấu ăn) → bảng công cụ → cài trên Windows có GPU → cài trên máy cloud (không GPU, dùng ElevenLabs) → làm video đầu tiên bằng `/batdau` → làm theo lô bằng `/lo-video` → thứ không có trong repo → kiểm thử. Phần `cooking-asmr` hiện có rút gọn thành một mục.
+- [x] **Step 1:** Thêm `faster-whisper>=1.2.1` và `yt-dlp` vào `requirements.txt`.
+- [x] **Step 2: Viết lại phần đầu README**, theo thứ tự: repo làm được gì (Short chuyện có thật, kể chuyện 3D/2D, nấu ăn) → bảng công cụ → cài trên Windows có GPU → cài trên máy cloud (không GPU, dùng ElevenLabs) → làm video đầu tiên bằng `/batdau` → làm theo lô bằng `/lo-video` → thứ không có trong repo → kiểm thử. Phần `cooking-asmr` hiện có rút gọn thành một mục.
   - Bảng công cụ có cột: công cụ, để làm gì, bắt buộc khi nào, cách cài, lệnh kiểm tra. Các dòng: Git, Python 3.10+, Node.js (đúng bản trong `.node-version`), FFmpeg, Claude Code, [VoiceStudio](https://github.com/VoiceStudio-Labs/VoiceStudio), ElevenLabs, faster-whisper, yt-dlp, muse2api, `last30days` ([mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill)), `yt-viral` và `yt-plan` ([Jakeschincariol/youtube-agent-skill](https://github.com/Jakeschincariol/youtube-agent-skill)).
   - Mở README của từng repo ngoài để chép đúng lệnh cài. Không đoán lệnh. Chỗ nào không tìm được cách cài công khai (ví dụ `muse2api`) thì ghi thẳng là không có và loại video nào không làm được.
   - Lệnh clone trỏ tới `https://github.com/vinhphat493/OpenMontage.git`. Không còn đường dẫn `D:\Phat\...`.
   - `MUSE2API_KEY=your_muse2api_key_here`, giống `.env.example`.
-- [ ] **Step 3: Kiểm:** `git grep -nE "D:.Phat|m2a_muse" README.md` không ra gì.
-- [ ] **Step 4: Thử thật:** `git clone` repo trên máy vào một thư mục trống ngoài repo, checkout nhánh này, làm đúng từng lệnh của đường Windows trong README, rồi chạy `pytest tests/test_e2e_tv_kit.py -k station_ -q`. Expected: pass và có ảnh. Lệnh nào không chạy thì sửa README, làm lại từ thư mục trống. Xong thì xoá đúng thư mục vừa tạo.
-- [ ] **Step 5: Commit** — `docs: tell people who download the repo what to install`
+- [x] **Step 3: Kiểm:** `git grep -nE "D:.Phat|m2a_muse" README.md` không ra gì.
+- [x] **Step 4: Thử thật:** `git clone` repo trên máy vào một thư mục trống ngoài repo, checkout nhánh này, làm đúng từng lệnh của đường Windows trong README, rồi chạy `pytest tests/test_e2e_tv_kit.py -k station_ -q`. Expected: pass và có ảnh. Lệnh nào không chạy thì sửa README, làm lại từ thư mục trống. Xong thì xoá đúng thư mục vừa tạo.
+- [x] **Step 5: Commit** — `docs: tell people who download the repo what to install`
 
 > **DỪNG 2.** Gửi README. Hỏi người dùng có muốn thử một câu ngắn qua ElevenLabs không: cần khoá trong `.env`, một `voice_id`, và báo số credit của đúng câu đó. Không muốn thì ghi "chưa thử thật" và đi tiếp.
 

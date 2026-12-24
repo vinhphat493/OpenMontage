@@ -1,92 +1,176 @@
-# `openmontage-cooking` — Pipeline Video Nấu Ăn 9:16 Không Giọng Đọc (`cooking-asmr`)
+# `openmontage-cooking`: làm Short dọc 9:16 bằng Claude Code
 
-> Fork tùy biến từ `OpenMontageInc/OpenMontage` dành cho **Claude Code** (`CLAUDE.md`) và **Codex** (`AGENTS.md`), xuất video dọc **`9:16` (`1080x1920 @ 30fps`, audio `48kHz stereo`, `30–60s`, `6–12` cảnh)** không giọng đọc:
-> - **Ảnh & Video AI:** `muse2api` local (`http://127.0.0.1:18610`) — 0đ phí API ngoài.
-> - **Âm thanh:** Nhạc nền (BGM) tạo sẵn từ Gemini Pro web + kho SFX nấu ăn local, mix tự động bằng FFmpeg (auto-ducking).
-> - **Text Overlay:** Remotion (`CookingShort916`) hỗ trợ 3 chế độ **`vi`** (Tiếng Việt có dấu), **`en`** (Tiếng Anh), hoặc **`none`** (ASMR thuần, không chữ).
+Bản tuỳ biến từ [OpenMontageInc/OpenMontage](https://github.com/OpenMontageInc/OpenMontage). Bạn chat với Claude Code, nó viết kịch bản, tạo giọng, vẽ hình, dựng video và dừng lại chờ bạn duyệt. Video ra là `1080x1920`, 30 fps.
 
----
+| Loại video | Hình | Dài | Cần gì |
+|---|---|---|---|
+| **Chuyện có thật, làm theo lô** | Hoạt hình 2D | 45–90 giây | Giọng đọc |
+| **Kể chuyện** | Hoạt hình 2D, 3D, hoặc tranh 2D | 45–90 giây | Giọng đọc; tranh 2D cần thêm `muse2api` |
+| **Nấu ăn ASMR** (không giọng đọc) | Clip AI | 30–60 giây | `muse2api` |
 
-## 1. Yêu cầu môi trường & Chuẩn bị trước khi chạy
-
-1. **Khởi động `muse2api` local** (từ workspace `moonreel-studio`):
-   ```powershell
-   cd D:\Phat\Ferb-claude-code\moonreel-studio
-   python start_all.py
-   ```
-   Kiểm tra trạng thái sẵn sàng (phải thấy `status: "ready"` và `accounts >= 1`):
-   ```powershell
-   Invoke-RestMethod http://127.0.0.1:18610/readyz
-   ```
-   Nếu báo `no_account`, mở `http://127.0.0.1:18610/admin` để kiểm tra cookie tài khoản.
-
-2. **Kiểm tra `.env` trong `D:\Phat\Ferb-claude-code\openmontage-cooking`:**
-   File `.env` (đã gitignore, tham khảo `.env.example`) cần có:
-   ```env
-   MUSE2API_BASE_URL=http://127.0.0.1:18610
-   MUSE2API_KEY=m2a_muse_studio_local_2026
-   MUSE2API_HTTP_TIMEOUT=60
-   MUSE2API_POLL_TIMEOUT=360
-   MUSE2API_POLL_INTERVAL=3
-   MUSE2API_MAX_CONCURRENCY=2
-   ```
-
-3. **Nạp kho nhạc nền (BGM) và tiếng nấu ăn (SFX):**
-   - **BGM:** Bỏ file `.mp3` / `.wav` (tạo từ Gemini Pro web) vào thư mục theo mood:
-     - `assets/bgm/chill/`
-     - `assets/bgm/cozy-acoustic/` (hoặc tạo tên mood tùy ý)
-   - **SFX:** Bỏ file `.wav` / `.mp3` miễn phí bản quyền vào đúng thư mục hành động:
-     - `assets/sfx/chop/` (thái, băm)
-     - `assets/sfx/sizzle/` (chiên, xào xèo xèo)
-     - `assets/sfx/boil/` (luộc, sôi)
-     - `assets/sfx/pour/` (rót nước mắm, dầu ăn)
-     - `assets/sfx/plate/` (bày đĩa)
-
-4. **Môi trường local (đã cài sẵn trong repo này):**
-   - Python `.venv`: luôn gọi `.\.venv\Scripts\python.exe` (không dùng `Activate.ps1` trên PowerShell 5.1).
-   - `ffmpeg` & `ffprobe` trong `PATH`.
-   - Node.js `>= 22.x` và `remotion-composer/node_modules`.
+Hoạt hình 2D và 3D vẽ bằng code ngay trên máy, không tốn phí tạo ảnh. Giọng đọc miễn phí nếu dùng VoiceStudio.
 
 ---
 
-## 2. Cách chạy tạo video mới (Claude Code / Codex)
+## 1. Công cụ
 
-Mở terminal tại `D:\Phat\Ferb-claude-code\openmontage-cooking` và khởi chạy `claude` (hoặc `codex`):
+| Công cụ | Để làm gì | Bắt buộc khi nào | Cách cài | Kiểm tra |
+|---|---|---|---|---|
+| Git | Tải repo | Luôn cần | `winget install -e --id Git.Git` | `git --version` |
+| Python 3.10+ | Chạy các công cụ | Luôn cần | `winget install -e --id Python.Python.3.12` | `py -3.12 --version` |
+| Node.js 22.23.4 trở lên trong nhánh 22 (xem `.node-version`) | Vẽ hình bằng Remotion | Luôn cần | `winget install -e --id OpenJS.NodeJS.22` | `node --version` |
+| FFmpeg | Ghép hình và tiếng | Luôn cần | `winget install -e --id Gyan.FFmpeg` | `ffmpeg -version` |
+| [Claude Code](https://code.claude.com/docs/en/setup) | Người làm việc chính | Luôn cần | `irm https://claude.ai/install.ps1 \| iex` | `claude --version` |
+| [VoiceStudio](https://github.com/VoiceStudio-Labs/VoiceStudio) | Giọng đọc miễn phí, chạy trên máy | Video kể chuyện | `irm https://voicestudio.sh/install.ps1 \| iex` | Mở ứng dụng, rồi `Invoke-RestMethod http://127.0.0.1:3900/profiles` |
+| [ElevenLabs](https://elevenlabs.io) | Giọng đọc trả phí | Video kể chuyện khi không có VoiceStudio | Tạo khoá API, điền `ELEVENLABS_API_KEY` vào `.env` | Hỏi Claude: "khoá ElevenLabs đã có chưa?" |
+| faster-whisper | Canh phụ đề theo giọng | Video kể chuyện | Có sẵn trong `requirements.txt` | `.\.venv\Scripts\python.exe -c "import faster_whisper"` |
+| yt-dlp | Tải video mẫu | Làm giống một video có sẵn | Có sẵn trong `requirements.txt` | `.\.venv\Scripts\yt-dlp.exe --version` |
+| [muse2api](https://github.com/czg86389-hub/muse2api) | Tạo ảnh và clip AI | Nấu ăn, tranh 2D | Theo README của repo đó | `Invoke-RestMethod http://127.0.0.1:18610/readyz` |
+| [last30days](https://github.com/mvanhorn/last30days-skill) | Tìm chuyện đang được quan tâm | Tuỳ chọn, giúp chọn đề tài | Trong Claude Code: `/plugin marketplace add mvanhorn/last30days-skill`, rồi `/plugin install last30days` | Gõ `/last30days` |
+| [yt-viral, yt-plan](https://github.com/Jakeschincariol/youtube-agent-skill) | Xem video nào đang nổi, lên lịch | Tuỳ chọn, giúp chọn đề tài | Trong Claude Code: `/plugin marketplace add Jakeschincariol/youtube-agent-skill`, rồi `/plugin install youtube-agent` | Gõ `/yt-viral` |
+
+`muse2api` không phải API chính thức: nó điều khiển trang muse.ai bằng tài khoản của bạn, và có thể hỏng khi trang đổi. Repo này không kèm nó. Không cài thì vẫn làm được Hoạt hình 2D và 3D, chỉ không làm được video nấu ăn và tranh 2D.
+
+---
+
+## 2. Cài trên Windows
+
+Mở PowerShell và cài các công cụ "Luôn cần" ở bảng trên. Cài xong **mở cửa sổ PowerShell mới**, rồi chạy lần lượt:
 
 ```powershell
-cd D:\Phat\Ferb-claude-code\openmontage-cooking
+git clone https://github.com/vinhphat493/OpenMontage.git
+cd OpenMontage
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+npm --prefix remotion-composer ci
+Copy-Item .env.example .env
+```
+
+Muốn làm video 3D thì chạy thêm:
+
+```powershell
+npm --prefix cartoon3d-composer ci
+```
+
+Thử vẽ một cảnh. Lần đầu Remotion tải thêm một trình duyệt nhỏ nên hơi lâu:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/test_e2e_tv_kit.py -k station_ -q
+```
+
+Thấy `passed` là phần hình đã chạy.
+
+**Giọng đọc bằng VoiceStudio:** chạy nhanh khi có GPU NVIDIA, không có vẫn chạy nhưng chậm.
+
+1. Mở VoiceStudio, vào **Voice cloning**, tạo một giọng từ đoạn ghi âm sạch. Chỉ dùng giọng bạn có quyền dùng.
+2. Ghi tên giọng đó vào `.env`: `VOICESTUDIO_VOICE_VI=<tên giọng>`.
+
+Giọng mặc định trong code (`Quang-Toan`) không có trong repo, nên bước 2 là bắt buộc.
+
+---
+
+## 3. Cài trên máy cloud (Linux, không GPU)
+
+Dùng cho Hoạt hình 2D với giọng ElevenLabs. Video 3D cần GPU, nên làm trên máy có GPU.
+
+Lệnh dưới dành cho Ubuntu 24.04 và phần này **chưa được chạy thử trên máy thật**. Ubuntu 22.04 thì đổi `libasound2t64` thành `libasound2` (nguồn: [Remotion](https://www.remotion.dev/docs/miscellaneous/linux-dependencies)).
+
+```bash
+sudo apt update
+sudo apt install -y git python3-venv ffmpeg libnss3 libdbus-1-3 libatk1.0-0 libasound2t64 libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libgbm-dev libcups2 libcairo2 libpango-1.0-0 libatk-bridge2.0-0
+curl -fsSL https://claude.ai/install.sh | bash
+```
+
+Cài Node.js 22 theo [nodejs.org](https://nodejs.org/en/download), rồi:
+
+```bash
+git clone https://github.com/vinhphat493/OpenMontage.git
+cd OpenMontage
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-dev.txt
+npm --prefix remotion-composer ci
+cp .env.example .env
+.venv/bin/python -m pytest tests/test_e2e_tv_kit.py -k station_ -q
+```
+
+Giọng đọc: mở `.env` và điền `ELEVENLABS_API_KEY=`. Lấy `voice_id` của một giọng trong thư viện giọng ElevenLabs, Claude sẽ hỏi bạn. Mỗi lần tạo giọng, Claude báo số credit ước tính và chờ bạn đồng ý. Không dán khoá API vào khung chat.
+
+---
+
+## 4. Làm video đầu tiên
+
+Trong thư mục repo:
+
+```powershell
 claude
 ```
 
-### Mẫu prompt chạy tương tác (dừng duyệt ở từng bước quan trọng)
-> Dùng pipeline `cooking-asmr` làm 1 video dọc 9:16 (~35 giây, 6 cảnh) món **"Trứng chiên nước mắm tỏi ớt"**, chế độ chữ `vi`, BGM mood `chill`.
+Rồi gõ:
 
-Agent sẽ tự đọc `CLAUDE.md` / `AGENTS.md` → `AGENT_GUIDE.md` → `pipeline_defs/cooking-asmr.yaml` và đi qua **7 stage**:
-1. **`idea`** *(hỏi duyệt)*: Chốt tên món, `text_overlay_mode` (`vi` | `en` | `none`), `bgm_mood`.
-2. **`script`** *(hỏi duyệt)*: Lên kịch bản nhịp hình + định lượng nguyên liệu + nhãn chữ ngắn (không voiceover/TTS).
-3. **`scene_plan`** *(hỏi duyệt)*: Chia `6–12` cảnh (mỗi cảnh `<= 10s`), gắn `sfx_cues`, `keep_clip_audio: false` mặc định, và prompt `muse-video` sạch âm thanh nền. *(Hỗ trợ đọc thêm `style_blueprint.json` nếu phân tích từ Video A mẫu.)*
-4. **`assets`** *(hỏi duyệt)*: Gọi `check_ready()`, sinh ảnh keyframe (`muse2api_image`) → bạn duyệt → sinh clip (`muse2api_video`, concurrency `<= 2`). Bạn có thể xem/nghe thử clip để chọn bật `keep_clip_audio: true` cho từng clip nếu muốn giữ tiếng chảo/dao thật.
-5. **`edit`** *(tự động)*: `cooking_editor` chuẩn hóa mọi clip từ `720p/24fps` → `1080x1920 @ 30fps` (`yuv420p`) và xuất `base_audio.wav`.
-6. **`compose`** *(tự động)*: `cooking_audio_mixer` mix BGM + SFX (`48kHz stereo`, tự ducking BGM khi có SFX) → mux → `remotion_overlay` (`vi`/`en` hoặc bỏ qua nếu `none`).
-7. **`review`** *(tự động)*: `ffprobe` kiểm tra kỹ thuật + review frame mẫu → xuất thành phẩm.
+```text
+/batdau
+```
 
-### Kết quả đầu ra
-- Workspace dự án: `projects/<project-id>/`
-- Video thành phẩm: `output/<project-id>/final.mp4` (`1080x1920`, `30fps`, `48kHz stereo`)
-- Metadata cho `youtube-agent-skills`: `output/<project-id>/metadata.json` (`title_candidates`, `dish_name`, `ingredients`, `text_overlay_mode`, `duration_sec`, `scenes`)
+Claude hỏi từng câu (loại video, chủ đề, độ dài), kiểm tra máy, rồi làm. Nó dừng ở mỗi bước cần bạn duyệt. Video nằm ở `output/<tên-video>/final.mp4`.
 
 ---
 
-## 3. Kiểm thử & Bảo trì
+## 5. Làm nhiều Short một lúc
 
-- **Chạy toàn bộ test suite `cooking-asmr` (gồm cả real FFmpeg + Remotion render):**
-  ```powershell
-  .\.venv\Scripts\pytest.exe tests/test_muse2api_provider.py tests/test_cooking_audio_mixer.py tests/test_remotion_overlay.py tests/test_cooking_pipeline_schema.py tests/test_e2e_cooking_smoke.py -v
-  ```
-- **Cập nhật bản mới từ `OpenMontage` gốc (`upstream`):**
-  ```powershell
-  git checkout main; git fetch upstream; git merge upstream/main; git push origin main
-  ```
+```text
+/lo-video 10 2027-01
+```
+
+Lệnh trên làm 10 Short chuyện có thật cho tháng 1/2027. Bạn duyệt ba lần: danh sách đề tài, kịch bản, và video cuối. Dừng giữa chừng thì gõ lại đúng lệnh đó để làm tiếp.
+
+---
+
+## 6. Video nấu ăn (`cooking-asmr`)
+
+1. Bật `muse2api` và điền khoá của nó vào `.env`:
+
+   ```env
+   MUSE2API_BASE_URL=http://127.0.0.1:18610
+   MUSE2API_KEY=your_muse2api_key_here
+   ```
+
+2. Kiểm tra: `Invoke-RestMethod http://127.0.0.1:18610/readyz` phải ra `status: ready` và ít nhất 1 tài khoản. Báo `no_account` thì mở `http://127.0.0.1:18610/admin` để đăng nhập lại.
+3. Nhạc và tiếng nấu ăn là tuỳ chọn. Bỏ file vào `assets/bgm/<tên-mood>/` và `assets/sfx/{chop,sizzle,boil,pour,plate}/`.
+4. Gõ `/batdau` và chọn **Video nấu ăn**, hoặc nói thẳng: *Dùng pipeline `cooking-asmr` làm video 35 giây món trứng chiên nước mắm, chữ tiếng Việt.*
+
+---
+
+## 7. Thứ không có trong repo
+
+- `.env` và mọi khoá API.
+- Giọng `Quang-Toan` và giọng tiếng Anh mặc định: tự tạo giọng của bạn (mục 2).
+- Nhạc nền và tiếng động.
+- `muse2api`.
+- Kịch bản và video đã làm (`projects/`, `output/`).
+
+---
+
+## 8. Kiểm thử
+
+Test không gọi API trả phí. Kiểm nhanh:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/test_storytelling_pipeline_schema.py tests/test_svg_skills_layout.py tests/test_caption_words.py -q
+```
+
+Chạy hết (lâu, có render thật):
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+Cập nhật từ bản gốc:
+
+```powershell
+git remote add upstream https://github.com/OpenMontageInc/OpenMontage.git
+git fetch upstream
+git merge upstream/main
+```
 
 ---
 
