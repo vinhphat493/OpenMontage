@@ -5,6 +5,7 @@ Chỉ ghi điều chưa có trong code, `CLAUDE.md` và `docs/superpowers/`. Xon
 ## Trạng thái plan (đừng tin ô `- [ ]`, chưa plan nào được tick)
 - **Đã vào `origin/main`:** `cartoon3d-engine-v2`, `cartoon3d-engine-v3`, `phase2-implementation`, `svg-2d-pipeline-uplift`; `moc0-spike-report` là báo cáo.
 - **Đã merge `feat/hoat-hinh-tv-2d` vào `main` ngày 2026-12-25:** `hoat-hinh-tv-2d-moc-1`, `hoat-hinh-tv-2d-moc-2`, `hoat-hinh-tv-2d-moc-3` (bộ 2D cũ đã xóa, "Hoạt hình 2D" chạy được trong pipeline và `/batdau`). Tập chạy thử "Bài văn tả bà" đã xong: `output/hoat-hinh-2d-tap-1/` (video, thumbnail, gói đăng; không có trong git, chưa đăng YouTube).
+- **Đang làm trên nhánh `feat/short-theo-lo`:** `2026-12-25-short-theo-lo` (làm Short theo lô), thiết kế đã duyệt, chưa viết code. Riêng plan này có tick ô, tin được. Prompt để chạy: `docs/superpowers/plans/2026-12-25-short-theo-lo-prompt.md`.
 - **Tạm dừng:** "Video AI", mới có spec trên nhánh `feat/storytelling-ai-video`, chưa có plan.
 
 ## Việc tiếp theo

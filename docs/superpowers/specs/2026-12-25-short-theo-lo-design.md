@@ -158,18 +158,18 @@ Sửa tối đa 2 vòng cho mỗi tập. Vòng sửa theo yêu cầu của ngư�
 
 ## 8. Ghép hai bộ hình
 
-- Đưa `story-lib/src/lib` vào `remotion-composer/src/svg/story/`, gọi bằng `@svg-kit/story/...`: người, động vật, bản đồ, công trình, máy móc, xe tàu máy bay 3D, thẻ số. Khoảng 2.500 dòng. `d3-geo`, `topojson-client`, `world-atlas` đã có sẵn; có thể thiếu hai gói kiểu dữ liệu TypeScript.
+- Đưa `story-lib/src/lib` vào `remotion-composer/src/svg/world/`, gọi bằng `@svg-kit/world/...`: người, động vật, bản đồ, công trình, máy móc, xe tàu máy bay 3D, thẻ số. Khoảng 2.500 dòng. `d3-geo`, `topojson-client`, `world-atlas` đã có sẵn; có thể thiếu hai gói kiểu dữ liệu TypeScript.
 - Mang theo `scenes/heroes.tsx` (cảnh hook đã vẽ cho 30 kịch bản) để tham khảo khi dựng, không dùng nguyên xi.
 - Không mang theo: phần `preview`, tập Chile, `hudson/`. Thư mục gốc trong Downloads giữ nguyên.
 - **Mỗi cảnh chỉ dùng người của một bộ.** Tôi đã so khung hình hai bộ: viền nâu, đầu to, má hồng khá gần nhau, nhưng mắt và độ chi tiết vẫn lệch nếu đứng cạnh nhau. Đồ vật thì trộn tự do.
-- Chọn bộ nào theo cảnh: cần đi, ngồi, quay người, nói thì dùng bộ `tv`; cần nghề nghiệp (thợ mỏ, phi công, thợ lặn, phi hành gia) hoặc đám đông thì dùng bộ `story`.
+- Chọn bộ nào theo cảnh: cần đi, ngồi, quay người, nói thì dùng bộ `tv`; cần nghề nghiệp (thợ mỏ, phi công, thợ lặn, phi hành gia) hoặc đám đông thì dùng bộ `world`.
 
 ### Kho lớn dần
 
 - Trước khi vẽ, tra danh sách của kho. Có rồi thì dùng, gần giống thì biến tấu từ cái đó.
-- Nhân vật, bối cảnh, đồ vật, xe cộ mới vẽ thành file riêng, không viết lẫn trong file cảnh. Tập được duyệt thì chuyển chúng vào kho (`tv/` hoặc `story/`) và thêm một dòng vào danh sách: tên, là gì, dùng ở tập nào.
+- Nhân vật, bối cảnh, đồ vật, xe cộ mới vẽ thành file riêng, không viết lẫn trong file cảnh. Tập được duyệt thì chuyển chúng vào kho (`tv/` hoặc `world/`) và thêm một dòng vào danh sách: tên, là gì, dùng ở tập nào.
 - Danh sách đặt ở `skills/svg-2d/LIBRARY.md`, tách từ mục 2 của `skills/svg-2d/SKILL.md` vì nó sẽ dài ra. Kho nằm trong git nên máy khác cũng có.
-- Cảnh hoàn chỉnh (bố cục, diễn, máy quay) cũng giữ: chép file cảnh của tập đã được duyệt vào `remotion-composer/src/svg/story/scenes/`, kèm một dòng trong danh sách. Lý do: `projects/` không vào git, để ở đó thì máy khác không có và dễ mất.
+- Cảnh hoàn chỉnh (bố cục, diễn, máy quay) cũng giữ: chép file cảnh của tập đã được duyệt vào `remotion-composer/src/svg/world/scenes/`, kèm một dòng trong danh sách. Lý do: `projects/` không vào git, để ở đó thì máy khác không có và dễ mất.
 - Repo công khai nên hình đưa vào kho ai cũng xem được. Chỉ đưa vào sau khi tập được duyệt ở Duyệt 3.
 - Vật chỉ có nghĩa trong một chuyện (mẩu giấy "Estamos bien") thì để lại trong tập.
 - Dùng lại nhân vật và bối cảnh được, nhưng bố cục và máy quay vẫn phải theo mục "Các tập không được giống nhau".
@@ -188,10 +188,10 @@ Tập thuộc lô nhận ra bằng `brief.metadata.batch` (ví dụ `"2027-01"`)
 |---|---|---|
 | Lệnh `/lo-video` | `.claude/commands/lo-video.md`, ngắn, trỏ tới file dưới | Có |
 | Hướng dẫn làm lô | `skills/pipelines/storytelling-shorts/batch-director.md`, thêm vào `skills/INDEX.md` | Có |
-| Bộ hình `story` | `remotion-composer/src/svg/story/` | Có |
+| Bộ hình `world` | `remotion-composer/src/svg/world/` | Có |
 | 30 kịch bản có sẵn | `batches/kich-ban/` | Không |
 | Kịch bản của lô | `batches/<tháng>/kich-ban/` | Không |
-| Cảnh đã duyệt, giữ để dùng lại | `remotion-composer/src/svg/story/scenes/` | Có |
+| Cảnh đã duyệt, giữ để dùng lại | `remotion-composer/src/svg/world/scenes/` | Có |
 | Danh sách kho hình | `skills/svg-2d/LIBRARY.md` | Có |
 | Bảng đề tài và trạng thái từng tập | `batches/<tháng>/plan.md` | Không |
 | Nhạc | `assets/bgm/cuu-ho/`, `assets/bgm/hang-khong/` | Không |
@@ -206,8 +206,8 @@ Máy cloud không có VoiceStudio (cần ứng dụng chạy trên máy và GPU)
 
 - Áp dụng cho cả video lẻ và lô trong `storytelling-shorts`. Người dùng chọn giọng ở bước `idea` (video lẻ) hoặc Duyệt 1 (lô). `/batdau` chỉ hỏi thêm khi VoiceStudio không chạy.
 - **Không tự đổi.** VoiceStudio không chạy thì báo và đưa ElevenLabs làm lựa chọn, chờ người dùng đồng ý.
-- **Model:** mặc định `eleven_v4`, model đã dùng cho ep01. Mặc định hiện tại của công cụ là `eleven_multilingual_v2`, [không có tiếng Việt](https://help.elevenlabs.io/hc/en-us/articles/17883183930129-What-models-do-you-offer-and-what-is-the-difference-between-them), nên pipeline phải luôn ghi rõ model. `eleven_flash_v2_5` có tiếng Việt và tốn khoảng nửa credit, dùng khi cần tiết kiệm.
-- `eleven_v4` nhận tối đa 2.000 ký tự mỗi lần trong công cụ này, đủ cho một Short. Công cụ không tự báo giá cho v4, nên số credit tính từ số ký tự và đối chiếu với số dư của tài khoản sau tập đầu.
+- **Model:** mặc định `eleven_v4`, model đã dùng cho ep01. Mặc định hiện tại của công cụ là `eleven_multilingual_v2`, [không có tiếng Việt](https://help.elevenlabs.io/hc/en-us/articles/17883183930129-What-models-do-you-offer-and-what-is-the-difference-between-them), nên pipeline phải luôn ghi rõ model.
+- `eleven_v4` nhận tối đa 2.000 ký tự mỗi lần trong công cụ này, đủ cho một Short. Công cụ không tự báo giá cho v4, nên số credit tính theo số đo từ ep01 (922 ký tự chữ đọc, 461 credit, tức 0,5 credit mỗi ký tự) và đối chiếu với số dư của tài khoản sau tập đầu.
 - **Báo credit trước.** Ở Duyệt 2 lời đọc đã chốt, nên báo được tổng số ký tự, số credit ước tính và 10% dự phòng để đọc lại. Vượt mức đã duyệt thì dừng và hỏi. Ep01 từng tốn 461 credit cho giọng, nên 30 tập vào khoảng 14.000-16.000 credit với `eleven_v4`.
 - Khóa đặt ở biến môi trường `ELEVENLABS_API_KEY` hoặc `.env`, không ghi vào repo, không in ra màn hình.
 - Giọng do người dùng chọn từ tài khoản của họ. Lời đọc dùng "chữ đọc" ở mục 6, phụ đề dùng "chữ hiện", giống VoiceStudio.
@@ -265,13 +265,13 @@ Chủ dự án muốn làm thêm ngách giải thích, bản đồ, máy móc **
 
 - Phụ đề hai cách viết: tên phiên âm, số, từ ghép, cuối câu, và trường hợp không khai báo gì.
 - Thời gian từng chữ của ElevenLabs đổi đúng sang phụ đề, thử bằng dữ liệu giả, không gọi mạng.
-- Bộ `story` biên dịch được trong `remotion-composer`, mỗi nhóm hình có một ảnh render không lỗi.
+- Bộ `world` biên dịch được trong `remotion-composer`, mỗi nhóm hình có một ảnh render không lỗi.
 - Test có sẵn canh hai bản `svg-video-studio` giống nhau vẫn qua.
 
 ## 16. Để người xây tự quyết
 
 - Cách khai báo chữ hiện và chữ đọc trong kịch bản.
-- Cách đặt hình bộ `story` vào `Shot` của bộ `tv`, kể cả ánh sáng.
+- Cách đặt hình bộ `world` vào `Shot` của bộ `tv`, kể cả ánh sáng.
 - Danh sách kênh để gom cho `yt-viral`, từ khóa cho `last30days`.
 - Thứ tự cột trong `plan.md`.
 
