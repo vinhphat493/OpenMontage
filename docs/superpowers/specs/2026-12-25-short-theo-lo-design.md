@@ -2,7 +2,8 @@
 
 - **Ngày:** 2026-12-25
 - **Trạng thái:** Chờ duyệt
-- **Cỡ việc:** Dự án, chia 3 mốc. Mốc nào cũng có thứ để xem.
+- **Sửa lần 2 (2026-12-25):** thêm lần duyệt kịch bản, giữ cảnh và nhân vật mới vào kho, thêm giọng ElevenLabs cho máy cloud, cập nhật README, đánh giá skill `explainer-video`.
+- **Cỡ việc:** Dự án, chia 4 mốc. Mốc nào cũng có thứ để xem.
 
 Ký hiệu: **[Bạn chốt]** là điều chủ dự án đã nói. **[Tôi đề xuất]** là phần tôi tự quyết, chờ sửa hoặc đồng ý.
 
@@ -10,24 +11,25 @@ Ký hiệu: **[Bạn chốt]** là điều chủ dự án đã nói. **[Tôi đ�
 
 Kênh kể chuyện có thật, tiếng Việt, 9:16, hướng tới 1 Short mỗi ngày. Hiện mỗi video phải dừng 5 lần chờ duyệt, nên 30 video là 150 lần. Chủ dự án làm một mình vào ban đêm, cần đưa một con số rồi nhận về các video xong hẳn.
 
-**Thành công là:** gõ một lệnh với số lượng và tháng, duyệt một bảng đề tài, sau đó duyệt các video cuối. Ở giữa không ai phải ngồi canh.
+**Thành công là:** gõ một lệnh với số lượng và tháng, duyệt bảng đề tài, duyệt cả loạt kịch bản, sau đó duyệt các video cuối. Từ lúc duyệt kịch bản tới video cuối không ai phải ngồi canh.
 
 ## 2. Phạm vi
 
 **Làm**
 - Một skill làm lô: chọn đề tài, research, kịch bản, giọng, hình, video, gói đăng. **[Bạn chốt]**
 - Research bằng `last30days`, `yt-viral`, `yt-plan`. **[Bạn chốt]**
-- Giọng `VoiceStudio`. **[Bạn chốt]**
+- Giọng `VoiceStudio` là mặc định; ElevenLabs là lựa chọn thêm khi chạy trên cloud. **[Bạn chốt]**
 - Nhân vật trộn bộ của OpenMontage và bộ `story-lib` của project research. **[Bạn chốt]**
 - Nhạc nền dùng lại của project research. **[Bạn chốt]**
-- Cảnh viết riêng cho từng tập. **[Bạn chốt]**
+- Cảnh viết riêng cho từng tập; cảnh nền, nhân vật, đồ vật mới thì giữ lại vào kho để dùng lại. **[Bạn chốt]**
+- README cho người khác tải repo về biết phải cài gì. **[Bạn chốt]**
 
 **Không làm**
 - Không đăng lên YouTube. Skill chỉ tạo file trên máy.
-- Không đổi cách làm từng video lẻ: vẫn đủ các lần duyệt như cũ.
+- Không đổi các lần duyệt của video lẻ. Video lẻ chỉ có thêm lựa chọn giọng ElevenLabs.
 - Không làm khuôn "kịch bản JSON đổ thẳng ra cảnh".
 - Không chạy song song nhiều tập, không tự lên lịch chạy, không làm giao diện mới.
-- Không thêm lựa chọn vào `/batdau`.
+- Không thêm việc làm lô vào `/batdau`.
 
 **Coi là hỏng dù chạy được**
 - Hai tập trong lô có bố cục và thứ tự cảnh gần như nhau.
@@ -41,10 +43,10 @@ Kênh kể chuyện có thật, tiếng Việt, 9:16, hướng tới 1 Short m�
 | Cách | Được | Mất |
 |---|---|---|
 | A. Khối sẵn cho cảnh phụ, cảnh chính viết riêng | Càng về sau càng đỡ việc | Các tập đầu vẫn chậm |
-| **B. Vẽ riêng từng tập (chủ dự án chọn)** | Các tập ít giống nhau nhất | Tập 30 vẫn tốn công như tập 1 |
+| **B. Vẽ riêng từng tập (chủ dự án chọn)** | Các tập ít giống nhau nhất | Tốn công nhất; chỉ đỡ dần nhờ kho nhân vật và bối cảnh |
 | C. Một khuôn chung cho mọi tập | Nhanh nhất | Các tập dễ giống nhau, đúng kiểu nội dung hàng loạt mà YouTube có thể tắt kiếm tiền |
 
-"Vẽ riêng" là **cảnh, bố cục và máy quay** của từng tập. Người, xe, tàu, máy bay, bản đồ đã có trong kho thì gọi ra dùng, không vẽ lại.
+"Vẽ riêng" là **bố cục, diễn và máy quay** của từng tập. Người, bối cảnh, xe, tàu, máy bay, bản đồ đã có trong kho thì gọi ra dùng, không vẽ lại. Kho lớn dần theo từng tập (mục 8), nên thực tế tập sau vẫn đỡ việc hơn tập trước.
 
 ## 4. Người dùng thấy gì
 
@@ -58,14 +60,21 @@ Kênh kể chuyện có thật, tiếng Việt, 9:16, hướng tới 1 Short m�
 [DUYỆT 1] Bảng đề tài ──── bạn gạch, đổi, hoặc đồng ý
       │
       ▼
-[2] Lần lượt từng tập: kịch bản → giọng → cảnh → render → tự kiểm → gói đăng
+[2] Viết kịch bản cho mọi đề tài đã duyệt
+      │
+      ▼
+[DUYỆT 2] Cả loạt kịch bản + chi phí giọng ──── duyệt hết hoặc từng bài
+      │
+      ▼
+[3] Lần lượt từng tập: giọng → cảnh → render → tự kiểm → gói đăng
       │        (tập lỗi: đánh dấu, làm tập kế)
       ▼
-[DUYỆT 2] Danh sách video cuối ──── duyệt hoặc yêu cầu sửa từng tập
+[DUYỆT 3] Danh sách video cuối ──── duyệt hoặc yêu cầu sửa từng tập
 ```
 
 - `/lo-video 2027-01` không kèm số lượng: làm tiếp lô đang dở.
-- Duyệt 2 không cần đợi cả lô. Tập nào xong thì xem được tập đó.
+- Duyệt 2 làm được từng phần: bài nào duyệt rồi thì dựng trước.
+- Duyệt 3 không cần đợi cả lô. Tập nào xong thì xem được tập đó.
 
 ### Bảng đề tài (Duyệt 1)
 
@@ -76,9 +85,15 @@ Kèm bên dưới bảng:
 - Các lựa chọn chung cho cả lô: kiểu hình "Hoạt hình 2D", giọng, Remotion (có nêu HyperFrames theo luật của `AGENT_GUIDE.md`), nhạc.
 - Chi phí dự kiến.
 
-Vì không còn bước duyệt kịch bản, bảng này phải đủ để bác một đề tài mà không cần mở file khác.
+Bảng này phải đủ để bác một đề tài mà không cần mở file khác.
 
-### Danh sách video cuối (Duyệt 2)
+### Kịch bản (Duyệt 2)
+
+Mỗi bài một file trong `batches/<tháng>/kich-ban/`, cùng dạng với 30 bài có sẵn: hook, lời đọc từng cảnh, hình dự kiến, bảng nguồn. Đầu file ghi số giây ước tính và những thứ phải vẽ mới. Kèm một bảng tóm tắt để đọc nhanh cả loạt hook.
+
+Người dùng sửa thẳng trong file hoặc nói trong chat đều được. Nếu dùng ElevenLabs thì số credit cho cả lô cũng báo ở đây (mục 10).
+
+### Danh sách video cuối (Duyệt 3)
 
 Mỗi tập: đường dẫn video, thumbnail, tiêu đề, mô tả, độ dài, và những điều tự kiểm còn nghi ngờ (ví dụ "giây 12: Whisper nghe không chắc chữ 'Okene'").
 
@@ -99,16 +114,16 @@ Quy tắc:
 - Kịch bản có sẵn vẫn phải mở lại nguồn để kiểm, vì có bài chỉ dựa vào một trang.
 - Không chọn chuyện vi phạm pháp luật Việt Nam, gây sốc, hoặc phải tả cái chết mới hấp dẫn.
 - Chỉ dùng nguồn miễn phí. Nguồn nào của `last30days` cần credit thì bỏ qua và ghi lại. Không đọc cookie trình duyệt.
-- Ba skill nằm ở `D:\Phat\Ferb-claude-code\.claude\skills\`, ngoài repo này. Skill lô đọc từ đó, không chép vào repo. Câu hỏi "ship it, or change it?" ở cuối các skill đó gộp vào hai lần duyệt.
+- Ba skill là của tác giả khác và không nằm trong repo này. Skill lô dùng bản đã cài trên máy; thiếu cái nào thì chỉ cách cài rồi dừng, không tự thay bằng tìm kiếm thường. Câu hỏi "ship it, or change it?" ở cuối các skill đó gộp vào ba lần duyệt.
 
 ## 6. Làm từng tập
 
 Mỗi tập là một project bình thường trong `projects/`, chạy pipeline `storytelling-shorts` với kiểu hình `svg-2d`. Không có pipeline mới.
 
-- **Duyệt trước:** khi bảng đề tài được duyệt, mỗi tập ghi một mục `approval_policy` vào `decision_log`, nói rõ người dùng đã duyệt trước các bước `idea`, `script`, `scene_plan`, `assets`. Bước `publish` vẫn chờ người dùng: đó là Duyệt 2. Cơ chế này có sẵn trong `skills/meta/checkpoint-protocol.md`.
+- **Duyệt trước:** Duyệt 1 tính cho bước `idea`, Duyệt 2 tính cho bước `script`. Lúc đó mỗi tập ghi một mục `approval_policy` vào `decision_log`, nói rõ người dùng đã duyệt trước hai bước `scene_plan` và `assets`. Bước `publish` vẫn chờ người dùng: đó là Duyệt 3. Cơ chế này có sẵn trong `skills/meta/checkpoint-protocol.md`.
 - **Độ dài:** 45-60 giây. Kịch bản trong kho ngắn hơn 45 giây thì thêm chi tiết có nguồn, không kéo chậm giọng.
-- **Giọng:** `Quang-Toan` là mặc định. Một giọng lồng cho mọi nhân vật.
-- **Gói đăng:** làm luôn trước Duyệt 2. Thumbnail 9:16 lấy từ khung hình của tập, không dùng AI vẽ ảnh.
+- **Giọng:** `Quang-Toan` của VoiceStudio là mặc định, ElevenLabs khi người dùng chọn (mục 10). Một giọng lồng cho mọi nhân vật.
+- **Gói đăng:** làm luôn trước Duyệt 3. Thumbnail 9:16 lấy từ khung hình của tập, không dùng AI vẽ ảnh.
 
 ### Tên riêng và số trên phụ đề
 
@@ -120,24 +135,24 @@ Phụ đề cũng phải ngắt trang ở cuối câu và không cắt giữa t�
 
 ### Các tập không được giống nhau
 
-Trước khi dựng, so với 3 tập gần nhất: cảnh mở đầu, thứ tự cỡ cảnh, bối cảnh chính, cách kết. Trùng từ hai điểm trở lên thì đổi. Không sao chép file cảnh từ tập khác.
+Trước khi dựng, so với 3 tập gần nhất: cảnh mở đầu, thứ tự cỡ cảnh, bối cảnh chính, cách kết. Trùng từ hai điểm trở lên thì đổi. Cảnh cũ được dùng lại khi hợp chuyện, nhưng phải đổi bố cục hoặc máy quay, không bê nguyên cả chuỗi cảnh của tập khác.
 
-### Tự kiểm, thay cho hai lần duyệt đã bỏ
+### Tự kiểm
 
-Một tập chỉ được đưa vào Duyệt 2 khi qua hết:
+Hai bước `scene_plan` và `assets` không có người xem, nên một tập chỉ được đưa vào Duyệt 3 khi qua hết:
 
-1. Mọi số, ngày, tên trong lời đọc và trên hình có dòng nguồn; đã mở nguồn và thấy đúng.
+1. Mọi số, ngày, tên trong lời đọc và trên hình có dòng nguồn; đã mở nguồn và thấy đúng. Việc này làm xong trước Duyệt 2.
 2. Whisper nghe lại giọng, khớp lời đọc. Chỗ lệch thì đọc lại; vẫn lệch thì ghi vào danh sách nghi ngờ.
 3. Tờ ảnh nháp của mọi cảnh đã được mở xem: không lệch khớp, không che chữ, chữ đọc được trên nền sáng.
-4. Khung hình lấy đều trên bản cuối: không có đoạn đứng yên, không có khung đen.
+4. Khung hình lấy đều trên bản cuối: không có đoạn đứng yên, không có khung đen. Dùng `freezedetect` và `blackdetect` có sẵn của FFmpeg.
 5. 1080x1920, 30fps, khoảng -14 LUFS.
 
-Sửa tối đa 2 vòng cho mỗi tập. Vòng sửa theo yêu cầu của người dùng ở Duyệt 2 không tính vào đây.
+Sửa tối đa 2 vòng cho mỗi tập. Vòng sửa theo yêu cầu của người dùng ở Duyệt 3 không tính vào đây.
 
 ## 7. Khi hỏng giữa chừng
 
-- Tập không qua tự kiểm sau 2 vòng: ghi "hỏng" kèm lý do, làm tập kế. Đề tài không đủ nguồn thì lấy đề tài dự phòng.
-- VoiceStudio không chạy, hết dung lượng đĩa, hoặc 3 tập liên tiếp hỏng cùng lý do: dừng cả lô và báo.
+- Tập không qua tự kiểm sau 2 vòng: ghi "hỏng" kèm lý do, làm tập kế. Đề tài không đủ nguồn thì lấy đề tài dự phòng, trước Duyệt 2.
+- Giọng đọc không gọi được, hết dung lượng đĩa, hoặc 3 tập liên tiếp hỏng cùng lý do: dừng cả lô và báo.
 - Tắt máy hoặc hết phiên: chạy lại lệnh thì tiếp tục từ bước dở, dựa vào bảng của lô và checkpoint của từng tập. Không làm lại tập đã xong.
 - Render lần lượt, vì hai lệnh Remotion cùng lúc từng gây lỗi cache. Whisper chạy CPU khi VoiceStudio đang mở, vì chạy GPU từng bị đứng.
 
@@ -148,7 +163,16 @@ Sửa tối đa 2 vòng cho mỗi tập. Vòng sửa theo yêu cầu của ngư�
 - Không mang theo: phần `preview`, tập Chile, `hudson/`. Thư mục gốc trong Downloads giữ nguyên.
 - **Mỗi cảnh chỉ dùng người của một bộ.** Tôi đã so khung hình hai bộ: viền nâu, đầu to, má hồng khá gần nhau, nhưng mắt và độ chi tiết vẫn lệch nếu đứng cạnh nhau. Đồ vật thì trộn tự do.
 - Chọn bộ nào theo cảnh: cần đi, ngồi, quay người, nói thì dùng bộ `tv`; cần nghề nghiệp (thợ mỏ, phi công, thợ lặn, phi hành gia) hoặc đám đông thì dùng bộ `story`.
-- Vật mới vẽ nằm trong tập đó. Chỉ chuyển vào kho khi có tập thứ hai cần tới.
+
+### Kho lớn dần
+
+- Trước khi vẽ, tra danh sách của kho. Có rồi thì dùng, gần giống thì biến tấu từ cái đó.
+- Nhân vật, bối cảnh, đồ vật, xe cộ mới vẽ thành file riêng, không viết lẫn trong file cảnh. Tập được duyệt thì chuyển chúng vào kho (`tv/` hoặc `story/`) và thêm một dòng vào danh sách: tên, là gì, dùng ở tập nào.
+- Danh sách đặt ở `skills/svg-2d/LIBRARY.md`, tách từ mục 2 của `skills/svg-2d/SKILL.md` vì nó sẽ dài ra. Kho nằm trong git nên máy khác cũng có.
+- Cảnh hoàn chỉnh (bố cục, diễn, máy quay) cũng giữ: chép file cảnh của tập đã được duyệt vào `remotion-composer/src/svg/story/scenes/`, kèm một dòng trong danh sách. Lý do: `projects/` không vào git, để ở đó thì máy khác không có và dễ mất.
+- Repo công khai nên hình đưa vào kho ai cũng xem được. Chỉ đưa vào sau khi tập được duyệt ở Duyệt 3.
+- Vật chỉ có nghĩa trong một chuyện (mẩu giấy "Estamos bien") thì để lại trong tập.
+- Dùng lại nhân vật và bối cảnh được, nhưng bố cục và máy quay vẫn phải theo mục "Các tập không được giống nhau".
 
 ### Luật vẽ người thật
 
@@ -165,48 +189,93 @@ Tập thuộc lô nhận ra bằng `brief.metadata.batch` (ví dụ `"2027-01"`)
 | Lệnh `/lo-video` | `.claude/commands/lo-video.md`, ngắn, trỏ tới file dưới | Có |
 | Hướng dẫn làm lô | `skills/pipelines/storytelling-shorts/batch-director.md`, thêm vào `skills/INDEX.md` | Có |
 | Bộ hình `story` | `remotion-composer/src/svg/story/` | Có |
-| 30 kịch bản | `batches/kich-ban/` | Không |
+| 30 kịch bản có sẵn | `batches/kich-ban/` | Không |
+| Kịch bản của lô | `batches/<tháng>/kich-ban/` | Không |
+| Cảnh đã duyệt, giữ để dùng lại | `remotion-composer/src/svg/story/scenes/` | Có |
+| Danh sách kho hình | `skills/svg-2d/LIBRARY.md` | Có |
 | Bảng đề tài và trạng thái từng tập | `batches/<tháng>/plan.md` | Không |
 | Nhạc | `assets/bgm/cuu-ho/`, `assets/bgm/hang-khong/` | Không |
 
 - Repo trên GitHub là công khai. Kịch bản chưa đăng và nhạc tạo từ ElevenLabs không nên nằm ở đó, nên thêm vào `.gitignore`. Đổi lại: chúng chỉ có trên máy, cần tự sao lưu.
-- `plan.md` là một file duy nhất cho cả người và máy đọc. Trạng thái: `chờ duyệt`, `đã duyệt`, `đang làm`, `chờ xem`, `xong`, `hỏng`.
+- `plan.md` là một file duy nhất cho cả người và máy đọc. Trạng thái: `chờ duyệt đề tài`, `chờ duyệt kịch bản`, `đã duyệt`, `đang làm`, `chờ xem`, `xong`, `hỏng`.
 - Việc điều phối nằm trong hướng dẫn cho agent, không viết chương trình điều phối, đúng luật của `AGENT_GUIDE.md`.
 
-## 10. Nhạc và tiếng động
+## 10. Giọng ElevenLabs khi chạy trên cloud
+
+Máy cloud không có VoiceStudio (cần ứng dụng chạy trên máy và GPU). Repo đã có công cụ `elevenlabs_tts`, trả luôn thời gian từng chữ, nên không cần Whisper để canh phụ đề. Whisper vẫn chạy trên CPU để nghe lại giọng ở bước tự kiểm.
+
+- Áp dụng cho cả video lẻ và lô trong `storytelling-shorts`. Người dùng chọn giọng ở bước `idea` (video lẻ) hoặc Duyệt 1 (lô). `/batdau` chỉ hỏi thêm khi VoiceStudio không chạy.
+- **Không tự đổi.** VoiceStudio không chạy thì báo và đưa ElevenLabs làm lựa chọn, chờ người dùng đồng ý.
+- **Model:** mặc định `eleven_v4`, model đã dùng cho ep01. Mặc định hiện tại của công cụ là `eleven_multilingual_v2`, [không có tiếng Việt](https://help.elevenlabs.io/hc/en-us/articles/17883183930129-What-models-do-you-offer-and-what-is-the-difference-between-them), nên pipeline phải luôn ghi rõ model. `eleven_flash_v2_5` có tiếng Việt và tốn khoảng nửa credit, dùng khi cần tiết kiệm.
+- `eleven_v4` nhận tối đa 2.000 ký tự mỗi lần trong công cụ này, đủ cho một Short. Công cụ không tự báo giá cho v4, nên số credit tính từ số ký tự và đối chiếu với số dư của tài khoản sau tập đầu.
+- **Báo credit trước.** Ở Duyệt 2 lời đọc đã chốt, nên báo được tổng số ký tự, số credit ước tính và 10% dự phòng để đọc lại. Vượt mức đã duyệt thì dừng và hỏi. Ep01 từng tốn 461 credit cho giọng, nên 30 tập vào khoảng 14.000-16.000 credit với `eleven_v4`.
+- Khóa đặt ở biến môi trường `ELEVENLABS_API_KEY` hoặc `.env`, không ghi vào repo, không in ra màn hình.
+- Giọng do người dùng chọn từ tài khoản của họ. Lời đọc dùng "chữ đọc" ở mục 6, phụ đề dùng "chữ hiện", giống VoiceStudio.
+- Các chỗ đang ghi "chỉ VoiceStudio, không API trả phí" phải sửa cho khớp: `pipeline_defs/storytelling-shorts.yaml`, `idea-director.md`, `scene-plan-director.md`, `CLAUDE.md`, `AGENTS.md`.
+- Trên cloud cũng không có 30 kịch bản và nhạc, vì chúng không vào git. Khi đó chọn đề tài mới hoàn toàn, và không có nhạc trừ khi người dùng đưa file.
+
+## 11. Nhạc, tiếng động và chi phí
 
 - Tập trong lô bật nhạc sẵn, khác mặc định của pipeline là không nhạc.
 - Có 2 bài: cứu hộ (62 giây) và hàng không (bản dài 61,5 giây). Chuyện cứu hộ và lịch sử dùng bài đầu; tai nạn máy bay, tàu vũ trụ, khoa học dùng bài sau.
 - Cả lô chỉ có 2 bài nên sẽ nghe khá giống nhau. Chấp nhận ở lô đầu; muốn thêm thì bỏ file vào `assets/bgm/<tên>/`.
 - Tiếng động tạo bằng code (`make_sfx.py` của `svg-video-studio`), 0 credit. Không dùng các file `temp_*`.
 
-## 11. Chi phí
+Chi phí:
+- 0 credit khi dùng VoiceStudio. Hình, nhạc và tiếng động luôn 0 credit.
+- Chỉ ElevenLabs tốn credit, và chỉ sau khi người dùng duyệt con số. Không gọi vidIQ hay API trả phí khác.
+- Thời gian và lượng token cho mỗi tập **chưa đo**. Mốc 4 đo rồi mới quyết 10, 20 hay 30.
 
-- 0 credit cho giọng, hình, nhạc và tiếng động.
-- Không gọi ElevenLabs, vidIQ hay API trả phí. Nếu có lúc cần thì báo số credit và chờ đồng ý.
-- Thời gian và lượng token cho mỗi tập **chưa đo**. Mốc 3 đo rồi mới quyết 10, 20 hay 30.
+## 12. README cho người tải repo về
 
-## 12. Ba mốc
+README hiện viết cho máy của chủ dự án: có đường dẫn `D:\Phat\...`, lệnh tải trỏ tới repo khác, chỉ nói về video nấu ăn, và có sẵn một giá trị `MUSE2API_KEY`. Viết lại phần đầu bằng tiếng Việt, giữ nguyên tài liệu gốc tiếng Anh ở dưới:
+
+- **Bảng công cụ:** tên, để làm gì, bắt buộc cho loại video nào, cách cài, lệnh kiểm tra. Gồm Git, Python, Node.js, FFmpeg, Claude Code, [VoiceStudio](https://github.com/VoiceStudio-Labs/VoiceStudio) hoặc ElevenLabs, faster-whisper, yt-dlp, muse2api, ba skill research và nguồn của chúng.
+- **Hai đường cài:** máy Windows có GPU, và máy cloud (ElevenLabs, không GPU). Mỗi đường là một chuỗi lệnh chép chạy được.
+- **Làm video đầu tiên, làm theo lô.**
+- **Thứ không có trong repo:** nhạc, 30 kịch bản, giọng mẫu, khóa API.
+- Thay giá trị `MUSE2API_KEY` bằng chỗ trống để điền. Thêm `faster-whisper` và `yt-dlp` vào `requirements.txt`, vì pipeline cần mà chưa khai báo.
+
+Kiểm bằng cách tải repo vào một thư mục trống, làm đúng README và dựng được một ảnh tĩnh.
+
+## 13. Skill `explainer-video` có giúp được không
+
+Đã đọc hướng dẫn và mã của [doorlessai/explainer-video](https://github.com/doorlessai/explainer-video) (bản `2bb84a4`). Chưa cài, chưa chạy, chưa xem hình mẫu.
+
+| Điểm | Nhận xét |
+|---|---|
+| Là gì | Hơn 130 mẫu hình bằng Three.js và Canvas, gần như mẫu nào cũng có xử lý khung dọc. Giấy phép MIT |
+| Hợp với | Video bản đồ, mặt cắt máy móc, số liệu |
+| Không hợp | Hoạt hình có nhân vật. Chạy bằng bộ dựng riêng, không phải Remotion, nên không ghép thẳng vào cảnh của mình |
+| Kiểu hình | Nhiều mẫu mô phỏng phong cách kênh nổi tiếng. Kênh dùng theo dễ bị coi là nhái |
+| Cần để ý | Hướng dẫn của nó bảo trợ lý chèn link giới thiệu dịch vụ trả phí khi giao video |
+
+**Quyết định:** không cài, không đưa vào repo. Chỉ lấy một ý: tự kiểm khung đứng yên và khung đen bằng máy (mục 6), làm bằng FFmpeg. Nếu sau này muốn có loại video bản đồ 3D thì xét lại như một dự án riêng.
+
+## 14. Bốn mốc
 
 1. **Bộ hình và phụ đề.** Xem được: 3-4 ảnh tĩnh có cảnh trộn hai bộ (thợ mỏ, máy bay, bản đồ, nhân vật `tv`), và một đoạn ngắn có phụ đề "San José", "33". Test hình và phụ đề cũ vẫn qua.
-2. **Skill lô và bảng đề tài.** Xem được: bảng đề tài thật cho lô đầu, do ba skill research tạo ra.
-3. **Lô thử 3 tập.** Chạy trọn từ Duyệt 1 tới Duyệt 2, có một lần cố ý ngắt giữa chừng rồi chạy tiếp. Ghi lại thời gian và lỗi. Sau đó mới chạy lô 10/20/30.
+2. **ElevenLabs và README.** Xem được: README mới, cài được từ một thư mục trống. Nghe được: một câu ngắn qua ElevenLabs, sau khi báo credit và được đồng ý.
+3. **Skill lô, bảng đề tài, kịch bản.** Xem được: bảng đề tài thật do ba skill research tạo ra, rồi kịch bản cho 3 tập đầu.
+4. **Lô thử 3 tập.** Dựng trọn tới Duyệt 3, có một lần cố ý ngắt giữa chừng rồi chạy tiếp. Sau khi duyệt, đồ mới vẽ vào kho. Ghi lại thời gian và lỗi. Sau đó mới chạy lô 10/20/30.
 
-## 13. Kiểm tra bằng máy
+## 15. Kiểm tra bằng máy
 
 - Phụ đề hai cách viết: tên phiên âm, số, từ ghép, cuối câu, và trường hợp không khai báo gì.
+- Thời gian từng chữ của ElevenLabs đổi đúng sang phụ đề, thử bằng dữ liệu giả, không gọi mạng.
 - Bộ `story` biên dịch được trong `remotion-composer`, mỗi nhóm hình có một ảnh render không lỗi.
 - Test có sẵn canh hai bản `svg-video-studio` giống nhau vẫn qua.
 
-## 14. Để người xây tự quyết
+## 16. Để người xây tự quyết
 
 - Cách khai báo chữ hiện và chữ đọc trong kịch bản.
 - Cách đặt hình bộ `story` vào `Shot` của bộ `tv`, kể cả ánh sáng.
 - Danh sách kênh để gom cho `yt-viral`, từ khóa cho `last30days`.
 - Thứ tự cột trong `plan.md`.
 
-## 15. Rủi ro đã biết
+## 17. Rủi ro đã biết
 
 - **Kiếm tiền:** YouTube xét cả kênh và có thể tắt kiếm tiền nếu nội dung rập khuôn, hàng loạt ([trang trợ giúp](https://support.google.com/youtube/answer/1311392?hl=en)). Mục "không được giống nhau" giảm rủi ro, không xóa được.
 - **Tốc độ:** vẽ riêng nghĩa là lô 30 tập có thể kéo dài nhiều đêm.
-- **Chất lượng kịch bản:** không ai đọc trước khi dựng. Kịch bản đúng số liệu vẫn có thể nhạt; chỉ biết ở Duyệt 2.
+- **Kho phình ra:** mỗi tập thêm vài món thì danh sách dài và dễ trùng. Tra kho trước khi vẽ là cách giữ, không có máy nào canh hộ.
+- **Đường cloud:** chỉ thử được ElevenLabs và cài đặt từ thư mục trống trên máy này. Chưa có máy cloud thật để thử trọn vẹn.
