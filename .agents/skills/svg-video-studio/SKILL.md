@@ -1,14 +1,15 @@
 ---
 name: svg-video-studio
-description: Use when asked to make a short vertical video (YouTube Shorts, TikTok, Reels, 9:16) out of animated SVG with Remotion - a science or "what if" explainer, a true-story or disaster retelling, or a scene with original 2D cartoon characters that walk, talk, wave, hold props or fight - or when adding voice-over, Vietnamese captions, music, sound effects or loudness normalisation to such a video.
+description: Use when asked to make a short vertical video (YouTube Shorts, TikTok, Reels, 9:16) as a 2D TV-style cartoon drawn in code with Remotion - a story with original characters that walk, sit, turn, talk and hold props, or a true-story or disaster retelling with faceless silhouettes - or when adding voice-over, Vietnamese captions, music, sound effects or loudness normalisation to such a video.
 ---
 
 # SVG Video Studio (Remotion, 9:16 Shorts)
 
-Make a finished 1080x1920 MP4 from code: SVG scenes animated frame by frame in Remotion, a sourced
-script, voice-over, captions, music/SFX, and a loudness-normalised render. Inside `openmontage-cooking`
-the kit is already ported and imported via the `@svg-kit/*` alias (see "Inside the OpenMontage repo"
-below) — there is no standalone starter project to copy.
+Make a finished 1080x1920 MP4 from code: cartoon characters in drawn sets, animated frame by frame in
+Remotion, with a sourced script, voice-over, captions, music/SFX, and a loudness-normalised render.
+Characters, sets, light and motion come from the library in `remotion-composer/src/svg/tv/`, imported
+as `@svg-kit/tv/*`. **How to use it: `skills/svg-2d/SKILL.md`.** This skill is the production workflow
+around it.
 
 **Core principle:** the human decides what is said and what is spent; you build everything else,
 check it with your own eyes (rendered stills), and never invent facts, characters or approvals.
@@ -27,7 +28,7 @@ check it with your own eyes (rendered stills), and never invent facts, character
    Never fill in, round "to look nicer", or estimate.
 4. **True stories / disasters:** tell them as survival and rescue. No gore, no graphic detail, no
    death counts as spectacle. Real people appear only as generic silhouettes (`Silhouette` in the kit):
-   no faces, no likeness, no real photos, no copyrighted portraits. Label drawings "minh hoạ".
+   no faces, no likeness, no real photos, no copyrighted portraits. Label drawings "minh hoạ" (`IllustrationTag`).
 5. **"What if" is a hypothesis:** say so on screen ("GIẢ ĐỊNH") and in the voice-over.
 6. **Zero cloud cost.** Voice comes from the local `voicestudio_tts` clone TTS (`http://127.0.0.1:3900`);
    never a paid cloud TTS/music API. If a paid provider is ever proposed, ask first with the exact cost,
@@ -64,22 +65,20 @@ Do these in order. Each step has an artefact; don't start the next step without 
    `claim | value used | source URL (date read)`. Science/history/true story: every row filled.
    Template: `references/science-shorts.md` and `references/true-stories.md`.
 4. **Audio first, then pictures** (when there is a voice-over): generate the narration with
-   `voicestudio_tts` (local clone TTS), align it word-by-word with `faster-whisper` (+ `vi_alignment`
-   for Vietnamese), then rebase those timestamps into scene-local `wordTuples` via
-   `sliceSceneWords()` (`@svg-kit/host`) for lip-sync. Scene lengths follow the real voice, not the plan.
+   `voicestudio_tts` (local clone TTS) and align it word by word with `faster-whisper` (+ `vi_alignment`
+   for Vietnamese). `SvgShortHost` hands each scene its own words as `wordTuples` for lip-sync. Scene
+   lengths follow the real voice, not the plan. One voice dubs every character: choose who speaks from
+   the story, not by gender or age.
 5. **Author the episode** under `projects/<project>/svg_episode/` (`timeline.json` + `scenes.tsx`,
-   optionally split into `scenes/s01.tsx`..`sNN.tsx`). Scenes import kit components from `@svg-kit/*`
-   (`core`, `science`, `story`, `rig`, `effects`, `cooking`, `host`) and render inside the fixed host
-   shell `SvgShortHost` (`remotion-composer/src/SvgShortHost.tsx`) — never hand-roll `<Sequence>`,
-   `<Audio>` or captions; the host owns that plumbing. Characters: copy `src/demos/characters.tsx` as
-   a reference, design a new original character, pose it with `walk`, keyframes (`resolve/poseAt`),
-   `reach` (IK); see `references/characters.md`. Level-2 traced backdrops/props from a reference image
-   go through `image_to_svg` into `svg_episode/traced/*.svg` and are rendered via `<TracedSvg />`.
+   split into `scenes/s01.tsx`..`sNN.tsx` once there are 6 or more), importing from `@svg-kit/tv/*`.
+   Look in the library first; draw a missing character or set in `svg_episode/cast/` or `sets/`
+   (`references/characters.md`). Scenes render inside the fixed host shell `SvgShortHost`: never
+   hand-roll `<Sequence>`, `<Audio>` or captions.
 6. **Check stills** before any full render: run `svg_short_renderer` with `mode="still_sheet"`
    (Gate 1 static scan, Gate 2 `tsc --noEmit`, Gate 3 renders `svg_contact_sheet.png` with
-   `<SafeZones show={true} />`). Open the contact sheet and look. Red/amber bands = unsafe zones. Fix
-   overlaps, clipped text, missing Vietnamese diacritics, floating feet, hands through faces, then
-   re-run `still_sheet`.
+   `SafeZones` on). Add `extra_sample_seconds` for turns, sitting down, touching a prop and talking.
+   Open the sheet and look: overlaps, clipped text, missing Vietnamese diacritics, feet off the floor,
+   loose joints, hands over faces. Fix and re-run `still_sheet`.
 7. **Sound**: SFX by code (`scripts/make_sfx.py` + a cue JSON whose times match the timeline), music
    from the local library or generation, mixed at 48kHz stereo with `short_audio_mixer` /
    `cooking_audio_mixer`.
@@ -90,30 +89,19 @@ Do these in order. Each step has an artefact; don't start the next step without 
     source folder. Report what was spent (credits) and anything you could not check (e.g. you could
     not listen to the audio: ask the human to listen for extra words, vocals in music, cut-offs).
 
-## Kit quick reference (`remotion-composer/src/svg/`, via `@svg-kit/*`)
+## The kit
 
-| File | What | Use for |
-|---|---|---|
-| `core.tsx` | `W,H,SAFE,SAFE_BOX`, `useSec`, `fadeIn/fadeOut/pop/seg/lerp`, `txt()`, `Layer`, `shakeAt`, `SafeZones` | every video |
-| `theme.ts` | palette (placeholder, swap for brand colours) | every video |
-| `fonts.ts` | Be Vietnam Pro bundled locally (OFL), loads before render | every video |
-| `captions.tsx` | `Captions` (safe-zone caption box), `musicVolume` (ducking) | voiced videos |
-| `science.tsx` | `SpaceBg, Planet, spinPos, WhatIfTitle, CountUp, Callout, FlowArrow, ScaleBar, Highlight, Pill, Orbit, TimelineBar` | explainers |
-| `story.tsx` | `Silhouette, SilhouetteGrid, IllustrationTag, DayCounter` | true stories |
-| `rig.tsx` | character rig: `Character, Body, Pose, fk, rootY, armIK, reach, walk, resolve/poseAt, handAt, chestPoint, mouthFromWords, Eye/MouthShape/Brows/Blush, Hose` | character scenes |
-| `effects.tsx` | `ImpactWord, Burst, Dust, Smear, trail` | action, comedy |
-
-Demos (`src/demos/`): `ScienceDemo` (sourced numbers, captions from `science.timings.json`),
-`StoryDemo` (day counter, silhouettes), `CharacterDemo` (walk, IK wave, lip sync, smear, code SFX).
-
-Tools (`scripts/`, Python 3 + numpy + ffmpeg, optional local helpers): `make_sfx.py`, `finalize.py`.
+- `skills/svg-2d/SKILL.md`: the characters, sets, light, moods, shot sizes, worked examples, and how to
+  add a character or set to the library.
+- `remotion-composer/src/svg/core.tsx` (`@svg-kit/core`): `SAFE_BOX`, `fadeIn/fadeOut/pop/seg/lerp`,
+  `txt()` for outlined SVG text, `shakeAt`.
+- `scripts/` (Python 3 + numpy + ffmpeg): `make_sfx.py`, `finalize.py`.
 
 ## Frame, safe zones, text
 
-- 1080x1920, 30 fps. Unsafe: top 220 px, bottom 420 px, right 160 px (Shorts UI). Keep text and key
-  action inside x 60-920, y 220-1500. Captions box sits at y 1335-1495. A character scene puts dialogue
-  subtitles in the upper third (y ~430) because the character fills the lower half; a fact or title
-  in such a scene goes in a `Pill`/title at y ~300 when no one is speaking, never on top of a subtitle.
+- 1080x1920, 30 fps. The Shorts UI covers the top 220 px, bottom 420 px and right 160 px. Keep faces,
+  text and key action inside x 60-920, y 220-1335; `SvgShortHost` puts captions at about y 1335-1500.
+- A fact or title over a character scene goes high in that box (y ~300), never over a face.
 - Main text >= 64 px, labels >= 40 px, max ~7 words per label, dark outline (`txt()`), one idea at a time.
 - Vietnamese: use the bundled Be Vietnam Pro (vi + latin subsets). Numbers in vi-VN style on screen:
   `1.670 km/h`, `1,7 ms` (`toLocaleString('vi-VN')`); in TTS text, spell them out.
@@ -121,38 +109,34 @@ Tools (`scripts/`, Python 3 + numpy + ffmpeg, optional local helpers): `make_sfx
 
 ## When to read which reference
 
-- Science / "what if" video: `references/science-shorts.md`
 - True story, disaster, history: `references/true-stories.md`
-- Any character on screen: `references/characters.md`
+- Script template and sources table for any sourced video: `references/science-shorts.md`
+- Drawing a new character or set: `references/characters.md`
 - Install, render, still checks, troubleshooting (incl. offline/blocked-network workarounds):
   `references/layout-text-render.md`
 
 If the repo also has the skills `ziboo-science-svg` (Ziboo Lab overlay style) or
 `svg-cooking-animation` (cooking overlays), follow them for channel style; this skill is the
-production pipeline and component kit they plug into.
+production pipeline they plug into.
 
-## Common mistakes (seen in real runs)
+## Common mistakes
 
-- Duplicate SVG ids (`clipPath`, gradients) across instances: give each instance an `id` prop.
-- Kid arms are short (~104 px): IK targets out of reach just stretch the arm; put waves beside the
-  head, not above it (`chestPoint(b, p, 108, -132)`), or the hand covers the face.
-- Characters clipped at frame edges after scaling: re-check stills after any `S`/camera change.
-- Feet below y 1500 after a camera zoom: floor screen y = `CAM.y + (GROUND - CAM.y) * k`.
-- Label over the caption box: keep extra text above y 1335.
-- TTS take with extra syllables or loud tail: listen before mixing it in, tell the human.
+- Animating `x` by hand while a character walks: the feet slide. Use `walkAt` + `walkPose`.
+- Giving a mouth to someone who only listens, or to anyone in a narration-only scene.
+- Passing the scene's `t` to `Shot` and `Actor` instead of `globalSec`: breathing and rain jump at cuts.
+- Drawing `IllustrationTag` inside `Shot`: the camera moves it. Put it after.
+- Sharing one `seed` between two characters: they blink together.
+- Checking only the middle of each scene: turns, sitting down and hands on props break elsewhere.
+- Duplicate SVG ids (`clipPath`, gradients) in shapes you draw yourself: use `useId()`, or `Shape`.
+- TTS take with extra syllables or a loud tail: listen before mixing it in, tell the human.
 - Music "no vocals" in the prompt is not enough: set instrumental where the tool offers it, then ask
   the human to listen.
 
 ## Inside the OpenMontage repo
 
-The kit is already ported into `remotion-composer/src/svg/`, fonts via `src/lib/localFonts.ts`, and
-imported via the `@svg-kit/*` alias. In this repo:
-
-- `svg-2d` episodes never touch `remotion-composer/` directly: author `timeline.json` + `scenes.tsx`
-  under `projects/<project>/svg_episode/`, importing kit components from `@svg-kit/*` and rendering
-  inside the fixed host shell `SvgShortHost`. `svg_short_renderer` stages the episode and runs the
-  3-Gate QA (`still_sheet`) and full render (`render`).
+- An `svg-2d` episode lives in `projects/<project>/svg_episode/`. It touches `remotion-composer/` only to
+  move a reusable character or set into the library.
+- `svg_short_renderer` stages the episode and runs the 3-Gate QA (`still_sheet`) and full render (`render`).
 - Cooking reels: `CookingShort916Svg` (same props as `CookingShort916` plus `dishTitle`, `steam`, `guides`),
   rendered by `remotion_overlay` with `overlay_style="svg"`.
-- Reference scenes: `SvgScienceDemo`, `SvgStoryDemo`, `SvgCharacterDemo`.
 - Repo guide with Windows PowerShell commands: `docs/svg-guide.md`.

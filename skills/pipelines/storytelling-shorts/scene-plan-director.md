@@ -22,7 +22,7 @@ voicestudio_tts.execute({
 
 ### 2. Word-Level Alignment (`faster-whisper` + `vi_alignment`)
 
-Run `transcribe_wav_words("projects/<project>/audio/voice.wav", language=language)` (`faster-whisper`) and validate word-level timestamps against the `normalized_text` returned by `voicestudio_tts` using `vi_alignment` (`tools/audio/vi_alignment.py` / `skills/core/subtitle-sync.md`).
+Run `words, duration = transcribe_wav_words("projects/<project>/audio/voice.wav", language=language)` (`faster-whisper`) and validate word-level timestamps against the `normalized_text` returned by `voicestudio_tts` using `vi_alignment` (`tools/audio/vi_alignment.py` / `skills/core/subtitle-sync.md`).
 - Confirm every beat's exact `start_sec` and `end_sec` from the aligned word timestamps.
 - Save aligned `words` JSON to `projects/<project>/audio/words.json`.
 
@@ -31,7 +31,43 @@ Run `transcribe_wav_words("projects/<project>/audio/voice.wav", language=languag
 Map the aligned beats into `10–16` scenes whose durations sum to the exact `voice.wav` duration (plus optional `0.5–1.5s` tail pad):
 - **`cartoon-3d` mode:** First inspect `cartoon3d-composer/src/engine/library/catalog.json` (Lookup-First Asset Library) to reuse existing `.glb` or procedural `assetId`s. Specify per-shot `StoryShort3D` plan (`story_spec.json` with `worldPreset` / `customSetId`, `lightingPreset`, `shots[].props[]`, camera recipe, `Stickman3D` action/expression, `vfxEvents`, and `sfx_cues`; legacy `DioramaShort` / `PaintedShort` / `CourtPBRShort` remains available for single-scene tests).
 - **`hybrid-2d` mode:** Specify per-scene `asset_type` (`image` or `video`), `duration_sec`, `sfx_cues`, and **100% English visual prompts** (Dual-Language Rule: every prompt sent to `muse2api_image` / `muse2api_video` MUST be written in English, whatever the narration language).
-- **`svg-2d` mode:** Map the `10–16` aligned beats into `svg-2d` scene plans specifying, per scene, the kit family (`science` | `story` | `rig` | `custom`), whether a Level-2 `image_to_svg` traced backdrop/prop is used, and `sfx_cues`. Each scene will later be rendered inside `SvgShortHost` and must pass `svg_short_renderer`'s 3-Gate QA before full render.
+- **`svg-2d` mode:** Read `skills/svg-2d/SKILL.md` for the library. Put each scene's staging in `scene_plan.metadata.svg_2d`, keyed by scene id (the schema allows no extra fields inside a scene):
+
+  - `set`: a file name in `remotion-composer/src/svg/tv/sets/`.
+  - `light`: `day` | `sunset` | `night-rain`.
+  - `size`: `wide` | `medium` | `close`.
+  - `cast`: file names in `tv/cast/`, or `man` | `woman` | `child` for a faceless silhouette of a real person. Use `[]` for a close-up of a prop with nobody in it.
+  - `speaker`: the one member of `cast` whose lips move, or `null` when only the narrator talks. One voice dubs everyone, so pick the speaker from the story, not by gender or age. A new speaker means a new scene.
+
+```json
+{
+  "version": "1.0",
+  "scenes": [
+    {
+      "id": "s01",
+      "type": "character_scene",
+      "description": "Bà cụ và cậu học sinh ngồi trên ghế, ngoài trời mưa. Bà hỏi cháu có lạnh không.",
+      "start_seconds": 0,
+      "end_seconds": 4.2
+    },
+    {
+      "id": "s02",
+      "type": "character_scene",
+      "description": "Sáng hôm sau, cậu học sinh đi dọc con phố. Chỉ có giọng kể.",
+      "start_seconds": 4.2,
+      "end_seconds": 9
+    }
+  ],
+  "metadata": {
+    "svg_2d": {
+      "s01": { "set": "LivingRoom", "light": "night-rain", "size": "medium", "cast": ["granny", "pupil"], "speaker": "granny" },
+      "s02": { "set": "Street", "light": "day", "size": "wide", "cast": ["pupil"], "speaker": null }
+    }
+  }
+}
+```
+
+  A name that is not in the library has to be drawn first: list those characters and sets when asking for approval. Each scene must later pass `svg_short_renderer`'s 3-Gate QA.
 
 ### 4. Quality Gate
 

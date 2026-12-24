@@ -11,7 +11,7 @@ Video nấu ăn / Video kể chuyện / Làm giống video mẫu
 ## 2. Hỏi tiếp theo loại đã chọn
 
 - **Nấu ăn** (`cooking-asmr`): món gì (gợi ý 3 món) → chữ trên video: tiếng Việt / tiếng Anh / không chữ → 30 / 45 / 60 giây
-- **Kể chuyện** (`storytelling-shorts`): chủ đề (gợi ý 3) → tiếng Việt / tiếng Anh → hình: 3D (gợi ý) / tranh 2D / SVG động → 45 / 60 / 90 giây
+- **Kể chuyện** (`storytelling-shorts`): chủ đề (gợi ý 3) → tiếng Việt / tiếng Anh → hình: 3D / tranh 2D / Hoạt hình 2D (chuyện có nhân vật trò chuyện, đi lại thì gợi ý Hoạt hình 2D, còn lại gợi ý 3D) → 45 / 60 / 90 giây
 - **Video mẫu**: xin link hoặc file `.mp4`, làm theo `skills/meta/video-reference-analyst.md`. Chốt được loại video thì hỏi các câu còn thiếu ở trên.
 
 Người dùng gõ thời lượng ngoài 30-60 giây (nấu ăn) hoặc 45-90 giây (kể chuyện): nói rõ giới hạn và hỏi lại.

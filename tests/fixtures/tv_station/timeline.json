@@ -1,0 +1,6 @@
+[
+  { "id": "s01", "start_sec": 0, "duration_sec": 3.2 },
+  { "id": "s02", "start_sec": 3.2, "duration_sec": 2.4 },
+  { "id": "s03", "start_sec": 5.6, "duration_sec": 2.2 },
+  { "id": "s04", "start_sec": 7.8, "duration_sec": 2.0 }
+]

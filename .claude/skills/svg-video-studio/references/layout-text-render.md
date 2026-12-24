@@ -18,21 +18,21 @@ cd remotion-composer
 npm run start                       # npx remotion studio — preview in the browser, scrub the timeline
 ```
 Author the episode under `projects/<project>/svg_episode/` (`timeline.json` + `scenes.tsx`), importing
-kit components via `@svg-kit/*` — never copy the kit files into a new standalone project, and never
+from `@svg-kit/tv/*` — never copy the kit files into a new standalone project, and never
 touch `remotion-composer/src/Root.tsx` per episode. See `skills/svg-2d/SKILL.md` and `docs/svg-guide.md`.
 
 ## Still checks (do this a lot)
 
 In this repo, run `svg_short_renderer` with `mode="still_sheet"` (see `skills/svg-2d/SKILL.md`), which
 turns on red/amber `SafeZones` (top 220, bottom 420, right 160 px) and stitches every scene's mid-frame
-into one contact sheet. Check start/middle/end of each scene and every contact frame. Open the
+into one contact sheet. Add `extra_sample_seconds` for the start and end of scenes and every contact frame. Open the
 PNGs and look; describe what you see before moving on.
 
 ## Render + finish
 
 In this repo, run `svg_short_renderer` with `mode="render"` to produce `1080x1920 @ 30fps` `h264`/`yuv420p`
-video (see `docs/svg-guide.md`). Loudness normalization (`-14 LUFS`, two-pass) runs separately via
-`short_audio_mixer` during `compose`, not the standalone `scripts/finalize.py` helper.
+video (see `docs/svg-guide.md`). `short_audio_mixer` mixes voice, music and SFX during `compose`. For
+`-14 LUFS`, run this skill's `scripts/finalize.py` (two-pass) on the mixed MP4.
 
 ```powershell
 ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,pix_fmt,r_frame_rate -of compact projects/<project>/renders/svg_video.mp4
@@ -47,13 +47,12 @@ Expect 1080x1920, h264, yuv420p, 30/1.
   `remotion-composer/src/lib/localFonts.ts` (`loadBeVietnamPro()`), so renders need no network and
   diacritics never fall back. Adding another font: bundle its files the same way.
 - SVG text: `{...txt(size, fill, weight)}` gives a black outline (`paintOrder="stroke"`).
-- HTML captions (`Captions`): `WebkitTextStroke` + semi-transparent box.
-- Long Vietnamese phrases: split captions at commas (max ~2 lines at 50 px in the 860 px box).
+- Captions: `SvgShortHost` draws them from the word timestamps. Never draw your own.
 - Check every still for missing/odd diacritics (ư, ơ, ạ, ễ, đ).
 
 ## Performance
 
-- Keep per-frame work light: seeded `random()` arrays and FK are fine; avoid thousands of nodes.
+- Keep per-frame work light: seeded `random()` arrays are fine; avoid thousands of nodes.
 - Large static backgrounds can be a separate SVG layer; `Config.setConcurrency()` in
   `remotion.config.ts` controls parallel tabs.
 

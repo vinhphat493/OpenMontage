@@ -444,10 +444,11 @@ Inspect the extracted images in `blueprints/<ref-slug>/keyframes/` and update `b
 - `metadata.text_timing.has_on_screen_text` — **explicitly mark as Vision inference** (never fabricate as deterministic tool output)
 - `replication_guidance` (`key_elements_to_replicate`, `creative_differentiation_seeds`)
 - `metadata.visual_style_hint` — classify the reference's visual style from the keyframes:
-  - `"svg-2d"`: 2D flat-vector art, animated infographics/charts/maps, kinetic diagrams, silhouettes, or 2D cutout/rigged cartoon characters.
+  - `"svg-2d"`: 2D cartoon characters with outlines and flat colours (TV-cartoon look), or a story told with silhouettes.
   - `"cartoon-3d"`: 3D stylized diorama, stickman-3D, cel-3D, or PBR stages.
   - `"hybrid-2d"`: detailed AI-illustrated anime/painterly stills or cinematic 2D video clips.
   - `"cooking-svg-overlay"`: cooking ASMR reference uses animated hand-drawn/write-on titles, badges, or vector stickers over real food footage.
+  - Animated infographics, charts, maps, or kinetic diagrams: no mode covers these. Leave the hint out and tell the user.
 
 ### 3. Generate 10 Original Vietnamese Scripts (`blueprints/<ref-slug>/ideas.json`)
 

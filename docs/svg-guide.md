@@ -1,6 +1,6 @@
 # SVG 2D Short Developer Guide (Windows PowerShell 5.1)
 
-Reference for `SvgShortHost`, `svg_short_renderer`, `image_to_svg`, and `CookingShort916Svg` on this repo's Windows setup. Agent-facing workflow lives in [`skills/svg-2d/SKILL.md`](../skills/svg-2d/SKILL.md); this page is the command reference.
+Command reference for "Hoạt hình 2D" (`svg-2d`) and the cooking overlays: `SvgShortHost`, `svg_short_renderer`, `image_to_svg`, and `CookingShort916Svg` on this repo's Windows setup. Agent-facing workflow lives in [`skills/svg-2d/SKILL.md`](../skills/svg-2d/SKILL.md); this page is the command reference.
 
 ## One-time setup
 
@@ -13,18 +13,19 @@ projects/<project>/svg_episode/
 ├── timeline.json
 ├── scenes.tsx          # export const SCENES: SvgSceneMap = { s01, s02, ... }
 ├── scenes/              # optional, for >= 6 scenes
-└── traced/              # optional Level-2 .svg files from image_to_svg
+├── cast/  sets/         # characters and sets drawn for this episode
+└── traced/              # optional .svg files from image_to_svg
 ```
 
-Scenes import kit components via the `@svg-kit/*` alias — `@svg-kit/core`, `@svg-kit/science`, `@svg-kit/story`, `@svg-kit/rig`, `@svg-kit/effects`, `@svg-kit/cooking`, `@svg-kit/host`.
+Scenes import via the `@svg-kit/*` alias: the characters, sets and motion in `@svg-kit/tv/*`, plus `@svg-kit/core` and `@svg-kit/host`. What is in the library and how to act with it: [`skills/svg-2d/SKILL.md`](../skills/svg-2d/SKILL.md).
 
-## Trace a reference image (Level 2, optional)
+## Trace a reference image (optional)
 
 ```powershell
 .\.venv\Scripts\python.exe -c "from tools.graphics.image_to_svg import convert_image_to_svg; convert_image_to_svg('projects/<project>/assets/ref.png', 'projects/<project>/svg_episode/traced/bg_01.svg', preset='flat_illustration')"
 ```
 
-Presets: `flat_illustration` (default), `detailed_backdrop`, `silhouette` (for `"minh hoạ"` real-person silhouettes).
+Presets: `flat_illustration` (default), `detailed_backdrop`, `silhouette`. For a real person use the kit's `Silhouette` instead of tracing a photo.
 
 ## Gate 3: still-sheet QA (mandatory before any full render)
 

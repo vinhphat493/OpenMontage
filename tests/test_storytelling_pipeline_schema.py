@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -16,6 +18,7 @@ from lib.pipeline_loader import (
     load_pipeline,
     pipeline_supports_reference_input,
 )
+from schemas.artifacts import validate_artifact
 from tools.tool_registry import registry
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -261,3 +264,51 @@ def test_skills_index_registers_storytelling_and_cartoon3d() -> None:
     assert "cartoon-3d/SKILL.md" in index_text
     assert "pipelines/storytelling-shorts/" in index_text
     assert "svg-2d/SKILL.md" in index_text
+
+
+TV_KIT = REPO_ROOT / "remotion-composer" / "src" / "svg" / "tv"
+
+
+def test_svg_2d_scene_plan_example_fits_schema_and_library() -> None:
+    director = (SKILLS_DIR / "scene-plan-director.md").read_text(encoding="utf-8")
+    plan = json.loads(re.search(r"```json\n(.*?)```", director, re.S).group(1))
+    validate_artifact("scene_plan", plan)
+
+    shots = plan["metadata"]["svg_2d"]
+    assert set(shots) == {scene["id"] for scene in plan["scenes"]}
+    for shot in shots.values():
+        assert set(shot) == {"set", "light", "size", "cast", "speaker"}
+        assert (TV_KIT / "sets" / f"{shot['set']}.tsx").is_file()
+        assert shot["light"] in {"day", "sunset", "night-rain"}
+        assert shot["size"] in {"wide", "medium", "close"}
+        for name in shot["cast"]:
+            assert name in {"man", "woman", "child"} or (TV_KIT / "cast" / f"{name}.tsx").is_file()
+        assert shot["speaker"] is None or shot["speaker"] in shot["cast"]
+    speaking = [shot["speaker"] is not None for shot in shots.values()]
+    assert any(speaking) and not all(speaking)
+
+
+def test_svg_2d_is_offered_for_character_stories() -> None:
+    idea = (SKILLS_DIR / "idea-director.md").read_text(encoding="utf-8")
+    offer = next(line for line in idea.splitlines() if line.startswith("- **`svg-2d`"))
+    assert "Hoạt hình 2D" in offer
+    mode = next(m for m in load_pipeline(PIPELINE_NAME)["production_modes"] if m["name"] == "svg-2d")
+    analyst = (REPO_ROOT / "skills" / "meta" / "video-reference-analyst.md").read_text(encoding="utf-8")
+    hint = next(line for line in analyst.splitlines() if line.strip().startswith('- `"svg-2d"`'))
+    for text in (offer, " ".join(mode["best_for"]), hint):
+        assert "character" in text
+        assert not re.search(r"science|infographic|chart|what if", text, re.I), text
+
+
+def test_svg_2d_thumbnail_comes_from_the_episode() -> None:
+    publish = (SKILLS_DIR / "publish-director.md").read_text(encoding="utf-8")
+    assert "svg-2d" in publish and "captions_enabled" in publish
+    assert "svg_short_renderer" in get_stage_tools(load_pipeline(PIPELINE_NAME), "publish")
+
+
+def test_every_svg_2d_route_to_the_final_video_sets_the_loudness() -> None:
+    text = (REPO_ROOT / "skills/pipelines/storytelling-shorts/compose-director.md").read_text(encoding="utf-8")
+    routes = [line for line in text.splitlines() if "**`svg-2d`:**" in line and "final.mp4" in line]
+    assert len(routes) == 2
+    for route in routes:
+        assert "finalize.py" in route, route

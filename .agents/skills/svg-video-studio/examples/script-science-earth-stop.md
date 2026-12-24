@@ -24,11 +24,11 @@ Tin vui là Trái Đất không dừng. Thủy triều chỉ làm ngày dài th�
 
 ## Chữ trên hình
 - C1: "Nếu Trái Đất ngừng quay?" + nhãn "GIẢ ĐỊNH"
-- C2: CountUp 1.670 km/h, nhãn "Xích đạo"
-- C3: CountUp gió >1.600 km/h vs ScaleBar kỷ lục 408 km/h (~4 lần)
+- C2: số chạy tới 1.670 km/h, nhãn "Xích đạo"
+- C3: gió >1.600 km/h so với kỷ lục 408 km/h bằng hai thanh dài ngắn (~4 lần)
 - C4: nước dồn về 2 cực, siêu lục địa ở xích đạo (minh hoạ, không đúng tỉ lệ)
 - C5: "1 ngày = 1 năm", nửa sáng / nửa tối, dải sống được
-- C6: CountUp +1,7 ms / thế kỷ
+- C6: số chạy tới +1,7 ms / thế kỷ
 
 ## Nguồn (đã đọc ngày 21/12/2026)
 | Con số / ý | Giá trị | Nguồn |

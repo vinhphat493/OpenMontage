@@ -120,11 +120,11 @@ def test_gate2_real_tsc_catches_bad_kit_prop_and_cleans_up_staging(tmp_path: Pat
         episode_dir / "scenes.tsx",
         """
 import React from "react";
-import { CountUp } from "@svg-kit/science";
+import { IllustrationTag } from "@svg-kit/tv/cast/Silhouette";
 import type { SvgSceneMap, SvgSceneProps } from "@svg-kit/host";
 
 export const s01: React.FC<SvgSceneProps> = () => (
-  <CountUp to={10} start={0} x={0} y={0} wrongProp={123} />
+  <IllustrationTag wrongProp={123} />
 );
 
 export const SCENES: SvgSceneMap = { s01 };
@@ -179,13 +179,13 @@ def test_gate2_real_tsc_passes_valid_multifile_episode_and_mocked_still_sheet_st
         episode_dir / "scenes" / "s01.tsx",
         """
 import React from "react";
-import { CountUp } from "@svg-kit/science";
+import { IllustrationTag } from "@svg-kit/tv/cast/Silhouette";
 import { Layer } from "@svg-kit/core";
 import type { SvgSceneProps } from "@svg-kit/host";
 
-export const s01: React.FC<SvgSceneProps> = ({ t }) => (
+export const s01: React.FC<SvgSceneProps> = () => (
   <Layer>
-    <CountUp to={10} start={0} x={540} y={960} />
+    <IllustrationTag />
   </Layer>
 );
 """,
@@ -194,12 +194,12 @@ export const s01: React.FC<SvgSceneProps> = ({ t }) => (
         episode_dir / "scenes" / "s02.tsx",
         """
 import React from "react";
-import { mouthFromWords } from "@svg-kit/rig";
+import { mouthAt } from "@svg-kit/tv/talk";
 import { TracedSvg } from "@svg-kit/host";
 import type { SvgSceneProps } from "@svg-kit/host";
 
 export const s02: React.FC<SvgSceneProps> = ({ t, wordTuples }) => {
-  const mouth = mouthFromWords(t, 0, wordTuples);
+  const mouth = mouthAt(t, wordTuples);
   return (
     <svg viewBox="0 0 1080 1920">
       <TracedSvg file="traced/bg.svg" />
