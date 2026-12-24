@@ -2,13 +2,17 @@
 
 ## When To Use
 
-You have an approved `script` (`45–90s`, `10–16` narrative beats). This pipeline is **audio-first**: you MUST generate the VoiceStudio narration audio and extract word-level timestamps BEFORE finalizing scene durations and visual plans.
+You have an approved `script` (`45–90s`, `10–16` narrative beats). This pipeline is **audio-first**: you MUST generate the narration audio and get word-level timestamps BEFORE finalizing scene durations and visual plans.
 
 ## Process
 
-### 1. Audio-First TTS Generation (`voicestudio_tts`)
+### 1. Audio-First TTS Generation
 
-Generate the full narration in `brief.metadata.language` via local VoiceStudio (`http://127.0.0.1:3900`, `clone`-only) and free VRAM immediately with `flush_after=True` (`/api/flush-memory`):
+Follow `brief.metadata.voice_provider`; a missing field means `voicestudio`. Both providers end in the same `voice.wav` and `words.json`.
+
+**`voicestudio` (default, free)**
+
+Generate the full narration in `brief.metadata.language` via local VoiceStudio (`voicestudio_tts`, `http://127.0.0.1:3900`) and free VRAM immediately with `flush_after=True` (`/api/flush-memory`):
 
 ```python
 voicestudio_tts.execute({
@@ -22,9 +26,36 @@ voicestudio_tts.execute({
 
 `spoken_text` comes from `tools/audio/caption_words.py`: the voice reads "San Hô-xê" while captions show "San José".
 
-### 2. Word-Level Alignment (`faster-whisper` + `vi_alignment`)
+If VoiceStudio is not running, stop and offer two choices: start it, or use ElevenLabs. Never switch on your own.
 
-Run `words, duration = transcribe_wav_words("projects/<project>/audio/voice.wav", language=language)` (`faster-whisper`) and validate word-level timestamps against the `normalized_text` returned by `voicestudio_tts` using `vi_alignment` (`tools/audio/vi_alignment.py` / `skills/core/subtitle-sync.md`).
+**`elevenlabs` (paid, only when the user picked it)**
+
+```python
+elevenlabs_tts.execute({
+    "text": normalize_for_tts(spoken_text(full_narration_text, say)),  # English: leave out normalize_for_tts
+    "voice_id": brief["metadata"]["voice"],
+    "model_id": "eleven_v4",
+    "with_timestamps": True,
+    "output_format": "pcm_24000",
+    "output_path": "projects/<project>/audio/voice.wav",
+})
+```
+
+- **Credits first.** Before every call, tell the user the estimate and wait for a yes: characters of the **read** text (the `text` above, not the script) x 0.5, plus 10% spare. One measured episode: 922 characters, 461 credits. Say it is an estimate, and compare it with the account balance after the first episode. A retake is a new call. Stop when the next call would go past the approved amount.
+- No `voice_id` in the brief: stop and ask. Do not call the tool, it would fall back to a default English voice.
+- Always pass `model_id`. The tool's default, `eleven_multilingual_v2`, does not speak Vietnamese.
+
+### 2. Word-Level Alignment
+
+**`elevenlabs`:** the call already returned the timing, so there is nothing to align. Whisper (on CPU) is only for listening back to the take.
+
+```python
+words = caption_words(full_narration_text, result.data["word_timestamps"], compounds)  # compounds = script.metadata.get("compounds", [])
+```
+
+Save `words` as below, and read the audio duration from `voice.wav` with `ffprobe`.
+
+**`voicestudio` (`faster-whisper` + `vi_alignment`):** run `words, duration = transcribe_wav_words("projects/<project>/audio/voice.wav", language=language)` (`faster-whisper`) and validate word-level timestamps against the `normalized_text` returned by `voicestudio_tts` using `vi_alignment` (`tools/audio/vi_alignment.py` / `skills/core/subtitle-sync.md`).
 - Vietnamese: Whisper writes "33" where the voice read "ba mươi ba", so spell the digits out first, then align, then put the timing back onto the shown text:
 
 ```python
@@ -84,8 +115,8 @@ Map the aligned beats into `10–16` scenes whose durations sum to the exact `vo
 
 ### 4. Quality Gate
 
-- `voicestudio_tts` ran with `flush-memory` (`flush_after=True`) and `voice.wav` exists on disk.
-- `faster-whisper` + `vi_alignment` produced verified word timestamps.
+- `voice.wav` exists on disk: `voicestudio_tts` ran with `flush-memory` (`flush_after=True`), or `elevenlabs_tts` ran within the credits the user approved.
+- Word timestamps are verified: `whisper_mapped` for VoiceStudio, `word_timestamps` for ElevenLabs.
 - `10–16` scenes align to TTS beat boundaries; all `hybrid-2d` prompts are in English.
 
 ---

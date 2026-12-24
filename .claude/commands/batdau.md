@@ -35,9 +35,11 @@ Không dùng `get_status()` cho hai dịch vụ này: nó báo sẵn sàng cả 
   python -c "from tools.audio.voicestudio_tts import VoiceStudioTTS; print(VoiceStudioTTS().check_ready())"
   ```
 
-  Kết quả bắt đầu bằng `(False`: mở ứng dụng VoiceStudio.
+  Kết quả bắt đầu bằng `(False`: hỏi về giọng đọc: Mở VoiceStudio (miễn phí, gợi ý) / Dùng ElevenLabs (tốn credit). Kết quả `(True` thì không hỏi, dùng VoiceStudio.
 
-Chưa sẵn sàng thì chỉ cách bật, rồi hỏi: Đã bật, kiểm tra lại / Dừng.
+  Chọn ElevenLabs: xin `voice_id` lấy từ thư viện giọng ElevenLabs. Khoá API người dùng tự điền vào `.env` (`ELEVENLABS_API_KEY`), không dán vào chat. Trước khi tạo giọng luôn báo số credit ước tính và chờ đồng ý.
+
+Dịch vụ chưa sẵn sàng thì chỉ cách bật, rồi hỏi: Đã bật, kiểm tra lại / Dừng.
 
 ## 4. Tóm tắt lựa chọn
 

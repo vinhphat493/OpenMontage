@@ -8,12 +8,12 @@ Skipping it WILL cause you to take the wrong action.
 
 ## Phase 1 + Phase 2 Architecture (`openmontage-cooking`)
 
-This workspace extends OpenMontage into a self-contained, zero-cloud-API-cost vertical `9:16` short-video production system:
+This workspace extends OpenMontage into a self-contained vertical `9:16` short-video production system that is free to run by default (ElevenLabs is an opt-in voice, used only after the user approves the credits):
 
 - **Phase 1 (`cooking-asmr`):** Zero-TTS vertical `9:16` cooking ASMR recipes & food reels (`pipeline_defs/cooking-asmr.yaml`, `skills/pipelines/cooking-asmr/`) backed by local `muse2api` (`http://127.0.0.1:18610`), local `assets/bgm/` & `assets/sfx/` + FFmpeg, and `remotion-composer/` (React 18).
 - **Phase 2 (`storytelling-shorts`, `beta` + Blueprint + Packaging):**
   - **Reference Video → Reusable Blueprint (`blueprints/<ref-slug>/`):** Extends `video_analysis_brief` via `blueprint_enricher` (thin wrapper on `video_analyzer`) + `hook_scorer` to extract reusable style/timing blueprints, generate 10 Vietnamese scripts (`ideas.json`), and run an explicit hook selection/regeneration gate.
-  - **Storytelling Pipeline (`pipeline_defs/storytelling-shorts.yaml`):** Audio-first Vietnamese storytelling via local VoiceStudio (`http://127.0.0.1:3900`, `clone`-only) + `faster-whisper` + TTS ground-truth alignment validator, with two visual modes: `cartoon-3d` (`cartoon3d-composer/`, React 19 + Three.js + R3F v9 + `n8ao`) and `hybrid-2d` (Character Sheet + `muse2api_image` / `muse2api_video` + `remotion-composer/` `StoryShort916`).
+  - **Storytelling Pipeline (`pipeline_defs/storytelling-shorts.yaml`):** Audio-first Vietnamese storytelling via local VoiceStudio (`http://127.0.0.1:3900`, the free default) + `faster-whisper` + TTS ground-truth alignment validator, or ElevenLabs when the user picks it and approves the credits, with two visual modes: `cartoon-3d` (`cartoon3d-composer/`, React 19 + Three.js + R3F v9 + `n8ao`) and `hybrid-2d` (Character Sheet + `muse2api_image` / `muse2api_video` + `remotion-composer/` `StoryShort916`).
   - **2-Phase `publish` Stage:** `skills/core/youtube-packaging.md` + `title_scorer` + `video_metadata` (`output/<project>/metadata.json`) — Phase 1 approves title/description/hashtags/tags/thumbnail brief; Phase 2 generates `thumbnail_bg.png` (English prompt) and `thumbnail.png` (Vietnamese text overlay via `thumbnail_compositor`).
 
 ## Dual-Language Rule (VI / EN)

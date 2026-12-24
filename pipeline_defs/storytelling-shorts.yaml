@@ -2,13 +2,14 @@ name: storytelling-shorts
 version: "1.0"
 description: >
   Audio-first vertical 9:16 Vietnamese storytelling shorts pipeline powered by
-  local VoiceStudio clone TTS + faster-whisper word-level alignment, supporting
+  local VoiceStudio clone TTS + faster-whisper word-level alignment (or
+  ElevenLabs, when the user picks it and approves the credits), supporting
   three visual modes: cartoon-3d (cartoon3d-composer React 19 + Three.js + R3F v9
   + n8ao, default --gl angle), hybrid-2d (Character Sheet + muse2api_image /
   muse2api_video + Remotion StoryShort916), and svg-2d ("Hoạt hình 2D",
   a TV-cartoon look drawn in code with @svg-kit/tv/*, via svg_short_renderer),
   plus short_audio_mixer (48kHz stereo) and 2-phase YouTube Shorts packaging.
-  Zero paid cloud APIs.
+  Free by default; ElevenLabs is the only paid option.
 category: custom
 stability: beta
 default_checkpoint_policy: guided
@@ -28,10 +29,11 @@ production_modes:
       Default 3D stylized diorama, painted, or courtroom shorts rendered via
       cartoon3d-composer (React 19 + Three.js + R3F v9 + n8ao, --gl angle).
     required_tools:
-      - voicestudio_tts
       - cartoon3d_renderer
       - short_audio_mixer
     optional_tools:
+      - voicestudio_tts
+      - elevenlabs_tts
       - hook_scorer
       - title_scorer
       - muse2api_image
@@ -45,11 +47,12 @@ production_modes:
       Character Sheet + muse2api_image / muse2api_video 2D scenes composited via
       StoryShort916 (Remotion 18) with word-level Vietnamese captions.
     required_tools:
-      - voicestudio_tts
       - muse2api_image
       - story_short_renderer
       - short_audio_mixer
     optional_tools:
+      - voicestudio_tts
+      - elevenlabs_tts
       - muse2api_video
       - hook_scorer
       - title_scorer
@@ -65,10 +68,11 @@ production_modes:
       with mandatory 3-Gate QA (svg_short_renderer) before any full render.
       Optional image_to_svg tracing of a reference picture the user supplies.
     required_tools:
-      - voicestudio_tts
       - svg_short_renderer
       - short_audio_mixer
     optional_tools:
+      - voicestudio_tts
+      - elevenlabs_tts
       - image_to_svg
       - muse2api_image
       - hook_scorer
@@ -130,7 +134,7 @@ stages:
     human_approval_default: true
     review_focus:
       - visual_mode_selection logged (cartoon-3d default with --gl angle, hybrid-2d, or svg-2d)
-      - VoiceStudio clone voice locked (zero paid cloud TTS)
+      - Voice locked - VoiceStudio by default (free), ElevenLabs only when the user picks it and approves the credits
       - render_runtime_selection logged with both remotion and hyperframes considered
       - composition_mode logged (templated default)
     success_criteria:
@@ -166,19 +170,21 @@ stages:
       - video_analysis_brief
     produces:
       - scene_plan
-    required_tools:
+    optional_tools:
       - voicestudio_tts
+      - elevenlabs_tts
     tools_available:
       - voicestudio_tts
+      - elevenlabs_tts
     checkpoint_required: true
     human_approval_default: true
     review_focus:
-      - Audio-first TTS generated via voicestudio_tts and VRAM freed via flush-memory
-      - Word-level timestamps extracted with faster-whisper and validated by vi_alignment
+      - Audio-first TTS via voicestudio_tts (VRAM freed via flush-memory), or via elevenlabs_tts after the user approved the credits
+      - Word-level timestamps from faster-whisper + vi_alignment (voicestudio_tts) or from the service itself (elevenlabs_tts)
       - 10-16 scenes derived from TTS beat timestamps (no arbitrary guesswork)
       - All hybrid-2d image/video prompts written 100% in English
     success_criteria:
-      - Schema-valid scene_plan artifact aligned to VoiceStudio TTS word timestamps
+      - Schema-valid scene_plan artifact aligned to the narration's word timestamps
       - 10-16 scenes with sfx_cues and English-only visual prompts (hybrid-2d) or style cards (cartoon-3d)
 
   - name: assets

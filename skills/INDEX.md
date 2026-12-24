@@ -319,9 +319,9 @@ Audio-first vertical `9:16` Vietnamese storytelling pipeline (`storytelling-shor
 | Cartoon 3D Bible | `cartoon-3d/SKILL.md` | `assets`/`edit` | `StoryShort3D` (`C3DStorySpec`, `bible/`, `presets/`), legacy `DioramaShort` / `PaintedShort` / `CourtPBRShort`, Shorts safe-zone |
 | SVG 2D Short ("Hoạt hình 2D") | `svg-2d/SKILL.md` | `scene_plan`/`assets`/`edit`/`compose` | TV-cartoon character and set library (`@svg-kit/tv/*`), acting, lip-sync, adding to the library, `svg_short_renderer` 3-Gate QA |
 | SVG 2D Library | `svg-2d/LIBRARY.md` | `scene_plan`/`assets` | What is already drawn in `@svg-kit/tv/*` and `@svg-kit/world/*`, and the approved scenes to reuse |
-| Idea Director | `pipelines/storytelling-shorts/idea-director.md` | `idea` | `visual_mode_selection` (`cartoon-3d` \| `hybrid-2d` \| `svg-2d`), VoiceStudio clone voice, `render_runtime_selection` |
+| Idea Director | `pipelines/storytelling-shorts/idea-director.md` | `idea` | `visual_mode_selection` (`cartoon-3d` \| `hybrid-2d` \| `svg-2d`), `voice_provider` (VoiceStudio by default, ElevenLabs opt-in), `render_runtime_selection` |
 | Script Director | `pipelines/storytelling-shorts/script-director.md` | `script` | `45–90s` Vietnamese script, `hook_scorer` (`hook_selection`), `10–16` narrative beats |
-| Scene Plan Director | `pipelines/storytelling-shorts/scene-plan-director.md` | `scene_plan` | Audio-first `voicestudio_tts` (`flush-memory`) + `faster-whisper` + `vi_alignment` |
+| Scene Plan Director | `pipelines/storytelling-shorts/scene-plan-director.md` | `scene_plan` | Audio-first `voicestudio_tts` (`flush-memory`) + `faster-whisper` + `vi_alignment`, or `elevenlabs_tts` with its own timestamps |
 | Assets Director | `pipelines/storytelling-shorts/assets-director.md` | `assets` | `C3DSceneSpec` (`cartoon-3d`) or English-only Character Sheet + `muse2api_*` (`hybrid-2d`) |
 | Edit Director | `pipelines/storytelling-shorts/edit-director.md` | `edit` | `cartoon3d_renderer` (`--gl angle`, `REMOTION_TMP`) or `hybrid-2d` clip normalization |
 | Compose Director | `pipelines/storytelling-shorts/compose-director.md` | `compose` | `short_audio_mixer` (`48kHz`) + `concat_scenes_safe` / `StoryShort916` -> `final.mp4` |

@@ -185,11 +185,11 @@ def test_plain_text_keeps_word_and_time():
 
 **Interfaces — Produces:** `brief.metadata.voice_provider: "voicestudio" | "elevenlabs"` (thiếu thì là `voicestudio`); `brief.metadata.voice` là tên giọng VoiceStudio hoặc `voice_id` ElevenLabs. `words.json` cùng dạng ở cả hai đường.
 
-- [ ] **Step 1: Test fail**
+- [x] **Step 1: Test fail**
   - Schema: `elevenlabs_tts` rời `FORBIDDEN_PAID_CLOUD_TOOLS` (các tên khác giữ nguyên) và có trong `get_stage_tools(manifest, "scene_plan")`; `voicestudio_tts` và `elevenlabs_tts` nằm trong `optional_tools` của cả ba mode, không mode nào bắt buộc `voicestudio_tts`.
   - `scene-plan-director.md` chứa đủ `elevenlabs_tts`, `eleven_v4`, `with_timestamps`, `voice_id`, `credit`.
   - `test_caption_words.py`: dựng `alignment` giả cho `"ba mươi ba người."` (mỗi ký tự 0,1 giây), qua `ElevenLabsTTS.words_from_alignment` rồi `caption_words("33 người.", ...)`: được `["33", "người."]`, `33` chạy từ 0.0 tới 1.0.
-- [ ] **Step 2: Chạy, thấy fail. Step 3: Sửa file.** Nội dung phải có trong `scene-plan-director.md`:
+- [x] **Step 2: Chạy, thấy fail. Step 3: Sửa file.** Nội dung phải có trong `scene-plan-director.md`:
 
 ```python
 elevenlabs_tts.execute({
@@ -207,8 +207,8 @@ elevenlabs_tts.execute({
   - Chưa có `voice_id` thì dừng và hỏi; không gọi công cụ, vì nó sẽ dùng giọng tiếng Anh mặc định.
   - Báo credit trước mỗi lần gọi: số ký tự **chữ đọc** x 0,5 (đo từ ep01: 922 ký tự, 461 credit), cộng 10% dự phòng. Nói rõ đây là ước tính, đối chiếu với số dư sau tập đầu. Chỉ gọi khi người dùng đồng ý; vượt mức đã duyệt thì dừng.
   - VoiceStudio không chạy thì báo và đưa hai lựa chọn: bật VoiceStudio, hoặc dùng ElevenLabs. Không tự đổi.
-- [ ] **Step 4:** Đổi các câu "zero paid cloud TTS", "clone-only", "Zero paid cloud APIs" trong những file trên thành: mặc định VoiceStudio 0 đồng, ElevenLabs khi người dùng chọn và duyệt credit. `/batdau` chỉ hỏi về giọng khi `check_ready()` trả `False`. `CLAUDE.md` và `AGENTS.md` sửa cùng nội dung.
-- [ ] **Step 5: Chạy test. Commit** — `feat(storytelling): offer ElevenLabs when VoiceStudio is not there`
+- [x] **Step 4:** Đổi các câu "zero paid cloud TTS", "clone-only", "Zero paid cloud APIs" trong những file trên thành: mặc định VoiceStudio 0 đồng, ElevenLabs khi người dùng chọn và duyệt credit. `/batdau` chỉ hỏi về giọng khi `check_ready()` trả `False`. `CLAUDE.md` và `AGENTS.md` sửa cùng nội dung.
+- [x] **Step 5: Chạy test. Commit** — `feat(storytelling): offer ElevenLabs when VoiceStudio is not there`
 
 ### Task 5: README và cài đặt từ thư mục trống
 

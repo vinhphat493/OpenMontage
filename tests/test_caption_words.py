@@ -1,6 +1,7 @@
 """Captions show real names and digits while the voice reads them spelled out."""
 
 from tools.audio.caption_words import caption_words, expand_numbers, spoken_text
+from tools.audio.elevenlabs_tts import ElevenLabsTTS
 from tools.audio.tts_normalizer_vi import normalize_for_tts
 from tools.audio.vi_alignment import align_whisper_to_ground_truth
 
@@ -65,3 +66,15 @@ def test_plain_text_keeps_word_and_time():
     plain = timed("xin chào các bạn")
     assert [(w["word"], w["start_sec"], w["end_sec"]) for w in caption_words("xin chào các bạn", plain)] == [
         (w["word"], w["start_sec"], w["end_sec"]) for w in plain]
+
+
+def test_elevenlabs_timings_go_straight_into_captions():
+    chars = list("ba mươi ba người.")
+    spoken = ElevenLabsTTS.words_from_alignment({
+        "characters": chars,
+        "character_start_times_seconds": [i / 10 for i in range(len(chars))],
+        "character_end_times_seconds": [(i + 1) / 10 for i in range(len(chars))],
+    })
+    words = caption_words("33 người.", spoken)
+    assert [w["word"] for w in words] == ["33", "người."]
+    assert (words[0]["start_sec"], words[0]["end_sec"]) == (0.0, 1.0)
