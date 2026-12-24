@@ -30,12 +30,15 @@ Present the 3 scored hooks (with scores and formula breakdown) to the user or le
 - **Target length:** `brief.metadata.target_duration_sec`, within `45–90` seconds spoken (about `2.4` words per second, `~110–210` words).
 - **Beat structure:** Break the script into `10–16` crisp narrative beats (each beat `~3–7s`), ending with a payoff/loop or CTA.
 - **TTS-clean text:** Write natural speech in `brief.metadata.language` with clean punctuation (`.`, `,`, `?`, `!`) so `voicestudio_tts` (plus `tts_normalizer_vi` for Vietnamese) pronounces numbers, dates, and acronyms accurately. Avoid raw URLs, markdown symbols, or stage directions inside `narration_text`.
+- **Shown vs. read spelling:** `full_narration_text` and `narration_text` hold what the captions show: `San José`, `33`. Declare how it is read in `script.metadata.say`, e.g. `{"San José": "San Hô-xê", "5/8/2010": "năm tháng tám năm hai nghìn không trăm mười"}`. In Vietnamese scripts declare every foreign name, every date written with `/`, every time like `14h30`, and every number with a thousands dot (`700.000`: the normalizer reads that dot as a decimal point). Plain numbers (`33`, `688 mét`, `2,5`) need no entry.
+- **Compounds:** `script.metadata.compounds` (optional list) names compounds of this story that a caption page must not split, e.g. `["dốc đá"]`. Common ones are already in `COMPOUNDS` (`tools/audio/caption_words.py`).
 
 ### 3. Build `script` Artifact
 
 Include:
 - `hook_text` and `hook_score`
-- `full_narration_text` (in `brief.metadata.language`)
+- `full_narration_text` (in `brief.metadata.language`, always the shown spelling)
+- `metadata.say` and `metadata.compounds` (see step 2)
 - `beats[]`: ordered list of `{beat_id, narration_text, visual_intent, emotion, sfx_cue}`
 - `estimated_duration_sec` (`45–90`)
 

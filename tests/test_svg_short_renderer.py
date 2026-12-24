@@ -12,6 +12,7 @@ from lib.paths import REPO_ROOT
 from tools.tool_registry import ToolRegistry
 from tools.video.svg_short_renderer import (
     SvgShortRenderer,
+    build_svg_short_props,
     validate_episode_static,
 )
 
@@ -368,3 +369,17 @@ def test_tool_registry_discovers_svg_short_renderer() -> None:
     tool = registry.get("svg_short_renderer")
     assert isinstance(tool, SvgShortRenderer)
     assert tool.capability == "video_post"
+
+
+def test_page_break_reaches_remotion_only_when_asked() -> None:
+    props = build_svg_short_props(
+        timeline=[{"id": "s01", "start_sec": 0, "duration_sec": 2}],
+        words=[
+            {"word": "a", "start_sec": 0, "end_sec": 1, "page_break_after": True},
+            {"word": "b", "start_sec": 1, "end_sec": 2},
+        ],
+    )
+    assert props["words"] == [
+        {"word": "a", "startMs": 0, "endMs": 1000, "pageBreakAfter": True},
+        {"word": "b", "startMs": 1000, "endMs": 2000},
+    ]

@@ -72,7 +72,7 @@ Mốc so sánh trước khi bắt đầu: `tsc` không lỗi; `test_vi_alignment
 - `COMPOUNDS: tuple[str, ...]`: chép đủ danh sách trong `story-lib/src/lib/ui/phrases.ts`.
 - Kịch bản khai ở `script.metadata.say` (`{"San José": "San Hô-xê"}`) và `script.metadata.compounds` (danh sách, không bắt buộc). `full_narration_text` luôn là chữ hiện.
 
-- [ ] **Step 1: Test fail**
+- [x] **Step 1: Test fail**
 
 ```python
 SAY = {"San José": "San Hô-xê", "Chile": "Chi-lê"}
@@ -126,17 +126,17 @@ def test_plain_text_keeps_word_and_time():
 
   Trong `tests/test_svg_short_renderer.py`: `build_svg_short_props` với `words=[{"word": "a", "start_sec": 0, "end_sec": 1, "page_break_after": True}, {"word": "b", "start_sec": 1, "end_sec": 2}]` cho từ đầu có `"pageBreakAfter": True`, từ sau **không** có khoá đó (tập cũ ra props y như trước).
 
-- [ ] **Step 2: Chạy, thấy fail** — `.venv/Scripts/python.exe -m pytest tests/test_caption_words.py tests/test_svg_short_renderer.py -q`. Expected: lỗi import và lỗi thiếu `pageBreakAfter`.
-- [ ] **Step 3: Viết `caption_words.py`.**
+- [x] **Step 2: Chạy, thấy fail** — `.venv/Scripts/python.exe -m pytest tests/test_caption_words.py tests/test_svg_short_renderer.py -q`. Expected: lỗi import và lỗi thiếu `pageBreakAfter`.
+- [x] **Step 3: Viết `caption_words.py`.**
   - Khớp: `difflib.SequenceMatcher(autojunk=False)` trên `_fold_vi` (dùng lại từ `vi_alignment`) của chữ hiện và chữ đọc. Đoạn hai bên bằng số từ thì lấy thời gian 1-1; khác số từ thì chia đều quãng thời gian của phía đọc; phía đọc rỗng thì độ dài 0 tại mốc cuối trước đó.
   - Dính trang, theo `phrases()` của `phrases.ts`: từ ghép, số với từ ngay sau nó, `ngày|tháng|năm|thứ` với số. Không dính qua dấu câu.
   - Gom nhóm vào trang tối đa `page_size` từ; ngắt sau từ kết thúc bằng `.`, `!`, `?`, `…` (cho phép dấu ngoặc đóng phía sau).
-- [ ] **Step 4: Sửa renderer** — chỉ thêm `pageBreakAfter` khi từ có `page_break_after` đúng. `SvgShortHost` đang dùng 4 từ mỗi trang, khớp `page_size` mặc định; không sửa `CaptionOverlay`.
-- [ ] **Step 5: Sửa hướng dẫn.**
+- [x] **Step 4: Sửa renderer** — chỉ thêm `pageBreakAfter` khi từ có `page_break_after` đúng. `SvgShortHost` đang dùng 4 từ mỗi trang, khớp `page_size` mặc định; không sửa `CaptionOverlay`.
+- [x] **Step 5: Sửa hướng dẫn.**
   - `script-director.md`: viết lời bằng chữ hiện. Khai `metadata.say` cho mọi tên nước ngoài và mọi ngày kiểu `5/8/2010` (bộ đọc số để nguyên dấu `/`). Số thường không cần khai.
   - `scene-plan-director.md` bước 1-2: gửi giọng `spoken_text(full_narration_text, say)`; tiếng Việt thì `expand_numbers` lên kết quả Whisper rồi `align_whisper_to_ground_truth` với `normalized_text`; sau đó `caption_words(...)` và lưu vào `words.json`.
-- [ ] **Step 6: Chạy lại toàn bộ khối test ở trên** (trừ `test_batch_shorts.py`, chưa có). Expected: pass hết.
-- [ ] **Step 7: Commit** — `feat(audio): show real names and digits in captions while the voice reads them out`
+- [x] **Step 6: Chạy lại toàn bộ khối test ở trên** (trừ `test_batch_shorts.py`, chưa có). Expected: pass hết.
+- [x] **Step 7: Commit** — `feat(audio): show real names and digits in captions while the voice reads them out`
 
 ### Task 2: Đưa bộ hình `world` vào repo
 
@@ -176,6 +176,8 @@ def test_plain_text_keeps_word_and_time():
 - [ ] **Step 6: Chạy lại toàn bộ khối test. Commit** — `feat(svg-2d): mix both kits in one episode, and let batch episodes draw people with faces`
 
 > **DỪNG 1.** Gửi người dùng tờ ảnh 4 cảnh và đoạn 5 giây. Chờ đồng ý về hình trước khi sang Task 4.
+>
+> **Sửa 2026-12-25:** người dùng giao agent tự xem và duyệt phần hình, rồi họ tự chạy lại sau. Vẫn gửi ảnh, nhưng không chờ.
 
 ### Task 4: Giọng ElevenLabs khi không có VoiceStudio
 
@@ -276,5 +278,6 @@ Làm bằng chính `/lo-video 3 2027-01`. Không sửa code ở task này; hư�
 
 - [ ] **Step 4:** Tập được duyệt thì chuyển hình và cảnh vào kho. Chạy toàn bộ khối test.
 - [ ] **Step 5:** Ghi vào `docs/HANDOFF.md`: thời gian mỗi tập, lỗi gặp, bước còn làm tay, và khuyến nghị nên chạy lô 10, 20 hay 30.
+- [ ] **Step 5b (người dùng thêm 2026-12-25):** `/batdau` cho người mới chọn làm 1 video hay làm nhiều video; nhiều video thì đi theo `batch-director.md`.
 - [ ] **Step 6: Commit** — `docs: hand off the batch Shorts pilot`
 - [ ] **Step 7:** Một reviewer độc lập đọc toàn bộ nhánh so với thiết kế và mục Review Focus. Sửa lỗi thật, chạy lại test. Không push, không merge: hỏi người dùng.

@@ -12,7 +12,7 @@ Generate the full narration in `brief.metadata.language` via local VoiceStudio (
 
 ```python
 voicestudio_tts.execute({
-    "text": full_narration_text,
+    "text": spoken_text(full_narration_text, say),  # say = script.metadata.get("say", {})
     "output_path": "projects/<project>/audio/voice.wav",
     "voice": locked_voice_id,
     "language": language,  # brief.metadata.language
@@ -20,11 +20,23 @@ voicestudio_tts.execute({
 })
 ```
 
+`spoken_text` comes from `tools/audio/caption_words.py`: the voice reads "San Hô-xê" while captions show "San José".
+
 ### 2. Word-Level Alignment (`faster-whisper` + `vi_alignment`)
 
 Run `words, duration = transcribe_wav_words("projects/<project>/audio/voice.wav", language=language)` (`faster-whisper`) and validate word-level timestamps against the `normalized_text` returned by `voicestudio_tts` using `vi_alignment` (`tools/audio/vi_alignment.py` / `skills/core/subtitle-sync.md`).
+- Vietnamese: Whisper writes "33" where the voice read "ba mươi ba", so spell the digits out first, then align, then put the timing back onto the shown text:
+
+```python
+words, duration = transcribe_wav_words("projects/<project>/audio/voice.wav", language=language)
+words = expand_numbers(words)  # Vietnamese only
+aligned = align_whisper_to_ground_truth(normalized_text, words, duration)
+words = caption_words(full_narration_text, aligned["words"], compounds)  # compounds = script.metadata.get("compounds", [])
+```
+
+- `aligned["alignment_mode"]` must be `whisper_mapped`. `syllable_proportional_fallback` means the timing is only a guess and captions will drift: listen to the take and fix it before going on.
 - Confirm every beat's exact `start_sec` and `end_sec` from the aligned word timestamps.
-- Save aligned `words` JSON to `projects/<project>/audio/words.json`.
+- Save the `caption_words` result, `page_break_after` included, to `projects/<project>/audio/words.json`.
 
 ### 3. Plan `10–16` Beat-Synced Scenes
 

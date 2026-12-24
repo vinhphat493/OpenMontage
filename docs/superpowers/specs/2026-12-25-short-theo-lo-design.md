@@ -29,7 +29,7 @@ Kênh kể chuyện có thật, tiếng Việt, 9:16, hướng tới 1 Short m�
 - Không đổi các lần duyệt của video lẻ. Video lẻ chỉ có thêm lựa chọn giọng ElevenLabs.
 - Không làm khuôn "kịch bản JSON đổ thẳng ra cảnh".
 - Không chạy song song nhiều tập, không tự lên lịch chạy, không làm giao diện mới.
-- Không thêm việc làm lô vào `/batdau`.
+- ~~Không thêm việc làm lô vào `/batdau`.~~ **[Bạn chốt, 2026-12-25]** `/batdau` hỏi người mới muốn làm 1 video hay nhiều video.
 
 **Coi là hỏng dù chạy được**
 - Hai tập trong lô có bố cục và thứ tự cảnh gần như nhau.
