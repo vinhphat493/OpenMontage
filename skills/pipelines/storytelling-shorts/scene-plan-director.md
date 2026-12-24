@@ -43,12 +43,13 @@ words = caption_words(full_narration_text, aligned["words"], compounds)  # compo
 Map the aligned beats into `10–16` scenes whose durations sum to the exact `voice.wav` duration (plus optional `0.5–1.5s` tail pad):
 - **`cartoon-3d` mode:** First inspect `cartoon3d-composer/src/engine/library/catalog.json` (Lookup-First Asset Library) to reuse existing `.glb` or procedural `assetId`s. Specify per-shot `StoryShort3D` plan (`story_spec.json` with `worldPreset` / `customSetId`, `lightingPreset`, `shots[].props[]`, camera recipe, `Stickman3D` action/expression, `vfxEvents`, and `sfx_cues`; legacy `DioramaShort` / `PaintedShort` / `CourtPBRShort` remains available for single-scene tests).
 - **`hybrid-2d` mode:** Specify per-scene `asset_type` (`image` or `video`), `duration_sec`, `sfx_cues`, and **100% English visual prompts** (Dual-Language Rule: every prompt sent to `muse2api_image` / `muse2api_video` MUST be written in English, whatever the narration language).
-- **`svg-2d` mode:** Read `skills/svg-2d/SKILL.md` for the library. Put each scene's staging in `scene_plan.metadata.svg_2d`, keyed by scene id (the schema allows no extra fields inside a scene):
+- **`svg-2d` mode:** Read `skills/svg-2d/SKILL.md`, and `skills/svg-2d/LIBRARY.md` for what is already drawn. Put each scene's staging in `scene_plan.metadata.svg_2d`, keyed by scene id (the schema allows no extra fields inside a scene):
 
-  - `set`: a file name in `remotion-composer/src/svg/tv/sets/`.
+  - `set`: a file name in `remotion-composer/src/svg/tv/sets/`, or `"world"` when the background is built from `world/scene`.
   - `light`: `day` | `sunset` | `night-rain`.
   - `size`: `wide` | `medium` | `close`.
-  - `cast`: file names in `tv/cast/`, or `man` | `woman` | `child` for a faceless silhouette of a real person. Use `[]` for a close-up of a prop with nobody in it.
+  - `cast`: file names in `tv/cast/`, or `man` | `woman` | `child` for a faceless silhouette of a real person. Use `[]` for a close-up of a prop with nobody in it. Names from `PEOPLE` in `world/person/presets.ts` (`miner`, `pilot`...) are allowed too, but never next to `tv` people in one scene.
+  - Real people: with `brief.metadata.batch` set, use generic people with faces, no likeness, no logo or flag, no "minh hoạ" label; a scene about someone who died uses `Silhouette` or `MemorialCard` and shows no injuries. Without `batch`, a real person is a `Silhouette` with the label.
   - `speaker`: the one member of `cast` whose lips move, or `null` when only the narrator talks. One voice dubs everyone, so pick the speaker from the story, not by gender or age. A new speaker means a new scene.
 
 ```json

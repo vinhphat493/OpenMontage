@@ -39,6 +39,8 @@ projects/<project>/svg_episode/
 
 Read the scene's entry in `scene_plan.metadata.svg_2d`: `set`, `light`, `size`, `cast`, `speaker`.
 
+A `world` scene also goes inside `Shot`: pass a background built from `world/scene/Backdrop` as `set` (a `Place`), and put people, vehicles and cards inside as children, so camera and light cover everything. Example with both kits: `tests/fixtures/world_mix/scenes.tsx`.
+
 ```tsx
 // scenes.tsx
 import React from "react";
@@ -141,7 +143,8 @@ Run `svg_short_renderer` with `mode: "still_sheet"` before `mode: "render"`:
 ## 7. Hard Rules (no exceptions)
 
 - 100% original characters: own name, silhouette, and palette. Never draw an existing cartoon/anime/game/brand character, logo, or a real person's face/likeness.
-- A real person in a true story is a `Silhouette`, and the scene shows `<IllustrationTag />` (`"minh hoạ"`) after the `Shot`. In an English video use `<IllustrationTag text="illustration" />`. The drawn cast is for fictional characters and unnamed passers-by.
+- **Real people, single video** (no `brief.metadata.batch`): a real person in a true story is a `Silhouette`, and the scene shows `<IllustrationTag />` (`"minh hoạ"`) after the `Shot`. In an English video use `<IllustrationTag text="illustration" />`. The drawn cast is for fictional characters and unnamed passers-by.
+- **Real people, batch video** (`brief.metadata.batch` is set, e.g. `"2027-01"`): draw them as generic people with faces, from `world/person` or `tv/cast`. Never a likeness: do not copy the real person's hairstyle, face or trademark clothes. No logos, no flags, no "minh hoạ" label. A scene about someone who died uses `Silhouette` or `MemorialCard`, and never shows injuries.
 - Every number, date, or claim on screen or in narration needs a sourced row in the script's sources table.
 - A `"Nếu như"` / "what if" hypothesis is labeled `"GIẢ ĐỊNH"` on screen and in the narration.
 - All motion is computed from `t` and `globalSec`; for randomness use Remotion's seeded `random("key")`.

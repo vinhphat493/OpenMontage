@@ -1,0 +1,6 @@
+[
+  { "id": "mine", "start_sec": 0, "duration_sec": 2.8 },
+  { "id": "map", "start_sec": 2.8, "duration_sec": 2.2 },
+  { "id": "plane", "start_sec": 5.0, "duration_sec": 2.0 },
+  { "id": "mixed", "start_sec": 7.0, "duration_sec": 2.0 }
+]

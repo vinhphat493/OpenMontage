@@ -160,20 +160,20 @@ def test_plain_text_keeps_word_and_time():
 
 **Interfaces — Produces:** `brief.metadata.batch: "2027-01"` đánh dấu tập thuộc lô. `scene_plan.metadata.svg_2d.<id>.cast` nhận thêm tên trong `PEOPLE`, `set` nhận thêm `"world"` khi nền dựng từ `world/scene`.
 
-- [ ] **Step 1: Test fail**
+- [x] **Step 1: Test fail**
   - `test_e2e_tv_kit.py`: `test_world_mix_sheet` render tập `world_mix` qua `_sheet` có `words`, mỗi cảnh một ca để chạy riêng bằng `-k`.
   - `test_svg_skills_layout.py`: `skills/svg-2d/SKILL.md`, `scene-plan-director.md`, `review-director.md` và `svg-video-studio/SKILL.md` đều chứa `metadata.batch`.
-- [ ] **Step 2: Chạy, thấy fail.**
-- [ ] **Step 3: Viết 4 cảnh** trong khung an toàn x 60-920, y 220-1335:
+- [x] **Step 2: Chạy, thấy fail.**
+- [x] **Step 3: Viết 4 cảnh** trong khung an toàn x 60-920, y 220-1335:
   - `mine`: thợ mỏ của `world`, giàn khoan, mặt cắt lòng đất;
   - `plane`: máy bay `Mesh` bay qua trời, máy quay `push`;
   - `map`: `WorldMap` có Chile, một marker, một route;
   - `mixed`: `granny` của `tv` trong `LivingRoom`, cạnh một `Panel` hoặc `DateCard` của `world`.
 
   `words.json` phải được sinh bằng `caption_words` từ câu "Mỏ San José ở Chile sập. 33 người bị kẹt.". Hình `world` đặt làm con của `Shot`, dùng toạ độ cảnh và ăn cùng lớp ánh sáng. Nếu ánh sáng của `Shot` làm hỏng màu `world` thì sửa ở `world`, không sửa `Shot`.
-- [ ] **Step 4: Sửa luật ở cả 5 file:** có `brief.metadata.batch` thì người thật là người chung chung có mặt, không giống người thật, không logo/cờ, không nhãn; cảnh có người chết dùng `Silhouette` hoặc `MemorialCard`, không tả thương tích. Không có `batch` thì y như cũ. Chép `.agents/skills/svg-video-studio` sang `.claude/skills/` để giống từng byte.
-- [ ] **Step 5: Render và tự mở ảnh xem.** Khớp không rời, viền hai bộ không chỏi, dấu tiếng Việt đủ, phụ đề hiện "San José" và "33". Render thêm một đoạn 5 giây có phụ đề (`mode="render"`).
-- [ ] **Step 6: Chạy lại toàn bộ khối test. Commit** — `feat(svg-2d): mix both kits in one episode, and let batch episodes draw people with faces`
+- [x] **Step 4: Sửa luật ở cả 5 file:** có `brief.metadata.batch` thì người thật là người chung chung có mặt, không giống người thật, không logo/cờ, không nhãn; cảnh có người chết dùng `Silhouette` hoặc `MemorialCard`, không tả thương tích. Không có `batch` thì y như cũ. Chép `.agents/skills/svg-video-studio` sang `.claude/skills/` để giống từng byte.
+- [x] **Step 5: Render và tự mở ảnh xem.** Khớp không rời, viền hai bộ không chỏi, dấu tiếng Việt đủ, phụ đề hiện "San José" và "33". Render thêm một đoạn 5 giây có phụ đề (`mode="render"`).
+- [x] **Step 6: Chạy lại toàn bộ khối test. Commit** — `feat(svg-2d): mix both kits in one episode, and let batch episodes draw people with faces`
 
 > **DỪNG 1.** Gửi người dùng tờ ảnh 4 cảnh và đoạn 5 giây. Chờ đồng ý về hình trước khi sang Task 4.
 >

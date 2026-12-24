@@ -20,7 +20,7 @@ Sample key frames and inspect:
 - `CaptionOverlay` legibility (diacritics intact, no clipping, inside the Shorts safe-zone above `bottomOffset = 340` for `cartoon-3d`/`hybrid-2d`, or `bottomOffset = 420` for `svg-2d` — `SvgShortHost`'s `SAFE.bottom`, per `skills/svg-2d/SKILL.md`)
 - Word-level caption sync against `voice.wav`
 - Smooth scene transitions with zero black frames or audio pops
-- `svg-2d` only, on frames taken while people walk, turn, sit down and talk: the standing foot does not slide, joints stay together, only the scene's `speaker` moves their lips and shuts them in pauses, nobody lip-syncs in a narration-only scene, and real people are silhouettes with the "minh hoạ" label
+- `svg-2d` only, on frames taken while people walk, turn, sit down and talk: the standing foot does not slide, joints stay together, only the scene's `speaker` moves their lips and shuts them in pauses, nobody lip-syncs in a narration-only scene, and real people follow the rule for this kind of video: silhouettes with the "minh hoạ" label in a single video; generic people with faces, no likeness, no logo or flag and no label when `brief.metadata.batch` is set (`Silhouette` or `MemorialCard` for someone who died, never injuries)
 
 ### 3. Emit `final_review` & `video_metadata` (`output/<project>/metadata.json`)
 

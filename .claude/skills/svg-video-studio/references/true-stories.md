@@ -11,9 +11,12 @@ Reference build: "33 thợ mỏ Chile: 69 ngày dưới lòng đất" (58.5 s, 6
   once, plainly and respectfully, only if sourced and necessary; never animate it.
 - Real people = generic `Silhouette`s (`who="man" | "woman" | "child"`). No faces, no likeness, no photos,
   no copyrighted portraits or news imagery. Names only if sourced and needed.
+- Exception for monthly batches (`brief.metadata.batch` is set): real people are generic people with faces
+  (`@svg-kit/world/person` or the `tv` cast), no likeness, no logos or flags, and no "minh hoạ" label anywhere
+  in the episode. Anyone who died stays a `Silhouette` or a `MemorialCard`; never show injuries.
 - Quotes: original language + Vietnamese translation, both sourced (e.g. the note
   "Estamos bien en el refugio los 33").
-- Maps, cross-sections, machines are simplified drawings: add `<IllustrationTag />` ("minh hoạ"),
+- Maps, cross-sections, machines are simplified drawings: outside a batch, add `<IllustrationTag />` ("minh hoạ"),
   or `<IllustrationTag text="illustration" />` in an English video, and keep geography roughly right.
 - Platform policies and Vietnamese law apply; avoid recent tragedies where families are grieving
   unless the human has a clear, respectful angle.
@@ -29,9 +32,9 @@ Reference build: "33 thợ mỏ Chile: 69 ngày dưới lòng đất" (58.5 s, 6
 | C5 | breakthrough | the rescue machine drawn from sourced dimensions |
 | C6 | outcome | final day, "33/33 an toàn", viewer question |
 
-The kit has no day counter: draw the day as SVG text in the episode (`txt()` from `@svg-kit/core`) and
-change it when the voice says it ("ngày 17"). Maps, cross-sections and machines are also drawn for the
-episode. Check the day arithmetic yourself
+For a day count use `Counter` (`@svg-kit/world/ui/Overlay`) and
+change its value when the voice says it ("ngày 17"). Maps, cross-sections, machines, gauges and
+date or number cards are in `@svg-kit/world/*`: see `skills/svg-2d/LIBRARY.md`. Check the day arithmetic yourself
 (5/8 → 13/10 = 69 days) and put it in the sources table as "(tự đếm)".
 
 ## Sources

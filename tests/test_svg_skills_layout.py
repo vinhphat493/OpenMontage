@@ -93,3 +93,13 @@ def test_finalize_keeps_the_video_ready_to_stream(tmp_path: Path) -> None:
     subprocess.run([sys.executable, str(script), str(src), str(dst)], check=True, capture_output=True)
     data = dst.read_bytes()
     assert data.index(b"moov") < data.index(b"mdat")
+
+
+def test_every_guide_that_rules_on_real_people_knows_the_batch_rule() -> None:
+    for path in (
+        "skills/svg-2d/SKILL.md",
+        "skills/pipelines/storytelling-shorts/scene-plan-director.md",
+        "skills/pipelines/storytelling-shorts/review-director.md",
+        ".agents/skills/svg-video-studio/SKILL.md",
+    ):
+        assert "metadata.batch" in (ROOT / path).read_text(encoding="utf-8"), path
