@@ -1,36 +1,21 @@
 # SVG 2D Short Skill (`svg-2d`)
 
-`svg-2d` is a `storytelling-shorts` visual mode. Call it **"Hoạt hình 2D"** when talking to the user. It looks like a TV cartoon: thin dark-brown outlines, flat colours with one shade, fully drawn backgrounds, one light over the whole picture. Characters walk, turn, sit, act and talk. Everything is code: scenes use the kit in `remotion-composer/src/svg/tv/` (`@svg-kit/tv/*`) inside the fixed host shell `SvgShortHost`, and `svg_short_renderer` runs a 3-Gate QA before any full render. Zero cloud cost.
+`svg-2d` is a `storytelling-shorts` visual mode. Call it **"Hoạt hình 2D"** when talking to the user. It looks like a TV cartoon: thin dark-brown outlines, flat colours with one shade, fully drawn backgrounds, one light over the whole picture. Characters walk, turn, sit, act and talk. Everything is code: scenes use the two kits in `remotion-composer/src/svg/tv/` and `remotion-composer/src/svg/world/` (`@svg-kit/tv/*`, `@svg-kit/world/*`) inside the fixed host shell `SvgShortHost`, and `svg_short_renderer` runs a 3-Gate QA before any full render. Zero cloud cost.
 
 There is one look. Do not ask the user for a style and do not add fields to `brief`.
 
 ## 1. When It Fits
 
-- **Fits:** stories carried by characters who meet, talk and react; true stories told with faceless silhouettes.
-- **Does not fit:** science explainers, data, maps, diagrams. The kit has no planets, counters, arrows or graphs. If an episode needs one, draw it for that episode, and say so when asking for `scene_plan` approval.
+- **Fits:** stories carried by characters who meet, talk and react; true stories, with their places, vehicles, machines and maps.
+- **Also covers, as part of a story:** maps with routes, cross-sections, machines, gauges, date and number cards.
+- **Does not fit:** videos that are only charts or diagrams. The kit has no graphs. If an episode needs something the library lacks, draw it for that episode, and say so when asking for `scene_plan` approval.
 - **Reference video:** when `video-reference-analyst` sets `visual_style_hint: "svg-2d"`, match pacing and mood with an original cast.
 
 ## 2. What Is In The Library
 
 Import only through `@svg-kit/*`, never a relative `../../` path.
 
-| Characters (`tv/cast/<name>`) | Who | In the hand |
-|---|---|---|
-| `guard` | old railway signalman, blue uniform | `Lantern` |
-| `girl` | small girl, yellow raincoat | `Ticket` |
-| `mom` | mother, low bun, coral top | |
-| `youth` | young man, spiky hair, green hooded coat | |
-| `pupil` | schoolboy, white shirt, red scarf, backpack | |
-| `granny` | grandmother, grey bun, glasses, purple blouse | `Cane` |
-| `Silhouette` with `who="man" \| "woman" \| "child"` | faceless people for true stories | |
-
-| Sets (`tv/sets/<Name>`) | Light spots to pass as `glows` | Seats |
-|---|---|---|
-| `Station` | `STATION_GLOWS` | |
-| `LivingRoom` | `LIVING_GLOWS` | `SOFA` (`x` ends, `y`, `seat`) |
-| `Classroom` | `CLASS_GLOWS` | `CHAIR_SEAT`; draw `SchoolDesk` after the person behind it |
-| `Street` | `STREET_GLOWS` | |
-| `Countryside` | `COUNTRY_GLOWS` | |
+**The list of everything already drawn is in [`LIBRARY.md`](LIBRARY.md). Look there before drawing.** Each scene uses people from one kit only, `tv` or `world`; objects mix freely.
 
 - **Light:** `day`, `sunset`, `night-rain`. It tints characters and set together.
 - **Shot size:** `wide` (whole set), `medium` (waist up), `close` (face). `on` is the point to look at in scene px, usually a face; `push` 0..1 moves in slowly.
@@ -110,7 +95,7 @@ export const SCENES: SvgSceneMap = { s01, s02 };
 
 ## 5. A Character Or Set That Is Not In The Library
 
-Look in the library first. If it is missing, draw it in the episode, under `svg_episode/cast/` or `svg_episode/sets/`, starting from the closest one:
+Look in [`LIBRARY.md`](LIBRARY.md) first. If it is missing, draw it in the episode, under `svg_episode/cast/` or `svg_episode/sets/`, starting from the closest one:
 
 ```tsx
 // cast/shopkeeper.tsx
@@ -139,7 +124,10 @@ export const shopkeeper: Character = {
 - Outline `#2b2320` (the default of `Shape`): 5 px on characters, 3.5-4 px on small details and sets. One flat colour and one darker shade, on the lower right. No gradients on characters.
 - Adults are about 3 heads tall, children about 2.2. Give each character its own `seed`, or two of them blink together.
 - A set is a `Place`: it gets `cam` and `t`, fills the whole 1080x1920 frame and has far, middle and near layers. Copy the closest file in `tv/sets/`.
-- **Reusable? Put it in the library:** move the file to `tv/cast/` or `tv/sets/`, and add its name to the list at the top of `cast.test.mjs` or `sets.test.mjs` and to the tables in section 2. An indoor set also goes in `INDOOR` in `sets.test.mjs`, which checks that it does not rain inside. An episode must never redraw what the library already has.
+- **Reusable? Put it in the library once the user has approved the finished episode:**
+  - Characters, sets and objects: move the file to `tv/` or `world/`, add its name to the test of that kit (`cast.test.mjs`, `sets.test.mjs` or `world.test.mjs`) and a row to `LIBRARY.md`. An indoor set also goes in `INDOOR` in `sets.test.mjs`, which checks that it does not rain inside.
+  - Whole scenes: copy the scene file to `world/scenes/` and add a row to "Approved scenes" in `LIBRARY.md`.
+  - A thing that only means something in one story stays in the episode. An episode must never redraw what the library already has.
 - `image_to_svg` can trace a reference picture the user supplies into `traced/*.svg`, shown with `<TracedSvg />` or `backdrop_svg`. It is optional. Do not use AI images for characters or backgrounds here.
 
 ## 6. Mandatory 3-Gate QA Before Any Full Render

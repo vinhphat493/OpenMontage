@@ -144,15 +144,15 @@ def test_plain_text_keeps_word_and_time():
 
 **Interfaces — Produces:** giữ nguyên tên xuất của `story-lib`: `Person`, `PEOPLE`, `Animal`, `ANIMALS`, `WorldMap`, `Mesh`, `buildAircraft/AIRCRAFT`, `buildShip/SHIPS`, `buildRocket/ROCKETS`, `SPACECRAFT`, các hình trong `scene/{Backdrop,Machines,Props,Structures}` và `ui/Overlay`. Đường dẫn: `@svg-kit/world/<nhóm>/<File>`.
 
-- [ ] **Step 1: Test fail** — `world.test.mjs`, dùng `render` của `../../tv/__tests__/render.mjs`:
+- [x] **Step 1: Test fail** — `world.test.mjs`, dùng `render` của `../../tv/__tests__/render.mjs`:
   - mọi `PEOPLE` với mọi `Expr`; mọi `ANIMALS`; mọi `AIRCRAFT`, `SHIPS`, `ROCKETS`, `SPACECRAFT` qua `Mesh`; mỗi component xuất ra từ `scene/` và `ui/Overlay` một lần; một `WorldMap` có marker và route: HTML không chứa `NaN|undefined|Infinity` và có ít nhất một `<path` hoặc `<polygon`;
   - vẽ cùng một thứ hai lần cho HTML giống hệt nhau;
   - mọi file trong `world/` không chứa `Math.random`, `Date.now`, `@keyframes`, `staticFile`.
-- [ ] **Step 2: Chạy, thấy fail** — `node --test "remotion-composer/src/svg/world/__tests__/*.test.*"`
-- [ ] **Step 3: Chép và nối.** Không chép `preview/`, `ep01/`, `Root.tsx`, `kit/`, `ui/phrases*`, `hudson/`. `FONT` lấy từ `src/svg/fonts.ts`. `heroes.tsx` vào `world/scenes/heroes.tsx`, đầu file ghi một dòng: chỉ để tham khảo bố cục. `npm install -D @types/d3-geo @types/topojson-client`.
-- [ ] **Step 4: Chạy test node, `tsc --noEmit`, `test_svg_skills_layout.py`.** Expected: pass; không tên nào vướng `OLD_KIT`. Nếu vướng thì đổi tên trong `world/`, không nới test.
-- [ ] **Step 5: `LIBRARY.md`** — chuyển hai bảng nhân vật và bối cảnh ở mục 2 của `SKILL.md` sang đây; thêm bảng `world` (nhóm, import, có gì, tham số chính) và bảng "Cảnh đã duyệt" (tên, là gì, dùng ở tập nào; ban đầu trống). `SKILL.md` mục 2 trỏ sang, giữ lại phần ánh sáng, cỡ cảnh, tâm trạng. Sửa trong `SKILL.md`: mục 1 (giờ đã có bản đồ, máy móc, đồng hồ đo) và mục 5 (tra `LIBRARY.md` trước khi vẽ; tập được duyệt thì chuyển hình **và file cảnh** vào kho, thêm dòng vào bảng). Thêm dòng vào `skills/INDEX.md`.
-- [ ] **Step 6: Commit** — `feat(svg-2d): bring in the people, vehicles, maps and machines kit`
+- [x] **Step 2: Chạy, thấy fail** — `node --test "remotion-composer/src/svg/world/__tests__/*.test.*"`
+- [x] **Step 3: Chép và nối.** Không chép `preview/`, `ep01/`, `Root.tsx`, `kit/`, `ui/phrases*`, `hudson/`. `FONT` lấy từ `src/svg/fonts.ts`. `heroes.tsx` vào `world/scenes/heroes.tsx`, đầu file ghi một dòng: chỉ để tham khảo bố cục. `npm install -D @types/d3-geo @types/topojson-client`.
+- [x] **Step 4: Chạy test node, `tsc --noEmit`, `test_svg_skills_layout.py`.** Expected: pass; không tên nào vướng `OLD_KIT`. Nếu vướng thì đổi tên trong `world/`, không nới test.
+- [x] **Step 5: `LIBRARY.md`** — chuyển hai bảng nhân vật và bối cảnh ở mục 2 của `SKILL.md` sang đây; thêm bảng `world` (nhóm, import, có gì, tham số chính) và bảng "Cảnh đã duyệt" (tên, là gì, dùng ở tập nào; ban đầu trống). `SKILL.md` mục 2 trỏ sang, giữ lại phần ánh sáng, cỡ cảnh, tâm trạng. Sửa trong `SKILL.md`: mục 1 (giờ đã có bản đồ, máy móc, đồng hồ đo) và mục 5 (tra `LIBRARY.md` trước khi vẽ; tập được duyệt thì chuyển hình **và file cảnh** vào kho, thêm dòng vào bảng). Thêm dòng vào `skills/INDEX.md`.
+- [x] **Step 6: Commit** — `feat(svg-2d): bring in the people, vehicles, maps and machines kit`
 
 ### Task 3: Trộn hai bộ, luật vẽ người thật
 
