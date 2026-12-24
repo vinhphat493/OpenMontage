@@ -4,13 +4,12 @@ Chỉ ghi điều chưa có trong code, `CLAUDE.md` và `docs/superpowers/`. Xon
 
 ## Trạng thái plan (đừng tin ô `- [ ]`, chưa plan nào được tick)
 - **Đã vào `origin/main`:** `cartoon3d-engine-v2`, `cartoon3d-engine-v3`, `phase2-implementation`, `svg-2d-pipeline-uplift`; `moc0-spike-report` là báo cáo.
-- **Xong trên nhánh `feat/hoat-hinh-tv-2d`, đã push, chưa vào `main`:** `hoat-hinh-tv-2d-moc-1`, `hoat-hinh-tv-2d-moc-2`, `hoat-hinh-tv-2d-moc-3` (bộ 2D cũ đã xóa, "Hoạt hình 2D" chạy được trong pipeline và `/batdau`). Tập chạy thử "Bài văn tả bà" đã xong: `output/hoat-hinh-2d-tap-1/` (video, thumbnail, gói đăng; không có trong git, chưa đăng YouTube).
+- **Đã merge `feat/hoat-hinh-tv-2d` vào `main` ngày 2026-12-25:** `hoat-hinh-tv-2d-moc-1`, `hoat-hinh-tv-2d-moc-2`, `hoat-hinh-tv-2d-moc-3` (bộ 2D cũ đã xóa, "Hoạt hình 2D" chạy được trong pipeline và `/batdau`). Tập chạy thử "Bài văn tả bà" đã xong: `output/hoat-hinh-2d-tap-1/` (video, thumbnail, gói đăng; không có trong git, chưa đăng YouTube).
 - **Tạm dừng:** "Video AI", mới có spec trên nhánh `feat/storytelling-ai-video`, chưa có plan.
 
 ## Việc tiếp theo
-1. Chủ dự án quyết định merge `feat/hoat-hinh-tv-2d` vào `main`. Không tự làm khi chưa được bảo.
-2. Chủ dự án nghe lại tập 1 ở giây 7 (chữ "ạ") và giây 9 ("mười năm"): Whisper nghe không chắc.
-3. Không đổi hình ông gác ghi, cô bé, sân ga.
+1. Chủ dự án nghe lại tập 1 ở giây 7 (chữ "ạ") và giây 9 ("mười năm"): Whisper nghe không chắc.
+2. Không đổi hình ông gác ghi, cô bé, sân ga.
 
 ## Điểm yếu còn lại của "Hoạt hình 2D"
 - Đang ngồi mà tay rời đùi thì lộ đầu gối tròn. Người ngồi không quay đầu được, phải đổi cả người sang `view` khác.
