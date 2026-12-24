@@ -60,11 +60,14 @@ story_short_renderer.execute({
 })
 ```
 
-- **`svg-2d`:** FFmpeg-mux `svg_video.mp4` + `final_mix.m4a` -> `output/<project>/final.mp4`:
+- **`svg-2d`:** FFmpeg-mux `svg_video.mp4` + `final_mix.m4a`, then set the loudness -> `output/<project>/final.mp4`:
 
 ```powershell
-ffmpeg -y -i projects/<project>/renders/svg_video.mp4 -i projects/<project>/audio/final_mix.m4a -map 0:v:0 -map 1:a:0 -c:v copy -c:a copy -shortest -movflags +faststart output/<project>/final.mp4
+ffmpeg -y -i projects/<project>/renders/svg_video.mp4 -i projects/<project>/audio/final_mix.m4a -map 0:v:0 -map 1:a:0 -c:v copy -c:a copy -shortest -movflags +faststart projects/<project>/renders/muxed.mp4
+.venv/Scripts/python.exe .agents/skills/svg-video-studio/scripts/finalize.py projects/<project>/renders/muxed.mp4 output/<project>/final.mp4
 ```
+
+`short_audio_mixer` does not normalise loudness; the second command brings the voice to -14 LUFS. Pass the mixer `total_duration` = end of the last scene, or `-shortest` cuts the tail.
 
 ### 3. Quality Gate
 

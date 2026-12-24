@@ -22,7 +22,7 @@ voicestudio_tts.execute({
 
 ### 2. Word-Level Alignment (`faster-whisper` + `vi_alignment`)
 
-Run `transcribe_wav_words("projects/<project>/audio/voice.wav", language=language)` (`faster-whisper`) and validate word-level timestamps against the `normalized_text` returned by `voicestudio_tts` using `vi_alignment` (`tools/audio/vi_alignment.py` / `skills/core/subtitle-sync.md`).
+Run `words, duration = transcribe_wav_words("projects/<project>/audio/voice.wav", language=language)` (`faster-whisper`) and validate word-level timestamps against the `normalized_text` returned by `voicestudio_tts` using `vi_alignment` (`tools/audio/vi_alignment.py` / `skills/core/subtitle-sync.md`).
 - Confirm every beat's exact `start_sec` and `end_sec` from the aligned word timestamps.
 - Save aligned `words` JSON to `projects/<project>/audio/words.json`.
 
@@ -36,7 +36,7 @@ Map the aligned beats into `10–16` scenes whose durations sum to the exact `vo
   - `set`: a file name in `remotion-composer/src/svg/tv/sets/`.
   - `light`: `day` | `sunset` | `night-rain`.
   - `size`: `wide` | `medium` | `close`.
-  - `cast`: file names in `tv/cast/`, or `man` | `woman` | `child` for a faceless silhouette of a real person.
+  - `cast`: file names in `tv/cast/`, or `man` | `woman` | `child` for a faceless silhouette of a real person. Use `[]` for a close-up of a prop with nobody in it.
   - `speaker`: the one member of `cast` whose lips move, or `null` when only the narrator talks. One voice dubs everyone, so pick the speaker from the story, not by gender or age. A new speaker means a new scene.
 
 ```json

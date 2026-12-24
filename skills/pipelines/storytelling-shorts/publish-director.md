@@ -30,7 +30,7 @@ title_scorer.execute({
 
 2. **Phase 2 (Thumbnail Render & Export — ONLY after approval):**
    - Translate the approved Thumbnail Brief to 100% English and call `muse2api_image` -> `output/<project>/thumbnail_bg.png` (`cost_usd: 0.0`).
-   - **`svg-2d` does this instead, with no `muse2api_image` call:** the background is a frame of the episode, so the cast on the cover is the cast in the video. Render one scene without captions, then take the best frame:
+   - **`svg-2d` does this instead, with no `muse2api_image` call:** the background is a frame of the episode, so the cast on the cover is the cast in the video. Render one scene without captions, then take the best frame. The words land in the middle, about y 470–620 of 1920: when a face is there in every frame, add a `cover` scene to `scenes.tsx` (not to `timeline.json`) with the camera looking above the head, and render that:
 
 ```python
 svg_short_renderer.execute({

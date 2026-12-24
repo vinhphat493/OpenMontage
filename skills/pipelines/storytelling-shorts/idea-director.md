@@ -25,7 +25,7 @@ Per `AGENT_GUIDE.md` → "Present Both Composition Runtimes (HARD RULE)": do NOT
 Record a `render_runtime_selection` entry in `decision_log` listing both `remotion` and `hyperframes` in `options_considered` (when `remotion` is chosen, note why `hyperframes` was not selected in `rejected_because`).
 
 Also present and log `composition_mode` in `decision_log` (`category: "composition_mode"`):
-- **`templated` (Default):** Uses the pipeline's battle-tested `DioramaShort`/`PaintedShort`/`CourtPBRShort` (`cartoon-3d`) or `StoryShort916` (`hybrid-2d`) templates with Shorts safe-zone captions.
+- **`templated` (Default):** Uses the pipeline's battle-tested `DioramaShort`/`PaintedShort`/`CourtPBRShort` (`cartoon-3d`), `StoryShort916` (`hybrid-2d`) or `SvgShortHost` with the character library (`svg-2d`) templates with Shorts safe-zone captions.
 - **`atelier`:** Hand-authored one-off composition (higher token/iteration cost; only when explicitly requested).
 
 ## Prerequisites

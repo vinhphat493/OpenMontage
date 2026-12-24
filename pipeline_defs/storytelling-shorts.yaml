@@ -129,7 +129,7 @@ stages:
     checkpoint_required: true
     human_approval_default: true
     review_focus:
-      - visual_mode_selection logged (cartoon-3d default with --gl angle, or hybrid-2d)
+      - visual_mode_selection logged (cartoon-3d default with --gl angle, hybrid-2d, or svg-2d)
       - VoiceStudio clone voice locked (zero paid cloud TTS)
       - render_runtime_selection logged with both remotion and hyperframes considered
       - composition_mode logged (templated default)
