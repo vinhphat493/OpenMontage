@@ -74,3 +74,9 @@ def test_nothing_points_at_the_old_svg_kit() -> None:
     ]
     assert files
     assert hits == []
+
+
+def test_batdau_offers_the_tv_cartoon_look() -> None:
+    text = (ROOT / ".claude" / "commands" / "batdau.md").read_text(encoding="utf-8")
+    assert "Hoạt hình 2D" in text
+    assert "SVG động" not in text
