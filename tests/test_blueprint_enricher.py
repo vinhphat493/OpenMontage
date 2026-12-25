@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import json
+import subprocess
 from pathlib import Path
 
 import pytest
 
 from schemas.artifacts import validate_artifact
 from tools.analysis.blueprint_enricher import BlueprintEnricher, classify_speech_ratio
+from tools.analysis.transcriber import Transcriber
 from tools.analysis.video_analyzer import VideoAnalyzer
 from tools.base_tool import ToolResult
 
@@ -183,3 +185,83 @@ def test_blueprint_enricher_blocked_url_returns_5_step_blocker(
     assert ".mp4" in err.lower()
     for step in ("1.", "2.", "3.", "4.", "5."):
         assert step in err
+
+
+def _enrich_local_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[str, ToolResult]:
+    video = tmp_path / "ref.mp4"
+    video.write_bytes(b"fake-mp4")
+    monkeypatch.setattr(VideoAnalyzer, "_get_duration", lambda self, path: 20.0)
+    result = BlueprintEnricher().execute(
+        {
+            "source": str(video),
+            "slug": "local-ref",
+            "analysis_depth": "transcript_only",
+            "blueprints_root": str(tmp_path / "blueprints"),
+        }
+    )
+    return str(video), result
+
+
+def test_local_file_is_transcribed_and_routed_by_its_speech(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    transcribed_paths: list[str] = []
+
+    def fake_transcribe(self, inputs: dict) -> ToolResult:
+        transcribed_paths.append(inputs["input_path"])
+        return ToolResult(
+            success=True,
+            data={
+                "segments": [
+                    {"start": 0.0, "end": 6.0, "text": "Ngay xua"},
+                    {"start": 8.0, "end": 12.0, "text": "co mot cau be."},
+                ],
+                "language": "vi",
+            },
+        )
+
+    monkeypatch.setattr(Transcriber, "execute", fake_transcribe)
+
+    video, result = _enrich_local_file(tmp_path, monkeypatch)
+
+    assert result.success is True
+    assert transcribed_paths == [video]
+    assert result.data["narration_transcript"]["full_text"] == "Ngay xua co mot cau be."
+    # 6.0s + 4.0s = 10.0s speaking over 20.0s total
+    assert result.data["metadata"]["speech_ratio"] == pytest.approx(0.5, abs=1e-4)
+    assert result.data["metadata"]["routing_decision"] == "storytelling-shorts"
+
+
+def test_local_file_without_audio_track_does_not_crash(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def fake_transcribe(self, inputs: dict) -> ToolResult:
+        # What the real Transcriber raises for a video that has no audio stream.
+        raise subprocess.CalledProcessError(1, "ffmpeg")
+
+    monkeypatch.setattr(Transcriber, "execute", fake_transcribe)
+
+    _, result = _enrich_local_file(tmp_path, monkeypatch)
+
+    assert result.success is True
+    assert "narration_transcript" not in result.data
+    assert result.data["metadata"]["speech_ratio"] == 0.0
+    steps_failed = result.data["_analysis_meta"]["steps_failed"]
+    assert any(step.startswith("transcript_whisper:") for step in steps_failed)
+
+
+def test_local_file_records_why_the_transcriber_failed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        Transcriber,
+        "execute",
+        lambda self, inputs: ToolResult(success=False, error="faster-whisper is not installed"),
+    )
+
+    _, result = _enrich_local_file(tmp_path, monkeypatch)
+
+    assert result.success is True
+    assert result.data["_analysis_meta"]["steps_failed"] == [
+        "transcript_whisper: faster-whisper is not installed"
+    ]
