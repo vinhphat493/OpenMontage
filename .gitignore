@@ -117,3 +117,8 @@ pytest-of-*/
 
 # GFPGAN/facexlib download face-detection weights to ./gfpgan/weights at runtime
 gfpgan/
+
+# Monthly Shorts batches: unpublished scripts and licensed music (public repo)
+/batches/
+assets/bgm/cuu-ho/
+assets/bgm/hang-khong/

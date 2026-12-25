@@ -232,11 +232,11 @@ elevenlabs_tts.execute({
 
 **Interfaces — Produces:** `batches/<YYYY-MM>/plan.md`, `batches/<YYYY-MM>/kich-ban/<NN>-<slug>.md`, project `projects/<YYYY-MM>-<NN>-<slug>/`. Trạng thái: `chờ duyệt đề tài`, `chờ duyệt kịch bản`, `đã duyệt`, `đang làm`, `chờ xem`, `xong`, `hỏng`.
 
-- [ ] **Step 1: Test fail** — `tests/test_batch_shorts.py`:
+- [x] **Step 1: Test fail** — `tests/test_batch_shorts.py`:
   - `lo-video.md` có `description` và trỏ tới `batch-director.md`; `skills/INDEX.md` nhắc `batch-director.md`;
   - `batch-director.md` chứa mọi trạng thái ở trên và: `last30days`, `yt-viral`, `yt-plan`, `approval_policy`, `metadata.batch`, `LIBRARY.md`, `freezedetect`, `blackdetect`, `voice_provider`, `không ghi đè`;
   - `git check-ignore` nhận `batches/x.md`, `assets/bgm/cuu-ho/x.wav`, `assets/bgm/hang-khong/x.wav`; `git ls-files batches assets/bgm/cuu-ho assets/bgm/hang-khong` rỗng.
-- [ ] **Step 2: Chạy, thấy fail. Step 3: Viết `batch-director.md`** (tiếng Việt, dưới khoảng 200 dòng), theo mục 4-9 và 11 của thiết kế. Các quyết định phải ghi rõ:
+- [x] **Step 2: Chạy, thấy fail. Step 3: Viết `batch-director.md`** (tiếng Việt, dưới khoảng 200 dòng), theo mục 4-9 và 11 của thiết kế. Các quyết định phải ghi rõ:
   - **Đọc lệnh:** `<số> <YYYY-MM>` là lô mới, `<YYYY-MM>` là làm tiếp. Lô tháng đó đã có mà gõ kèm số: không ghi đè, hỏi làm tiếp hay đặt tên khác (`2027-01-b`). Thiếu hoặc sai dạng thì hỏi lại.
   - **Tìm skill research** ở `~/.claude/skills`, `.claude/skills`, `../.claude/skills`; không có trong danh sách của session thì đọc thẳng `SKILL.md`. Không thấy thì chỉ README rồi dừng. Không đọc cookie trình duyệt, không dùng nguồn cần credit.
   - **Duyệt 1, 2, 3** đúng nội dung mục 4 của thiết kế. Mở lại nguồn và kiểm số liệu xong trước Duyệt 2.
@@ -253,8 +253,8 @@ ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_r
   - **Khác nhau:** trước khi dựng, ghi 4 điều (cảnh mở, thứ tự cỡ cảnh, bối cảnh chính, cách kết) của tập này và 3 tập gần nhất vào `plan.md`; trùng từ hai điều thì đổi.
   - **Hỏng, dừng lô, làm tiếp:** đúng mục 7 của thiết kế. Làm tiếp thì đọc `plan.md` rồi checkpoint của tập đang dở.
   - **Sau Duyệt 3:** chuyển hình và cảnh mới của tập vào kho, cập nhật `LIBRARY.md` và danh sách trong test, chạy test node + `tsc`. Chỉ commit khi người dùng bảo.
-- [ ] **Step 4:** `lo-video.md` chỉ gồm `description`, một câu về hai dạng lệnh với `$ARGUMENTS`, và "làm theo `skills/pipelines/storytelling-shorts/batch-director.md`". Thêm ba đường dẫn vào `.gitignore` rồi mới chép file.
-- [ ] **Step 5: Chạy toàn bộ khối test. Commit** — `feat(storytelling): add /lo-video for monthly batches`
+- [x] **Step 4:** `lo-video.md` chỉ gồm `description`, một câu về hai dạng lệnh với `$ARGUMENTS`, và "làm theo `skills/pipelines/storytelling-shorts/batch-director.md`". Thêm ba đường dẫn vào `.gitignore` rồi mới chép file.
+- [x] **Step 5: Chạy toàn bộ khối test. Commit** — `feat(storytelling): add /lo-video for monthly batches`
 
 ### Task 7: Lô thử, đề tài và kịch bản
 
