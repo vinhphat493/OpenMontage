@@ -11,3 +11,8 @@ Config.overrideWebpackConfig((config) => ({
     },
   },
 }));
+
+// Cloud machines block Remotion's own browser download, so let them name an installed one.
+if (process.env.REMOTION_BROWSER_EXECUTABLE) {
+  Config.setBrowserExecutable(process.env.REMOTION_BROWSER_EXECUTABLE);
+}

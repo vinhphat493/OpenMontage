@@ -73,7 +73,7 @@ Giọng mặc định trong code (`Quang-Toan`) không có trong repo, nên bư�
 
 Dùng cho Hoạt hình 2D với giọng ElevenLabs. Video 3D cần GPU, nên làm trên máy có GPU.
 
-Lệnh dưới dành cho Ubuntu 24.04 và phần này **chưa được chạy thử trên máy thật**. Ubuntu 22.04 thì đổi `libasound2t64` thành `libasound2` (nguồn: [Remotion](https://www.remotion.dev/docs/miscellaneous/linux-dependencies)).
+Lệnh dưới dành cho Ubuntu 24.04. Phần cài và vẽ Hoạt hình 2D đã chạy thử trên Claude Code cloud ngày 25/12/2026 (xem mục con bên dưới). **Chưa chạy được:** Whisper, vì mạng chặn tải model. **Chưa thử:** tạo giọng ElevenLabs. Ubuntu 22.04 thì đổi `libasound2t64` thành `libasound2` (nguồn: [Remotion](https://www.remotion.dev/docs/miscellaneous/linux-dependencies)).
 
 ```bash
 sudo apt update
@@ -94,6 +94,25 @@ cp .env.example .env
 ```
 
 Giọng đọc: mở `.env` và điền `ELEVENLABS_API_KEY=`. Lấy `voice_id` của một giọng trong thư viện giọng ElevenLabs, Claude sẽ hỏi bạn. Mỗi lần tạo giọng, Claude báo số credit ước tính và chờ bạn đồng ý. Không dán khoá API vào khung chat.
+
+### Chạy trong Claude Code cloud
+
+Môi trường này có sẵn Claude Code và repo, nên bỏ hai lệnh `curl ... install.sh` và `git clone`. Mạng ở đây chặn chỗ Remotion tải trình duyệt, vì vậy phải trỏ sang Chromium có sẵn trước khi vẽ:
+
+```bash
+export REMOTION_BROWSER_EXECUTABLE=/opt/pw-browsers/chromium_headless_shell
+```
+
+Muốn dùng lâu dài thì khai biến này trong môi trường cloud, khỏi gõ lại mỗi phiên.
+
+Tên miền cần cho phép trong phần mạng của môi trường cloud:
+
+| Tên miền | Để làm gì |
+|---|---|
+| `huggingface.co`, `cas-server.xethub.hf.co` | Tải model Whisper để canh phụ đề. Có thể còn thiếu tên miền: chưa lần nào tải xong |
+| `api.elevenlabs.io` | Giọng đọc ElevenLabs |
+
+`projects/`, `output/` và `.env` không nằm trong git. Tải video về trước khi đóng phiên cloud.
 
 ---
 
