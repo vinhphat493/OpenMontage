@@ -260,7 +260,7 @@ ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_r
 
 Làm bằng chính `/lo-video 3 2027-01`. Không sửa code ở task này; hướng dẫn sai chỗ nào thì sửa `batch-director.md` và ghi lại lý do.
 
-- [ ] **Step 1:** Chạy research thật bằng cả ba skill, lập bảng 3 đề tài và 1 dự phòng.
+- [x] **Step 1:** Chạy research thật bằng cả ba skill, lập bảng 3 đề tài và 1 dự phòng.
 
 > **DỪNG 3 (Duyệt 1).** Đưa bảng đề tài.
 
