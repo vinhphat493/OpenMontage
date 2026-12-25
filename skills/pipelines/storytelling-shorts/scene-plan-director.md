@@ -41,7 +41,7 @@ elevenlabs_tts.execute({
 })
 ```
 
-- **Credits first.** Before every call, tell the user the estimate and wait for a yes: characters of the **read** text (the `text` above, not the script) x 0.5, plus 10% spare. One measured episode: 922 characters, 461 credits. Say it is an estimate, and compare it with the account balance after the first episode. A retake is a new call. Stop when the next call would go past the approved amount.
+- **Credits first.** Before every call, tell the user the estimate and wait for a yes: characters of the **read** text (the `text` above, not the script) x 0.5, plus 10% spare. One measured episode: 922 characters, 461 credits. Say it is an estimate, and compare it with the account balance after the first episode. A retake is a new call. Stop when the next call would go past the approved amount. In a batch (`brief.metadata.batch`), the total approved at Duyệt 2 is that yes for every call up to the total.
 - No `voice_id` in the brief: stop and ask. Do not call the tool, it would fall back to a default English voice.
 - Always pass `model_id`. The tool's default, `eleven_multilingual_v2`, does not speak Vietnamese.
 

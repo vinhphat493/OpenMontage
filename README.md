@@ -26,8 +26,8 @@ Hoạt hình 2D và 3D vẽ bằng code ngay trên máy, không tốn phí tạo
 | faster-whisper | Canh phụ đề theo giọng | Video kể chuyện | Có sẵn trong `requirements.txt` | `.\.venv\Scripts\python.exe -c "import faster_whisper"` |
 | yt-dlp | Tải video mẫu | Làm giống một video có sẵn | Có sẵn trong `requirements.txt` | `.\.venv\Scripts\yt-dlp.exe --version` |
 | [muse2api](https://github.com/czg86389-hub/muse2api) | Tạo ảnh và clip AI | Nấu ăn, tranh 2D | Theo README của repo đó | `Invoke-RestMethod http://127.0.0.1:18610/readyz` |
-| [last30days](https://github.com/mvanhorn/last30days-skill) | Tìm chuyện đang được quan tâm | Tuỳ chọn, giúp chọn đề tài | Trong Claude Code: `/plugin marketplace add mvanhorn/last30days-skill`, rồi `/plugin install last30days` | Gõ `/last30days` |
-| [yt-viral, yt-plan](https://github.com/Jakeschincariol/youtube-agent-skill) | Xem video nào đang nổi, lên lịch | Tuỳ chọn, giúp chọn đề tài | Trong Claude Code: `/plugin marketplace add Jakeschincariol/youtube-agent-skill`, rồi `/plugin install youtube-agent` | Gõ `/yt-viral` |
+| [last30days](https://github.com/mvanhorn/last30days-skill) | Tìm chuyện đang được quan tâm | Bắt buộc cho `/lo-video`, chọn đề tài | Trong Claude Code: `/plugin marketplace add mvanhorn/last30days-skill`, rồi `/plugin install last30days` | Gõ `/last30days` |
+| [yt-viral, yt-plan](https://github.com/Jakeschincariol/youtube-agent-skill) | Xem video nào đang nổi, lên lịch | Bắt buộc cho `/lo-video`, chọn đề tài | Trong Claude Code: `/plugin marketplace add Jakeschincariol/youtube-agent-skill`, rồi `/plugin install youtube-agent` | Gõ `/yt-viral` |
 
 `muse2api` không phải API chính thức: nó điều khiển trang muse.ai bằng tài khoản của bạn, và có thể hỏng khi trang đổi. Repo này không kèm nó. Không cài thì vẫn làm được Hoạt hình 2D và 3D, chỉ không làm được video nấu ăn và tranh 2D.
 

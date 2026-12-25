@@ -48,7 +48,7 @@ Also present and log `composition_mode` in `decision_log` (`category: "compositi
 
 ### 2. Lock Voice & `bgm_mood`
 
-- Inspect `assets/voices/voice_catalog.json` and select a local VoiceStudio `clone` voice for `voicestudio_tts` (the default, free). Default to `Quang-Toan` for `"vi"` and `Ziboo English Voice 2` for `"en"`.
+- Inspect `assets/voices/voice_catalog.json` and select a local VoiceStudio `clone` voice for `voicestudio_tts` (the default, free). Default to `VoiceStudioTTS().default_voice` for `"vi"` (the voice set in `VOICESTUDIO_VOICE_VI`) and `Ziboo English Voice 2` for `"en"`.
 - When `VoiceStudioTTS().check_ready()` returns `False`, say so and offer two choices: start VoiceStudio, or use ElevenLabs. Never switch on your own. For ElevenLabs, ask for the `voice_id` (the user copies it from their ElevenLabs voice library) and say that it costs credits, which you will ask about again before the call.
 - `bgm_mood` defaults to `"none"` (narration only); do not ask about music. Only when the user asks for music, ask them for a track, place it in `assets/bgm/<mood>/`, and lock that `bgm_mood`. Never use the `temp_*` files in `assets/bgm/` or `assets/sfx/`; they are test tones.
 

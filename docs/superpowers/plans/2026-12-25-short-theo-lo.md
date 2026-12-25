@@ -280,4 +280,4 @@ Làm bằng chính `/lo-video 3 2027-01`. Không sửa code ở task này; hư�
 - [x] **Step 5:** Ghi vào `docs/HANDOFF.md`: thời gian mỗi tập, lỗi gặp, bước còn làm tay, và khuyến nghị nên chạy lô 10, 20 hay 30.
 - [x] **Step 5b (người dùng thêm 2026-12-25):** `/batdau` cho người mới chọn làm 1 video hay làm nhiều video; nhiều video thì đi theo `batch-director.md`.
 - [x] **Step 6: Commit** — `docs: hand off the batch Shorts pilot`
-- [ ] **Step 7:** Một reviewer độc lập đọc toàn bộ nhánh so với thiết kế và mục Review Focus. Sửa lỗi thật, chạy lại test. Không push, không merge: hỏi người dùng.
+- [x] **Step 7:** Một reviewer độc lập đọc toàn bộ nhánh so với thiết kế và mục Review Focus. Sửa lỗi thật, chạy lại test. Không push, không merge: hỏi người dùng.

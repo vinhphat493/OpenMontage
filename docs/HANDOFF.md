@@ -36,6 +36,14 @@ Lỗi đã gặp:
 - `700.000` bị đọc thành "bảy trăm phẩy không không không" (`tools/audio/tts_normalizer_vi.py`), chưa sửa. Tạm viết "bảy trăm nghìn".
 - `hook_scorer` chấm mọi hook chuyện có thật là "WEAK": bộ công thức của nó dành cho video tiền bạc, công việc.
 
+Lỗi nhỏ reviewer cuối nhánh tìm ra, chưa sửa:
+- `caption_words`: số đọc là "năm" đứng cạnh chữ "năm" ("ngày 5 tháng 5 năm 2010") thì phụ đề lệch một hai chữ. Không mất chữ.
+- `expand_numbers` chưa tách ngày có gạch chéo và giờ kiểu `14h30`. Bài có nhiều chỗ như vậy sẽ rơi về chia đều thời gian.
+- `WorldMap` phẳng bị cắt ở kinh tuyến 180: chuyện Mexico tới quần đảo Marshall phải dùng `globe`, hoặc sửa trước. `circles[].label` không được vẽ; tên nước sai ở `highlight` thì im lặng bỏ qua.
+- Tàu dài (`titanic`, `recovery-carrier`) quay mũi về máy quay thì méo vọt ra ngoài khung. Truyền `persp={900}` như `heroes.tsx`.
+- `Stopwatch`: `t` bằng hoặc quá `max` thì vòng màu biến mất hoặc sai.
+- `/batdau` gọi `python` trần, không phải `.venv`; Ubuntu mới cài không có lệnh `python`.
+
 Bước còn làm tay, xếp theo đáng tự động hoá trước:
 1. Nối các bước của một tập (ghi checkpoint, trộn âm, kiểm bản cuối, gói đăng): ba file tạm khoảng 130 dòng ở `.superpowers/sdd/2026-12-25-short-theo-lo/` (`stages.py`, `build.py`, `ep.py`), không có trong git. Phiên sau không có chúng thì phải viết lại.
 2. Vẽ hình riêng cho từng chuyện. Kho đã có thêm đáy biển, buồng lái, sông, đất cắt lớp, công tắc và 10 cảnh.
@@ -43,7 +51,7 @@ Bước còn làm tay, xếp theo đáng tự động hoá trước:
 
 ## Điểm yếu còn lại của "Hoạt hình 2D"
 - Đang ngồi mà tay rời đùi thì lộ đầu gối tròn. Người ngồi không quay đầu được, phải đổi cả người sang `view` khác.
-- Phụ đề gom chữ theo số từ, nên hay vắt qua hai câu hoặc hai cảnh ("rồi. Sáng hôm sau,"). `CaptionOverlay` đã nhận `pageBreakAfter` trên từng từ, chưa ai đặt nó cho svg-2d.
+- Phụ đề: `caption_words.py` tự ngắt cụm ở cuối câu và giữ liền ngày tháng, từ ghép. Tập làm trước 2026-12-25 vẫn còn vắt qua hai câu.
 - Cậu học sinh đeo cặp trong mọi cảnh, kể cả ngồi ở nhà: cặp vẽ liền với thân.
 
 ## Góp ý nhỏ của reviewer mốc 3, chưa sửa

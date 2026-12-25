@@ -10,8 +10,9 @@ Người dùng chỉ có ba lần duyệt: đề tài, kịch bản, video cuố
 |---|---|
 | `/lo-video 10 2027-01` | Lô mới: 10 tập cho tháng 1/2027 |
 | `/lo-video 2027-01` | Làm tiếp lô đó, xem mục 8 |
+| `/lo-video 2027-01-b` | Làm tiếp lô thứ hai của tháng đó |
 
-- Thiếu, sai dạng (`<số nguyên dương> <YYYY-MM>`), hoặc chưa có lô tháng đó để làm tiếp: hỏi lại, đừng đoán.
+- Thiếu, sai dạng (`<số nguyên dương> <YYYY-MM>` để lập lô, `<YYYY-MM>` hoặc `<YYYY-MM>-b` để làm tiếp), hoặc chưa có lô tháng đó để làm tiếp: hỏi lại, đừng đoán.
 - Kiểm tra `batches/<lô>/plan.md` trước khi ghi bất cứ thứ gì. Đã có mà lệnh kèm số lượng thì **không ghi đè**: nói lô đó đang tới đâu, rồi hỏi làm tiếp hay lập lô khác tên `2027-01-b`.
 - `<lô>` là `2027-01` hoặc `2027-01-b`, dùng cho tên thư mục, tên project và `brief.metadata.batch`.
 
@@ -56,6 +57,11 @@ Giới hạn:
 
 ### Duyệt 1: đề tài
 
+Thử giọng trước khi gửi, để không hỏng sau khi người dùng đã duyệt xong:
+
+- **VoiceStudio:** `t = VoiceStudioTTS()`, rồi `t.check_ready()` và `t.ensure_clone_voice_profile(t.default_voice)`. Tắt, hoặc không có giọng đó, thì báo ngay trong bảng và chỉ mục 2 của `README.md`.
+- **ElevenLabs**, khi người dùng chọn: hỏi `voice_id` ngay ở lần duyệt này. Chưa có `voice_id` thì chưa sang Duyệt 2.
+
 Gửi bảng đề tài. Bảng phải đủ để bác một đề tài mà không cần mở file khác. Kèm dưới bảng:
 
 - **Dự phòng:** 20% số lượng, làm tròn lên (3 tập thì 1, 10 tập thì 2), để thay đề tài không đủ nguồn.
@@ -70,9 +76,11 @@ Trước khi gửi, với **mọi** bài, kể cả bài lấy từ kho:
 
 - Mở lại từng nguồn và thấy đúng từng số, ngày, tên. Dữ kiện chính cần 2 nguồn độc lập. Không đủ nguồn thì thay bằng đề tài dự phòng và nói rõ đã thay.
 - Viết theo `script-director.md`: chấm 3 hook, khai `say` và `compounds`. Cùng dạng với bài trong kho: hook, lời đọc từng cảnh, hình dự kiến, bảng nguồn. Đầu file ghi số giây ước tính và những thứ phải vẽ mới.
-- Dài 45-60 giây. Ngắn hơn thì thêm chi tiết có nguồn, không kéo chậm giọng. Đếm số chữ của **chữ đọc** (sau `spoken_text` và `normalize_for_tts`), chia 2,9: đó là tốc độ đo thật của `Quang-Toan` trên ba bài dài hơn 60 giây, tức 60 giây khoảng 175 chữ. Ngày tháng đầy đủ đọc mất 3-4 giây, nên để trên thẻ hình.
+- Dài 45-60 giây. Ngắn hơn thì thêm chi tiết có nguồn, không kéo chậm giọng. Đếm số chữ của **chữ đọc** (sau `spoken_text` và `normalize_for_tts`), chia 2,9: đó là tốc độ đo thật của giọng `Quang-Toan` trên ba bài dài hơn 60 giây, tức 60 giây khoảng 175 chữ. Giọng khác thì đo lại từ tập đầu. Ngày tháng đầy đủ đọc mất 3-4 giây, nên để trên thẻ hình.
 
-Gửi một bảng tóm tắt (hook, số giây, thứ phải vẽ mới) và đường dẫn từng file. Người dùng sửa thẳng trong file hoặc nói trong chat đều được. Dùng ElevenLabs thì báo ở đây: tổng số ký tự của **chữ đọc** x 0,5, cộng 10% để đọc lại.
+Gửi một bảng tóm tắt (hook, số giây, thứ phải vẽ mới) và đường dẫn từng file. Người dùng sửa thẳng trong file hoặc nói trong chat đều được. Dùng ElevenLabs thì báo ở đây: tổng số ký tự của **chữ đọc** x 0,5, cộng 10% để đọc lại. Câu duyệt cho tổng credit này tính cho mọi lần gọi tới hết con số đó, không hỏi lại từng lần. Ghi con số vào `plan.md`, trừ dần sau mỗi lần gọi.
+
+Luôn kèm câu này, vì người dùng cần biết mình đang duyệt gì: "Duyệt kịch bản cũng là cho tôi tự làm phần cảnh và hình. Bạn xem lại ở video cuối."
 
 Rồi dừng, chờ trả lời. Duyệt được từng bài: bài nào duyệt rồi thì đổi sang `đã duyệt` và dựng trước.
 
@@ -80,7 +88,7 @@ Rồi dừng, chờ trả lời. Duyệt được từng bài: bài nào duyệt
 
 Không đợi cả lô: tập nào xong thì đưa tập đó. Mỗi tập gồm đường dẫn video, thumbnail, tiêu đề, mô tả, độ dài, và những điều còn nghi ngờ (ví dụ "giây 12: Whisper nghe không chắc chữ Okene").
 
-Bị yêu cầu sửa thì quay lại đúng bước liên quan, không làm lại cả tập.
+Bị yêu cầu sửa thì đổi tập đó về `đang làm`, ghi yêu cầu vào `plan.md`, rồi quay lại đúng bước liên quan, không làm lại cả tập.
 
 ## 5. Ghi duyệt trước
 
@@ -98,7 +106,7 @@ Có mục đó thì hai bước này ghi checkpoint `completed` với `human_app
 | `batch` | tên lô, ví dụ `"2027-01"`. `brief.metadata.batch` bật luật vẽ người thật của lô (`skills/svg-2d/SKILL.md`) |
 | `visual_mode` | `"svg-2d"` |
 | `target_duration_sec` | `60` |
-| `voice_provider`, `voice` | theo Duyệt 1. Mặc định `"voicestudio"`, `"Quang-Toan"` |
+| `voice_provider`, `voice` | theo Duyệt 1. Mặc định `"voicestudio"` và `VoiceStudioTTS().default_voice`, tức giọng đặt ở `VOICESTUDIO_VOICE_VI` trong `.env`. ElevenLabs thì là `voice_id` |
 | `bgm_mood` | `"cuu-ho"` cho cứu hộ, lịch sử; `"hang-khong"` cho tai nạn máy bay, tàu vũ trụ, khoa học |
 
 Không có thư mục nhạc đó trong `assets/bgm/` (máy mới, máy cloud) thì để `"none"` và báo ở Duyệt 1. Tiếng động tạo bằng `make_sfx.py`, không dùng file `temp_*`.
@@ -138,12 +146,12 @@ Sửa tối đa 2 vòng mỗi tập. Vòng sửa theo yêu cầu ở Duyệt 3 k
 
 1. Đọc `plan.md`. Nói một câu: bao nhiêu tập xong, đang ở đâu, làm gì kế tiếp.
 2. Có dòng `đang làm`: đọc các checkpoint trong `projects/<lô>-<NN>-<slug>/` và làm tiếp từ bước chưa `completed`. Giọng, ảnh, video đã có và dùng được thì giữ, không tạo lại.
-3. Không có thì lấy tập `đã duyệt` đầu tiên. Tập `chờ xem` thì nhắc người dùng xem. Tập `xong` không đụng tới.
+3. Không có thì lấy tập `đã duyệt` đầu tiên. Tập `chờ xem` thì nhắc người dùng xem. Tập `xong` không đụng tới. Tập `hỏng` thì nhắc lý do và hỏi có làm lại không; đồng ý thì đổi về `đang làm`, đếm lại 2 vòng sửa.
 4. Lô còn ở Duyệt 1 hoặc 2: gửi lại đúng bảng đó và chờ. Im lặng không phải là duyệt.
 
 ## 9. Sau Duyệt 3
 
-Đổi trạng thái sang `xong`, rồi mới đưa đồ mới của tập vào kho (repo công khai, ai cũng xem được):
+Ghi checkpoint `publish` của tập được duyệt là `completed` với `human_approved=True`, kèm lời người dùng, và đổi trạng thái sang `xong`. Rồi mới đưa đồ mới của tập vào kho (repo công khai, ai cũng xem được):
 
 - Nhân vật, bối cảnh, đồ vật: chuyển vào `remotion-composer/src/svg/tv/` hoặc `world/`. Vật chỉ có nghĩa trong một chuyện thì để lại trong project.
 - Cảnh hoàn chỉnh: chép vào `remotion-composer/src/svg/world/scenes/`.
