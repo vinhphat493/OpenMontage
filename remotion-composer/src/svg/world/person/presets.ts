@@ -21,4 +21,6 @@ export const PEOPLE: Record<string, PersonSpec> = {
   teen: {build: 'teen', hair: 'curly', hairColor: PAL.hair.black, outfit: 'tshirt', top: '#3f8f8a', bottom: '#2f4f8a', skin: PAL.skin[3]},
   elderWoman: {build: 'elder', hair: 'bun', hairColor: PAL.hair.grey, glasses: true, outfit: 'sweater', top: '#a05a6a', bottom: '#4a4f5c', skin: PAL.skin[0]},
   telegraphist: {build: 'adult', hair: 'side', hairColor: PAL.hair.chestnut, facial: 'mustache', outfit: 'shirt', top: '#e9e2cf', bottom: '#3a3a42', tie: true, accent: '#3a3a42', belt: '#4a3a2a'},
+  cook: {build: 'adult', hair: 'short', hairColor: PAL.hair.black, outfit: 'tshirt', top: '#efe6cf', bottom: '#3d5a80', skin: PAL.skin[4]},
+  farmer: {build: 'adult', hair: 'short', hairColor: PAL.hair.black, hat: 'sunhat', hatColor: '#e3c97f', outfit: 'tshirt', top: '#3f8f8a', bottom: '#5a4a3a', skin: PAL.skin[3]},
 };

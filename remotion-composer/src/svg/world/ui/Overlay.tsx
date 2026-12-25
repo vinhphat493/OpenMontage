@@ -178,3 +178,36 @@ export const Hourglass: React.FC<{x: number; y: number; s?: number; progress: nu
     </g>
   );
 };
+
+/** Paper label with an optional pointer. */
+export const Tag: React.FC<{ x: number; y: number; text: string; size?: number; c?: string; ink?: string; to?: [number, number]; o?: number }> = ({ x, y, text, size = 46, c = "#fbf6ea", ink = INK, to, o = 1 }) => {
+  const w = text.length * size * 0.58 + 60, h = size * 1.75;
+  return (
+    <g opacity={o}>
+      {to && <path d={`M ${x} ${y} L ${to[0]} ${to[1]}`} stroke={INK} strokeWidth={14} strokeLinecap="round" />}
+      {to && <path d={`M ${x} ${y} L ${to[0]} ${to[1]}`} stroke={c} strokeWidth={6} strokeLinecap="round" />}
+      <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={h * 0.28} fill={c} stroke={INK} strokeWidth={6} />
+      <text x={x} y={y + size * 0.35} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={size} fill={ink}>{text}</text>
+    </g>
+  );
+};
+
+const ARM = { stroke: INK, strokeWidth: 8, strokeLinejoin: "round" as const };
+/** The arming switch: needle at -1 = AN TOÀN, 1 = BẬT, 0 = halfway. mud 0..1 covers it with soil. */
+export const ArmSwitch: React.FC<{ x: number; y: number; s?: number; pos: number; mud?: number; glow?: number }> = ({ x, y, s = 1, pos, mud = 0, glow = 0 }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    {glow > 0 && <circle r={390} fill="#f4c430" opacity={0.16 * glow} />}
+    <rect x={-320} y={-300} width={640} height={620} rx={46} fill="#8d98a3" {...ARM} />
+    <rect x={-292} y={-272} width={584} height={564} rx={34} fill="none" stroke={shade("#8d98a3", 1.25)} strokeWidth={8} />
+    {[[-270, -250], [270, -250], [-270, 270], [270, 270]].map(([a, b]) => <g key={`${a}${b}`}><circle cx={a} cy={b} r={19} fill="#c9ccd0" stroke={INK} strokeWidth={6} /><path d={`M ${a - 10} ${b - 8} l 20 16`} stroke={INK} strokeWidth={6} /></g>)}
+    <circle cy={36} r={206} fill="#2b3138" {...ARM} />
+    <path d="M -178 -18 A 186 186 0 0 1 -92 -126" fill="none" stroke="#4fae62" strokeWidth={30} /><path d="M 92 -126 A 186 186 0 0 1 178 -18" fill="none" stroke="#d9443a" strokeWidth={30} />
+    <rect x={-290} y={-248} width={236} height={78} rx={16} fill="#4fae62" stroke={INK} strokeWidth={6} /><rect x={92} y={-248} width={160} height={78} rx={16} fill="#d9443a" stroke={INK} strokeWidth={6} />
+    <text x={-172} y={-194} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={46} fill="#fff">AN TOÀN</text><text x={172} y={-194} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={46} fill="#fff">BẬT</text>
+    <g transform={`translate(0 36) rotate(${pos * 50})`}><path d="M -30 40 L -18 -150 L 0 -178 L 18 -150 L 30 40 Z" fill="#f7f4ee" {...ARM} /><circle r={56} fill="#c9ccd0" {...ARM} /><path d="M 0 -26 V 26" stroke={INK} strokeWidth={9} /></g>
+    {mud > 0 && <g opacity={Math.min(1, mud * 1.6)} transform={`translate(${(1 - mud) * 260} ${(1 - mud) * 60})`} fill="#6b4f38" stroke={INK} strokeWidth={7} strokeLinejoin="round">
+      <path d="M -330 -60 Q -300 -210 -170 -190 Q -60 -260 40 -170 Q 190 -220 250 -90 Q 350 -20 280 90 Q 300 230 130 240 Q 0 320 -120 240 Q -290 260 -290 110 Q -370 40 -330 -60 Z" />
+      <path d="M -210 -60 q 60 -50 120 -10 M 60 60 q 60 -40 130 0 M -150 140 q 50 -30 110 0" fill="none" stroke="#8a6a4c" strokeWidth={14} strokeLinecap="round" />
+    </g>}
+  </g>
+);

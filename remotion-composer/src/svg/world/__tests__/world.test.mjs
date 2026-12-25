@@ -71,10 +71,24 @@ const PROPS = {
     DateCard: 'x={540} y={900} date="5/8/2010" place="Chile"', NumberCard: "x={540} y={900} value={33}", MemorialCard: 'x={540} y={900} lines={["a"]}',
     CompareCard: 'x={540} y={900} left={["a", "1"]} right={["b", "2"]}', Gauge: "x={540} y={900} value={0.5}", BarMeter: "x={540} y={900} value={0.5}",
     Stopwatch: "x={540} y={900} t={12}", Ruler: "x={540} y={900} len={400}", Counter: "x={540} y={900} value={17}", SwitchPanel: "x={540} y={900} n={8} on={7}",
-    Hourglass: "x={540} y={900} progress={0.4}",
+    Hourglass: "x={540} y={900} progress={0.4}", Tag: 'x={540} y={900} text="Ấm" to={[540, 1100]}', ArmSwitch: "x={540} y={900} pos={1} mud={0.5} glow={1}",
   },
+  Hand: { Hand: 'x={400} y={900} c="#d9a37a" curl={0.5}' },
+  Swimmer: { Swimmer: "x={400} y={900} t={1} torch" },
+  Sea: {
+    Bubbles: "t={1} x={400} y={900}", Depth: 't={1} deep={0.5} bed={1200} id="a"', Beam: 'x={0} y={900} a={10} id="b"', Dark: 'x={540} y={900} r={600} id="c"',
+    Wreck: "x={540} y={900}",
+  },
+  CapsizedRoom: { RoomWater: "t={1}", Can: "x={400} y={900}", Plank: "x={400} y={900}", Pot: "x={400} y={900}" },
+  Cockpit: {
+    PilotBack: 'x={400} y={900} hair="#3b2a24" skin="#d9a37a" reach={1}', CockpitFrame: "power={1} flick={1} t={1}", EngineCut: "x={540} y={900} t={1} spin={1}",
+  },
+  River: { IronBridge: "y={900}", Hail: "t={1}", Bank: "t={1} speed={90} dusk" },
+  Night: { BareTree: "x={540} y={900}" },
+  Soil: { Soil: "top={600}", Piece: "x={540} y={900} kind={0}" },
 };
-const FILES = { Backdrop: "scene/Backdrop", Machines: "scene/Machines", Props: "scene/Props", Structures: "scene/Structures", Overlay: "ui/Overlay" };
+const FILES = { Backdrop: "scene/Backdrop", Machines: "scene/Machines", Props: "scene/Props", Structures: "scene/Structures", Overlay: "ui/Overlay", Hand: "person/Hand", Swimmer: "person/Swimmer",
+  Sea: "scene/Sea", CapsizedRoom: "scene/CapsizedRoom", Cockpit: "scene/Cockpit", River: "scene/River", Night: "scene/Night", Soil: "scene/Soil" };
 
 for (const [file, parts] of Object.entries(PROPS)) {
   test(`every part of ${FILES[file]} draws`, async () => {
@@ -95,6 +109,32 @@ test("a map draws with a marker and a route", async () => {
       markers={[{ at: [-70.5, -27.2], label: "San José" }]} routes={[{ from: [-70.65, -33.45], to: [-70.5, -27.2], progress: 0.5 }]} />])`,
     `import { WorldMap } from "../world/map/WorldMap";`);
 });
+
+test("every background for a Shot draws", async () => {
+  await drawAll(
+    `[["depth", depthPlace("d", 0.4, 1200)], ["room", Room], ["river", riverPlace("dusk")], ["storm", stormPlace(3)], ["night", nightSky()], ["field", NightField]]
+      .map(([k, P]) => [k, <P cam={{ x: 0, y: 0, zoom: 1 }} t={1} />])`,
+    `import { depthPlace } from "../world/scene/Sea"; import { Room } from "../world/scene/CapsizedRoom";
+     import { riverPlace, stormPlace } from "../world/scene/River"; import { nightSky, NightField } from "../world/scene/Night";`);
+});
+
+const APPROVED = {
+  "capsized-ship": ["SinkingWreck", "AirPocket", "HandsInTheDark"],
+  "river-landing": ["WeatherRadar", "RiverFromAbove", "LandingFromAbove"],
+  "lost-bomb": ["OneAgainstMany", "LampsInTurn", "MudImpact", "DeepDescent"],
+};
+for (const [file, names] of Object.entries(APPROVED)) {
+  test(`every approved scene of ${file} draws from start to end`, async () => {
+    const source = readFileSync(path.join(worldDir, `scenes/${file}.tsx`), "utf8");
+    assert.deepEqual([...source.matchAll(/^export const (\w+)/gm)].map((m) => m[1]), names);
+    const library = readFileSync(path.join(worldDir, "../../../../skills/svg-2d/LIBRARY.md"), "utf8");
+    for (const name of names) assert.ok(library.includes(`\`${name}\``), `${name} is not in LIBRARY.md`);
+    await drawAll(
+      `[${names.map((n) => `["${n}", M.${n}]`).join(",")}].flatMap(([k, S]) => [0, 2, 4].map((t) =>
+        [k + t, <S t={t} dur={4} frame={t * 30} fps={30} globalSec={20 + t} words={[]} wordTuples={[]} />]))`,
+      `import * as M from "../world/scenes/${file}";`);
+  });
+}
 
 test("nothing in the kit depends on the clock, luck or outside files", () => {
   const files = readdirSync(worldDir, { recursive: true, withFileTypes: true })
