@@ -2,9 +2,9 @@
 
 ## When To Use
 
-You are starting an audio-first vertical `9:16` Vietnamese storytelling short (`storytelling-shorts`). This pipeline produces `45–90s` (`1080x1920 @ 30fps`, `48kHz` stereo) narrated shorts with local VoiceStudio clone TTS (`voicestudio_tts`), `faster-whisper` word-level alignment, and one of three visual modes: deterministic 3D stages (`cartoon-3d`, default), Character Sheet 2D scenes (`hybrid-2d`), or a 2D TV-cartoon look drawn in code (`svg-2d`).
+You are starting an audio-first vertical `9:16` Vietnamese storytelling short (`storytelling-shorts`). This pipeline produces `45–90s` (`1080x1920 @ 30fps`, `48kHz` stereo) narrated shorts with local VoiceStudio clone TTS (`voicestudio_tts`, the free default) or ElevenLabs (`elevenlabs_tts`, paid, only when the user picks it), word-level timing, and one of three visual modes: deterministic 3D stages (`cartoon-3d`, default), Character Sheet 2D scenes (`hybrid-2d`), or a 2D TV-cartoon look drawn in code (`svg-2d`).
 
-Your job in this stage is to lock the story concept, present and log `visual_mode_selection`, lock the VoiceStudio clone voice and `bgm_mood`, and present both composition runtimes and authoring modes before any script or generation begins.
+Your job in this stage is to lock the story concept, present and log `visual_mode_selection`, lock the voice and `bgm_mood`, and present both composition runtimes and authoring modes before any script or generation begins.
 
 ## Visual Mode Selection (MANDATORY — `cartoon-3d` default vs `hybrid-2d` vs `svg-2d`)
 
@@ -46,9 +46,10 @@ Also present and log `composition_mode` in `decision_log` (`category: "compositi
 - Otherwise, confirm the topic, target audience, emotional arc, and target duration (`45`, `60`, or `90` seconds).
 - **Ask for the narration language:** `"vi"` (default) or `"en"`. Script, hooks, narration, captions, on-screen text, titles, and description all use it. Where a later stage director says "Vietnamese", read it as this language.
 
-### 2. Lock VoiceStudio Voice & `bgm_mood`
+### 2. Lock Voice & `bgm_mood`
 
-- Inspect `assets/voices/voice_catalog.json` and select a local VoiceStudio `clone` voice for `voicestudio_tts` (zero paid cloud TTS). Default to `Quang-Toan` for `"vi"` and `Ziboo English Voice 2` for `"en"`.
+- Inspect `assets/voices/voice_catalog.json` and select a local VoiceStudio `clone` voice for `voicestudio_tts` (the default, free). Default to `VoiceStudioTTS().default_voice` for `"vi"` (the voice set in `VOICESTUDIO_VOICE_VI`) and `Ziboo English Voice 2` for `"en"`.
+- When `VoiceStudioTTS().check_ready()` returns `False`, say so and offer two choices: start VoiceStudio, or use ElevenLabs. Never switch on your own. For ElevenLabs, ask for the `voice_id` (the user copies it from their ElevenLabs voice library) and say that it costs credits, which you will ask about again before the call.
 - `bgm_mood` defaults to `"none"` (narration only); do not ask about music. Only when the user asks for music, ask them for a track, place it in `assets/bgm/<mood>/`, and lock that `bgm_mood`. Never use the `temp_*` files in `assets/bgm/` or `assets/sfx/`; they are test tones.
 
 ### 3. Build `brief` & `decision_log`
@@ -56,7 +57,8 @@ Also present and log `composition_mode` in `decision_log` (`category: "compositi
 Store in `brief.metadata`:
 - `visual_mode` (`"cartoon-3d"` | `"hybrid-2d"` | `"svg-2d"`, default `"cartoon-3d"`)
 - `style_card` (for `cartoon-3d`: `"diorama"` | `"painted"` | `"pbr"`)
-- `voice` (VoiceStudio clone voice id)
+- `voice_provider`: `"voicestudio"` (default, also when the field is missing) | `"elevenlabs"`
+- `voice`: VoiceStudio clone voice name, or the ElevenLabs `voice_id`
 - `bgm_mood`
 - `aspect_ratio`: `"9:16"`
 - `target_duration_range`: `"45-90s"`
@@ -68,7 +70,7 @@ Store in `brief.metadata`:
 ### 4. Quality Gate
 
 - `visual_mode_selection`, `render_runtime_selection`, and `composition_mode` are all logged in `decision_log`.
-- Local VoiceStudio `clone` voice and `bgm_mood` are locked (`budget_default_usd: 0.0`).
+- Voice and `bgm_mood` are locked. VoiceStudio keeps the budget at `budget_default_usd: 0.0`; ElevenLabs only after the user picked it.
 
 ---
 

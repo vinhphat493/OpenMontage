@@ -1,14 +1,19 @@
 ---
-description: Người mới bắt đầu ở đây - bấm chọn từng bước để làm video đầu tiên
+description: Người mới bắt đầu ở đây - bấm chọn từng bước để làm một video hoặc nhiều video
 ---
 
-Dẫn người mới từng bước tới video đầu tiên. Mỗi lần chỉ hỏi MỘT câu bằng `AskUserQuestion` (không có tool này thì in danh sách đánh số). Nói tiếng Việt, tránh thuật ngữ, đặt lựa chọn gợi ý lên đầu. Bỏ qua câu người dùng đã trả lời sẵn.
+Dẫn người mới từng bước tới video của họ. Mỗi lần chỉ hỏi MỘT câu bằng `AskUserQuestion` (không có tool này thì in danh sách đánh số). Nói tiếng Việt, tránh thuật ngữ, đặt lựa chọn gợi ý lên đầu. Bỏ qua câu người dùng đã trả lời sẵn.
 
-## 1. Bạn muốn làm gì?
+## 1. Làm một video hay nhiều video?
+
+- **Một video** (gợi ý cho lần đầu): làm từ mục 2 trở đi.
+- **Nhiều video cho một tháng** (`/lo-video`): hiện chỉ có Short kể chuyện có thật. Hỏi số video (3 để chạy thử, gợi ý / 10 / 20 / 30), rồi hỏi tháng. Kiểm tra máy ở phần Kể chuyện của mục 4, sau đó đọc `AGENT_GUIDE.md` và làm theo `skills/pipelines/storytelling-shorts/batch-director.md` như khi gõ `/lo-video <số video> <YYYY-MM>`. Bỏ qua các mục còn lại của file này. Nói trước: họ duyệt ba lần (đề tài, kịch bản, video cuối).
+
+## 2. Bạn muốn làm loại nào?
 
 Video nấu ăn / Video kể chuyện / Làm giống video mẫu
 
-## 2. Hỏi tiếp theo loại đã chọn
+## 3. Hỏi tiếp theo loại đã chọn
 
 - **Nấu ăn** (`cooking-asmr`): món gì (gợi ý 3 món) → chữ trên video: tiếng Việt / tiếng Anh / không chữ → 30 / 45 / 60 giây
 - **Kể chuyện** (`storytelling-shorts`): chủ đề (gợi ý 3) → tiếng Việt / tiếng Anh → hình: 3D / tranh 2D / Hoạt hình 2D (chuyện có nhân vật trò chuyện, đi lại thì gợi ý Hoạt hình 2D, còn lại gợi ý 3D) → 45 / 60 / 90 giây
@@ -18,7 +23,7 @@ Người dùng gõ thời lượng ngoài 30-60 giây (nấu ăn) hoặc 45-90 g
 
 Không hỏi về nhạc. Mặc định, video nấu ăn dùng tiếng có sẵn trong clip, video kể chuyện chỉ có giọng đọc. Người dùng tự yêu cầu nhạc thì xin họ file nhạc.
 
-## 3. Kiểm tra máy
+## 4. Kiểm tra máy
 
 Không dùng `get_status()` cho hai dịch vụ này: nó báo sẵn sàng cả khi dịch vụ đang tắt.
 
@@ -35,15 +40,17 @@ Không dùng `get_status()` cho hai dịch vụ này: nó báo sẵn sàng cả 
   python -c "from tools.audio.voicestudio_tts import VoiceStudioTTS; print(VoiceStudioTTS().check_ready())"
   ```
 
-  Kết quả bắt đầu bằng `(False`: mở ứng dụng VoiceStudio.
+  Kết quả bắt đầu bằng `(False`: hỏi về giọng đọc: Mở VoiceStudio (miễn phí, gợi ý) / Dùng ElevenLabs (tốn credit). Kết quả `(True` thì không hỏi, dùng VoiceStudio.
 
-Chưa sẵn sàng thì chỉ cách bật, rồi hỏi: Đã bật, kiểm tra lại / Dừng.
+  Chọn ElevenLabs: xin `voice_id` lấy từ thư viện giọng ElevenLabs. Khoá API người dùng tự điền vào `.env` (`ELEVENLABS_API_KEY`), không dán vào chat. Trước khi tạo giọng luôn báo số credit ước tính và chờ đồng ý.
 
-## 4. Tóm tắt lựa chọn
+Dịch vụ chưa sẵn sàng thì chỉ cách bật, rồi hỏi: Đã bật, kiểm tra lại / Dừng.
+
+## 5. Tóm tắt lựa chọn
 
 Tóm tắt trong vài dòng, rồi hỏi: Bắt đầu / Sửa lại.
 
-## 5. Chạy pipeline
+## 6. Chạy pipeline
 
 Theo Rule Zero trong `AGENT_GUIDE.md`. Ghi các lựa chọn vào `brief.metadata` và không hỏi lại. Câu bắt buộc khác của pipeline vẫn hỏi, bằng lời dễ hiểu và kèm gợi ý.
 

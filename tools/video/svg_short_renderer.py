@@ -273,9 +273,10 @@ def build_svg_short_props(
             end_ms = round(float(w["end_sec"]) * 1000.0)
         else:
             end_ms = round(float(w.get("endMs", start_ms)))
-        built_words.append(
-            {"word": word, "startMs": max(0, int(start_ms)), "endMs": max(int(start_ms), int(end_ms))}
-        )
+        built = {"word": word, "startMs": max(0, int(start_ms)), "endMs": max(int(start_ms), int(end_ms))}
+        if w.get("page_break_after"):
+            built["pageBreakAfter"] = True
+        built_words.append(built)
 
     total_frames = max_end_frame if built_timeline else resolved_fps * 5
 

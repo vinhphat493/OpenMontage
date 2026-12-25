@@ -77,3 +77,13 @@ def test_guide_examples_pass_all_three_gates(tmp_path: Path) -> None:
     timeline = [{"id": "s01", "start_sec": 0, "duration_sec": 2}, {"id": "s02", "start_sec": 2, "duration_sec": 2}]
     words = [{"word": "Cháu", "start_sec": 0.5, "end_sec": 1.5}]
     assert _sheet(episode, tmp_path, timeline=timeline, words=words).is_file()
+
+
+@pytest.mark.parametrize("scene", ["mine", "map", "plane", "mixed"])
+def test_world_mix_sheet(scene: str, tmp_path: Path) -> None:
+    """Both kits in one episode, with captions that show "San José" and "33"."""
+    episode = FIXTURES / "world_mix"
+    timeline = [s for s in json.loads((episode / "timeline.json").read_text(encoding="utf-8")) if s["id"] == scene]
+    words = json.loads((episode / "words.json").read_text(encoding="utf-8"))
+    assert {"José", "33"} <= {w["word"] for w in words}
+    assert _sheet(episode, tmp_path, timeline=timeline, words=words).is_file()

@@ -1,7 +1,7 @@
 # Drawing a new character or set
 
-Look in the library first (`skills/svg-2d/SKILL.md`, section 2). This file is for what it lacks. That
-skill also has a full example of a character made from an existing one.
+Look in the library first (`skills/svg-2d/LIBRARY.md`). This file is for what it lacks.
+`skills/svg-2d/SKILL.md` has a full example of a character made from an existing one.
 
 ## 1. Design sheet (before any code)
 

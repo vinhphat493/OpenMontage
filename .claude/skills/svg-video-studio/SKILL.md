@@ -8,7 +8,8 @@ description: Use when asked to make a short vertical video (YouTube Shorts, TikT
 Make a finished 1080x1920 MP4 from code: cartoon characters in drawn sets, animated frame by frame in
 Remotion, with a sourced script, voice-over, captions, music/SFX, and a loudness-normalised render.
 Characters, sets, light and motion come from the library in `remotion-composer/src/svg/tv/`, imported
-as `@svg-kit/tv/*`. **How to use it: `skills/svg-2d/SKILL.md`.** This skill is the production workflow
+as `@svg-kit/tv/*`; people by job, vehicles, maps and machines from `@svg-kit/world/*`.
+**How to use it: `skills/svg-2d/SKILL.md`. What is in it: `skills/svg-2d/LIBRARY.md`.** This skill is the production workflow
 around it.
 
 **Core principle:** the human decides what is said and what is spent; you build everything else,
@@ -29,6 +30,9 @@ check it with your own eyes (rendered stills), and never invent facts, character
 4. **True stories / disasters:** tell them as survival and rescue. No gore, no graphic detail, no
    death counts as spectacle. Real people appear only as generic silhouettes (`Silhouette` in the kit):
    no faces, no likeness, no real photos, no copyrighted portraits. Label drawings "minh hoạ" (`IllustrationTag`).
+   Exception: an episode of a monthly batch (`brief.metadata.batch` is set) shows real people as generic
+   people with faces: still no likeness, no logos or flags, and no label. Anyone who died stays a
+   `Silhouette` or a `MemorialCard`, without injuries.
 5. **"What if" is a hypothesis:** say so on screen ("GIẢ ĐỊNH") and in the voice-over.
 6. **Zero cloud cost.** Voice comes from the local `voicestudio_tts` clone TTS (`http://127.0.0.1:3900`);
    never a paid cloud TTS/music API. If a paid provider is ever proposed, ask first with the exact cost,
@@ -91,8 +95,8 @@ Do these in order. Each step has an artefact; don't start the next step without 
 
 ## The kit
 
-- `skills/svg-2d/SKILL.md`: the characters, sets, light, moods, shot sizes, worked examples, and how to
-  add a character or set to the library.
+- `skills/svg-2d/LIBRARY.md`: every character, set, person, vehicle, map, machine and card already drawn.
+- `skills/svg-2d/SKILL.md`: light, moods, shot sizes, worked examples, and how to add to the library.
 - `remotion-composer/src/svg/core.tsx` (`@svg-kit/core`): `SAFE_BOX`, `fadeIn/fadeOut/pop/seg/lerp`,
   `txt()` for outlined SVG text, `shakeAt`.
 - `scripts/` (Python 3 + numpy + ffmpeg): `make_sfx.py`, `finalize.py`.

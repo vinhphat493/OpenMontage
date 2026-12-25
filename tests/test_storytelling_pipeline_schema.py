@@ -49,7 +49,6 @@ EXPECTED_DIRECTOR_FILES = {
 
 FORBIDDEN_PAID_CLOUD_TOOLS = {
     "openai_tts",
-    "elevenlabs_tts",
     "inworld_tts",
     "kling_tts",
     "tts_selector",
@@ -71,6 +70,16 @@ def test_storytelling_manifest_loads_and_validates() -> None:
     assert "cartoon-3d" in mode_names
     assert "hybrid-2d" in mode_names
     assert "svg-2d" in mode_names
+
+
+def test_no_mode_forces_voicestudio_on_a_machine_without_it() -> None:
+    manifest = load_pipeline(PIPELINE_NAME)
+    voices = {"voicestudio_tts", "elevenlabs_tts"}
+    for mode in manifest["production_modes"]:
+        assert voices <= set(mode["optional_tools"]), mode["name"]
+        assert not voices & set(mode["required_tools"]), mode["name"]
+    scene_plan = next(s for s in manifest["stages"] if s["name"] == "scene_plan")
+    assert not voices & set(scene_plan.get("required_tools", []))
 
 
 def test_storytelling_manifest_stage_order_and_approval_gates() -> None:
@@ -114,7 +123,7 @@ def test_storytelling_manifest_tools_declared_and_registered() -> None:
     registry.discover()
 
     assert "hook_scorer" in get_stage_tools(manifest, "script")
-    assert "voicestudio_tts" in get_stage_tools(manifest, "scene_plan")
+    assert {"voicestudio_tts", "elevenlabs_tts"}.issubset(get_stage_tools(manifest, "scene_plan"))
     assert {"muse2api_image", "muse2api_video"}.issubset(
         get_stage_tools(manifest, "assets")
     )
@@ -182,6 +191,11 @@ def test_director_skills_contain_required_contracts() -> None:
     # scene-plan-director
     for token in (
         "voicestudio_tts",
+        "elevenlabs_tts",
+        "eleven_v4",
+        "with_timestamps",
+        "voice_id",
+        "credit",
         "flush-memory",
         "faster-whisper",
         "vi_alignment",
