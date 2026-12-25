@@ -5,12 +5,15 @@ Chỉ ghi điều chưa có trong code, `CLAUDE.md` và `docs/superpowers/`. Xon
 ## Trạng thái plan (đừng tin ô `- [ ]`, chưa plan nào được tick)
 - **Đã vào `origin/main`:** `cartoon3d-engine-v2`, `cartoon3d-engine-v3`, `phase2-implementation`, `svg-2d-pipeline-uplift`; `moc0-spike-report` là báo cáo.
 - **Đã merge `feat/hoat-hinh-tv-2d` vào `main` ngày 2026-12-25:** `hoat-hinh-tv-2d-moc-1`, `hoat-hinh-tv-2d-moc-2`, `hoat-hinh-tv-2d-moc-3` (bộ 2D cũ đã xóa, "Hoạt hình 2D" chạy được trong pipeline và `/batdau`). Tập chạy thử "Bài văn tả bà" đã xong: `output/hoat-hinh-2d-tap-1/` (video, thumbnail, gói đăng; không có trong git, chưa đăng YouTube).
-- **Đã merge vào `main` trên máy (2026-12-25), chưa push:** `2026-12-25-short-theo-lo` (`/lo-video`, làm Short theo lô). Lô thử 3 tập đã được duyệt, chưa đăng YouTube. Riêng plan này có tick ô, tin được.
+- **Đã vào `origin/main` ngày 2026-12-25:** `2026-12-25-short-theo-lo` (`/lo-video`, làm Short theo lô). Lô thử 3 tập đã được duyệt, chưa đăng YouTube. Riêng plan này có tick ô, tin được.
 - **Tạm dừng:** "Video AI", mới có spec trên nhánh `feat/storytelling-ai-video`, chưa có plan.
 
 ## Việc tiếp theo
 1. Chủ dự án nghe lại tập 1 ở giây 7 (chữ "ạ") và giây 9 ("mười năm"): Whisper nghe không chắc.
-2. Không đổi hình ông gác ghi, cô bé, sân ga.
+2. Đăng 3 tập của lô 2027-01 (`output/2027-01-0*/`). Nghe lại trước khi đăng, Whisper nghe không chắc: tập 1 giây 21-23 ("túi khí", "tối đen"), tập 3 giây 38-52 ("nấc", "va chạm", "hỏng").
+3. Lô kế: 10 tập. Tới tập 2 thì mở phiên mới gõ `/lo-video <lô>` để thử làm tiếp.
+4. Sửa `WorldMap` phẳng trước khi làm chuyện Mexico tới quần đảo Marshall, và cách đọc `700.000` (chi tiết ở mục dưới).
+5. Không đổi hình ông gác ghi, cô bé, sân ga.
 
 ## Lô thử `/lo-video` tháng 2027-01 (3 tập, 2026-12-25)
 
