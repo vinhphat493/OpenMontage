@@ -5,12 +5,41 @@ Chỉ ghi điều chưa có trong code, `CLAUDE.md` và `docs/superpowers/`. Xon
 ## Trạng thái plan (đừng tin ô `- [ ]`, chưa plan nào được tick)
 - **Đã vào `origin/main`:** `cartoon3d-engine-v2`, `cartoon3d-engine-v3`, `phase2-implementation`, `svg-2d-pipeline-uplift`; `moc0-spike-report` là báo cáo.
 - **Đã merge `feat/hoat-hinh-tv-2d` vào `main` ngày 2026-12-25:** `hoat-hinh-tv-2d-moc-1`, `hoat-hinh-tv-2d-moc-2`, `hoat-hinh-tv-2d-moc-3` (bộ 2D cũ đã xóa, "Hoạt hình 2D" chạy được trong pipeline và `/batdau`). Tập chạy thử "Bài văn tả bà" đã xong: `output/hoat-hinh-2d-tap-1/` (video, thumbnail, gói đăng; không có trong git, chưa đăng YouTube).
-- **Đang làm trên nhánh `feat/short-theo-lo`:** `2026-12-25-short-theo-lo` (làm Short theo lô), thiết kế đã duyệt, chưa viết code. Riêng plan này có tick ô, tin được. Prompt để chạy: `docs/superpowers/plans/2026-12-25-short-theo-lo-prompt.md`.
+- **Xong trên nhánh `feat/short-theo-lo`, chưa merge, chưa push:** `2026-12-25-short-theo-lo` (`/lo-video`, làm Short theo lô). Lô thử 3 tập đã được duyệt, chưa đăng YouTube. Riêng plan này có tick ô, tin được.
 - **Tạm dừng:** "Video AI", mới có spec trên nhánh `feat/storytelling-ai-video`, chưa có plan.
 
 ## Việc tiếp theo
 1. Chủ dự án nghe lại tập 1 ở giây 7 (chữ "ạ") và giây 9 ("mười năm"): Whisper nghe không chắc.
 2. Không đổi hình ông gác ghi, cô bé, sân ga.
+
+## Lô thử `/lo-video` tháng 2027-01 (3 tập, 2026-12-25)
+
+**Khuyến nghị: lô kế làm 10 tập, chưa nên 20 hay 30.** Mới có số đo của 3 tập, và việc nối phiên chưa thử được (xem dưới).
+
+| | Tập 1 | Tập 2 | Tập 3 |
+|---|---|---|---|
+| Độ dài | 67 giây | 69 giây | 64 giây |
+| Vẽ 16 cảnh, sửa 2 lượt | 9 phút | 8 phút | 11 phút |
+| Đọc giọng (VoiceStudio) | 20 phút, trong đó 13 phút chờ nạp mô hình | 8 phút | 8 phút |
+| Render, trộn âm, ảnh bìa, gói đăng | 8 phút | 8 phút | 4 phút |
+
+- Từ lúc duyệt kịch bản tới tập cuối: 63 phút cho 3 tập, kể cả lúc chờ người dùng. Tức khoảng 20 phút một tập nhờ vẽ tập sau trong lúc đọc giọng tập trước. 10 tập ước chừng 3,5 giờ máy chạy, chưa tính chọn đề tài và viết kịch bản. Chi phí: 0 credit.
+- **Chưa kiểm chứng: làm tiếp ở phiên mới.** Người dùng bỏ qua phép thử. Checkpoint chỉ đúng bước kế, nhưng chưa phiên mới nào chạy `/lo-video 2027-01` thật. Lô sau hãy thử sớm, ngay ở tập 2.
+- **Cả ba tập đều quá 60 giây** vì tính theo 3,27 chữ/giây. Đo lại ba bài: 2,84-3,06. Hướng dẫn đã sửa thành 2,9 (60 giây khoảng 175 chữ).
+
+Lỗi đã gặp:
+- VoiceStudio ngắt giữa số hiệu "bốn hai một" gần nửa giây. Đã cắt khoảng lặng trong file, không đọc lại.
+- Chạy Whisper (CPU) cùng lúc với render thì cả hai chậm hẳn, có lần đứng quá 5 phút. Chạy lần lượt.
+- Cảnh không dùng `Shot` phải tự bọc `<svg viewBox="0 0 1080 1920">`, không thì ra hình đen.
+- `Shot` truyền giờ của cả phim vào `set`, nên cảnh cuộn nền theo `t` phải lặp vòng, không thì trôi mất.
+- `scene_plan` không nhận loại cảnh `infographic`; dùng `diagram`.
+- `700.000` bị đọc thành "bảy trăm phẩy không không không" (`tools/audio/tts_normalizer_vi.py`), chưa sửa. Tạm viết "bảy trăm nghìn".
+- `hook_scorer` chấm mọi hook chuyện có thật là "WEAK": bộ công thức của nó dành cho video tiền bạc, công việc.
+
+Bước còn làm tay, xếp theo đáng tự động hoá trước:
+1. Nối các bước của một tập (ghi checkpoint, trộn âm, kiểm bản cuối, gói đăng): ba file tạm khoảng 130 dòng ở `.superpowers/sdd/2026-12-25-short-theo-lo/` (`stages.py`, `build.py`, `ep.py`), không có trong git. Phiên sau không có chúng thì phải viết lại.
+2. Vẽ hình riêng cho từng chuyện. Kho đã có thêm đáy biển, buồng lái, sông, đất cắt lớp, công tắc và 10 cảnh.
+3. Nghe lại bằng tai những chữ Whisper nghe không chắc.
 
 ## Điểm yếu còn lại của "Hoạt hình 2D"
 - Đang ngồi mà tay rời đùi thì lộ đầu gối tròn. Người ngồi không quay đầu được, phải đổi cả người sang `view` khác.

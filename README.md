@@ -111,7 +111,7 @@ Rồi gõ:
 /batdau
 ```
 
-Claude hỏi từng câu (loại video, chủ đề, độ dài), kiểm tra máy, rồi làm. Nó dừng ở mỗi bước cần bạn duyệt. Video nằm ở `output/<tên-video>/final.mp4`.
+Claude hỏi từng câu (một hay nhiều video, loại video, chủ đề, độ dài), kiểm tra máy, rồi làm. Nó dừng ở mỗi bước cần bạn duyệt. Video nằm ở `output/<tên-video>/final.mp4`.
 
 ---
 
@@ -121,7 +121,7 @@ Claude hỏi từng câu (loại video, chủ đề, độ dài), kiểm tra má
 /lo-video 10 2027-01
 ```
 
-Lệnh trên làm 10 Short chuyện có thật cho tháng 1/2027. Bạn duyệt ba lần: danh sách đề tài, kịch bản, và video cuối. Dừng giữa chừng thì gõ lại đúng lệnh đó để làm tiếp.
+Lệnh trên làm 10 Short chuyện có thật cho tháng 1/2027. Bạn duyệt ba lần: danh sách đề tài, kịch bản, và video cuối. Dừng giữa chừng thì gõ `/lo-video 2027-01` (bỏ số video) để làm tiếp.
 
 ---
 

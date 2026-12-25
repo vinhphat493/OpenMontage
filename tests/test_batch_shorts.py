@@ -24,6 +24,14 @@ def test_command_points_at_the_batch_director():
     assert "skills/pipelines/storytelling-shorts/batch-director.md" in text
 
 
+def test_beginner_command_offers_one_video_or_many():
+    text = (REPO_ROOT / ".claude" / "commands" / "batdau.md").read_text(encoding="utf-8")
+    first_question = text.split("## 1.")[1].split("## 2.")[0]
+    assert "Một video" in first_question
+    assert "Nhiều video" in first_question
+    assert "skills/pipelines/storytelling-shorts/batch-director.md" in first_question
+
+
 def test_index_lists_the_batch_director():
     index = (REPO_ROOT / "skills" / "INDEX.md").read_text(encoding="utf-8")
     assert "pipelines/storytelling-shorts/batch-director.md" in index

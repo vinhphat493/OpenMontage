@@ -70,7 +70,7 @@ Trước khi gửi, với **mọi** bài, kể cả bài lấy từ kho:
 
 - Mở lại từng nguồn và thấy đúng từng số, ngày, tên. Dữ kiện chính cần 2 nguồn độc lập. Không đủ nguồn thì thay bằng đề tài dự phòng và nói rõ đã thay.
 - Viết theo `script-director.md`: chấm 3 hook, khai `say` và `compounds`. Cùng dạng với bài trong kho: hook, lời đọc từng cảnh, hình dự kiến, bảng nguồn. Đầu file ghi số giây ước tính và những thứ phải vẽ mới.
-- Dài 45-60 giây. Ngắn hơn thì thêm chi tiết có nguồn, không kéo chậm giọng. Đếm số chữ của **chữ đọc** (sau `spoken_text` và `normalize_for_tts`), chia 3,27: đó là tốc độ đo thật của `Quang-Toan`, tức 60 giây khoảng 195 chữ. Ngày tháng đầy đủ đọc mất 3-4 giây, nên để trên thẻ hình.
+- Dài 45-60 giây. Ngắn hơn thì thêm chi tiết có nguồn, không kéo chậm giọng. Đếm số chữ của **chữ đọc** (sau `spoken_text` và `normalize_for_tts`), chia 2,9: đó là tốc độ đo thật của `Quang-Toan` trên ba bài dài hơn 60 giây, tức 60 giây khoảng 175 chữ. Ngày tháng đầy đủ đọc mất 3-4 giây, nên để trên thẻ hình.
 
 Gửi một bảng tóm tắt (hook, số giây, thứ phải vẽ mới) và đường dẫn từng file. Người dùng sửa thẳng trong file hoặc nói trong chat đều được. Dùng ElevenLabs thì báo ở đây: tổng số ký tự của **chữ đọc** x 0,5, cộng 10% để đọc lại.
 

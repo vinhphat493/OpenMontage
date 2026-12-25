@@ -264,20 +264,20 @@ Làm bằng chính `/lo-video 3 2027-01`. Không sửa code ở task này; hư�
 
 > **DỪNG 3 (Duyệt 1).** Đưa bảng đề tài.
 
-- [ ] **Step 2:** Viết 3 kịch bản, mở lại từng nguồn.
+- [x] **Step 2:** Viết 3 kịch bản, mở lại từng nguồn.
 
 > **DỪNG 4 (Duyệt 2).** Đưa 3 kịch bản và chi phí giọng (VoiceStudio: 0).
 
 ### Task 8: Lô thử, dựng 3 tập
 
-- [ ] **Step 1:** Dựng tập 1 trọn vẹn. Ghi giờ bắt đầu và kết thúc từng bước vào `plan.md`.
-- [ ] **Step 2:** Giữa tập 2, sau bước `assets`, dừng hẳn và nhờ người dùng mở session mới gõ `/lo-video 2027-01`. Kiểm: làm tiếp đúng bước dở, tập 1 không bị làm lại, giọng tập 2 không bị tạo lại.
-- [ ] **Step 3:** Xong tập 2 và 3, đủ thumbnail và gói đăng.
+- [x] **Step 1:** Dựng tập 1 trọn vẹn. Ghi giờ bắt đầu và kết thúc từng bước vào `plan.md`.
+- [ ] **Step 2 (bỏ qua, người dùng chọn "Làm nốt ở đây"; chưa kiểm chứng):** Giữa tập 2, sau bước `assets`, dừng hẳn và nhờ người dùng mở session mới gõ `/lo-video 2027-01`. Kiểm: làm tiếp đúng bước dở, tập 1 không bị làm lại, giọng tập 2 không bị tạo lại.
+- [x] **Step 3:** Xong tập 2 và 3, đủ thumbnail và gói đăng.
 
 > **DỪNG 5 (Duyệt 3).** Gửi 3 video kèm danh sách nghi ngờ.
 
-- [ ] **Step 4:** Tập được duyệt thì chuyển hình và cảnh vào kho. Chạy toàn bộ khối test.
-- [ ] **Step 5:** Ghi vào `docs/HANDOFF.md`: thời gian mỗi tập, lỗi gặp, bước còn làm tay, và khuyến nghị nên chạy lô 10, 20 hay 30.
-- [ ] **Step 5b (người dùng thêm 2026-12-25):** `/batdau` cho người mới chọn làm 1 video hay làm nhiều video; nhiều video thì đi theo `batch-director.md`.
-- [ ] **Step 6: Commit** — `docs: hand off the batch Shorts pilot`
+- [x] **Step 4:** Tập được duyệt thì chuyển hình và cảnh vào kho. Chạy toàn bộ khối test.
+- [x] **Step 5:** Ghi vào `docs/HANDOFF.md`: thời gian mỗi tập, lỗi gặp, bước còn làm tay, và khuyến nghị nên chạy lô 10, 20 hay 30.
+- [x] **Step 5b (người dùng thêm 2026-12-25):** `/batdau` cho người mới chọn làm 1 video hay làm nhiều video; nhiều video thì đi theo `batch-director.md`.
+- [x] **Step 6: Commit** — `docs: hand off the batch Shorts pilot`
 - [ ] **Step 7:** Một reviewer độc lập đọc toàn bộ nhánh so với thiết kế và mục Review Focus. Sửa lỗi thật, chạy lại test. Không push, không merge: hỏi người dùng.
