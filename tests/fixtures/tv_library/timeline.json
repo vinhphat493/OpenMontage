@@ -21,5 +21,8 @@
   { "id": "street_night", "start_sec": 19, "duration_sec": 1 },
   { "id": "country_day", "start_sec": 20, "duration_sec": 1 },
   { "id": "country_sunset", "start_sec": 21, "duration_sec": 1 },
-  { "id": "country_night", "start_sec": 22, "duration_sec": 1 }
+  { "id": "country_night", "start_sec": 22, "duration_sec": 1 },
+  { "id": "empty_day", "start_sec": 23, "duration_sec": 1 },
+  { "id": "empty_sunset", "start_sec": 24, "duration_sec": 1 },
+  { "id": "empty_night", "start_sec": 25, "duration_sec": 1 }
 ]

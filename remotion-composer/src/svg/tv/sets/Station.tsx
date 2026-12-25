@@ -207,12 +207,12 @@ const Cat: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
-/** Things standing on the platform behind the actors: bench, sleeping cat, lamp post, flower pot. */
-const Furniture: React.FC<{ t: number }> = ({ t }) => {
+/** Things standing on the platform behind the actors: bench, sleeping cat, lamp post, flower pot. bench moves the bench and the cat sideways. */
+const Furniture: React.FC<{ t: number; bench: number }> = ({ t, bench }) => {
   const { glass, lamps } = usePalette();
   return (
     <>
-      <path d={oval(905, 1270, 130, 12) + oval(1034, 1268, 46, 10) + oval(60, 1284, 76, 12)} fill={SHADOW} opacity={0.22} />
+      <path d={oval(905 + bench, 1270, 130, 12) + oval(1034, 1268, 46, 10) + oval(60, 1284, 76, 12)} fill={SHADOW} opacity={0.22} />
       <Shape d="M1026 500h16v750h-16Z" fill={IRON} shade={IRON_SH} dx={-6} dy={0} w={4} />
       <Shape d="M1014 1190h40l8 76h-56Z" fill={IRON} shade={IRON_SH} dx={-10} dy={0} w={4} />
       <Stroke w={8} color={IRON_SH} d="M1034 520Q1030 462 976 470M1034 566Q1000 560 996 496" />
@@ -221,10 +221,12 @@ const Furniture: React.FC<{ t: number }> = ({ t }) => {
       <Shape d="M986 640h96v76h-96Z" fill="#3f6fa8" shade="#325a8b" dx={0} dy={-7} w={4} />
       <text x={1034} y={698} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={54} fill="#fff8ea">1</text>
 
-      <Stroke w={9} color={IRON_SH} d="M814 1096V1262M990 1096V1262M838 1190V1256M966 1190V1256" />
-      <Shape d="M796 1088h212v20h-212ZM796 1118h212v20h-212Z" fill={WOOD} shade={WOOD_SH} dx={0} dy={-7} w={3.5} />
-      <Shape d="M788 1178h228v18h-228Z" fill="#bb8a62" shade={WOOD_SH} dx={0} dy={-7} w={3.5} />
-      <Cat t={t} />
+      <g transform={`translate(${bench} 0)`}>
+        <Stroke w={9} color={IRON_SH} d="M814 1096V1262M990 1096V1262M838 1190V1256M966 1190V1256" />
+        <Shape d="M796 1088h212v20h-212ZM796 1118h212v20h-212Z" fill={WOOD} shade={WOOD_SH} dx={0} dy={-7} w={3.5} />
+        <Shape d="M788 1178h228v18h-228Z" fill="#bb8a62" shade={WOOD_SH} dx={0} dy={-7} w={3.5} />
+        <Cat t={t} />
+      </g>
 
       <Flowers x={26} y={1204} n={4} gap={24} colors={["#f7d774", "#f2a24f"]} sway={1.2 * Math.sin(t * 1.4)} />
       <Shape d="M6 1200h112v20h-112Z" fill="#c9744f" shade="#a85a3a" dx={0} dy={-7} w={4} />
@@ -233,7 +235,7 @@ const Furniture: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
-export const Station: React.FC<{ cam: Cam; t: number }> = ({ cam, t }) => {
+export const Station: React.FC<{ cam: Cam; t: number; train?: boolean; bench?: number }> = ({ cam, t, train = true, bench = 0 }) => {
   const p = usePalette();
   const at = (depth: number) => slide(cam, depth);
   return (
@@ -251,14 +253,14 @@ export const Station: React.FC<{ cam: Cam; t: number }> = ({ cam, t }) => {
         <Bush x={800} y={815} r={62} /><Bush x={880} y={825} r={50} /><Bush x={1200} y={810} r={70} />
       </g>
       <g transform={at(0.8)}>
-        <Train />
+        {train && <Train />}
         <path d={`M${LEFT} 1197h${WIDE}v30h-${WIDE}Z`} fill="#9b8f86" />
         <Stroke w={9} color="#6d6f7d" d={`M${LEFT} 1193h${WIDE}`} />
       </g>
       <House t={t} />
       <Platform t={t} />
       <NearTrack t={t} />
-      <Furniture t={t} />
+      <Furniture t={t} bench={bench} />
     </>
   );
 };
