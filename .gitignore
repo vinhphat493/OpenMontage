@@ -122,3 +122,26 @@ gfpgan/
 /batches/
 assets/bgm/cuu-ho/
 assets/bgm/hang-khong/
+
+# Reference videos and their keyframes (other people's footage, public repo)
+/blueprints/
+
+# Code graph built by /graphify (regenerable, one per scanned folder)
+graphify-out/
+
+# Browser that Remotion downloads on first render
+.remotion/
+
+# Placeholder tones for end-to-end runs, not real music or effects
+assets/bgm/chill/temp_*.wav
+assets/sfx/*/temp_*.wav
+
+# Local MCP servers (this machine only)
+/.mcp.json
+
+# Scratch left in the repo root
+/_e2e_run/
+/tmp_*
+/muse2api_image.png
+# Old brainstorm handoff; the real one is docs/ARCHITECTURE.md
+/ARCHITECTURE.md
