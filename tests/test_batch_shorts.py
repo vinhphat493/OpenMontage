@@ -32,6 +32,17 @@ def test_beginner_command_offers_one_video_or_many():
     assert "skills/pipelines/storytelling-shorts/batch-director.md" in first_question
 
 
+def test_beginner_command_uses_the_python_the_readme_installs_into():
+    """README installs into .venv only; the machine's own `python` lacks the libraries, or does not exist."""
+    text = (REPO_ROOT / ".claude" / "commands" / "batdau.md").read_text(encoding="utf-8")
+    commands = [line.strip() for line in text.splitlines() if ' -c "from tools' in line]
+    assert len(commands) == 2
+    for command in commands:
+        assert command.startswith("<python> -c")
+    assert ".venv/Scripts/python.exe" in text
+    assert ".venv/bin/python" in text
+
+
 def test_index_lists_the_batch_director():
     index = (REPO_ROOT / "skills" / "INDEX.md").read_text(encoding="utf-8")
     assert "pipelines/storytelling-shorts/batch-director.md" in index

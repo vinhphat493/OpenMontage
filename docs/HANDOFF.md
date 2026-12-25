@@ -45,7 +45,6 @@ Lỗi nhỏ reviewer cuối nhánh tìm ra, chưa sửa:
 - `WorldMap` phẳng bị cắt ở kinh tuyến 180: chuyện Mexico tới quần đảo Marshall phải dùng `globe`, hoặc sửa trước. `circles[].label` không được vẽ; tên nước sai ở `highlight` thì im lặng bỏ qua.
 - Tàu dài (`titanic`, `recovery-carrier`) quay mũi về máy quay thì méo vọt ra ngoài khung. Truyền `persp={900}` như `heroes.tsx`.
 - `Stopwatch`: `t` bằng hoặc quá `max` thì vòng màu biến mất hoặc sai.
-- `/batdau` gọi `python` trần, không phải `.venv`; Ubuntu mới cài không có lệnh `python`.
 
 Bước còn làm tay, xếp theo đáng tự động hoá trước:
 1. Nối các bước của một tập (ghi checkpoint, trộn âm, kiểm bản cuối, gói đăng): ba file tạm khoảng 130 dòng ở `.superpowers/sdd/2026-12-25-short-theo-lo/` (`stages.py`, `build.py`, `ep.py`), không có trong git. Phiên sau không có chúng thì phải viết lại.

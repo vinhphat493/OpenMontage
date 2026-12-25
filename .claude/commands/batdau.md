@@ -6,8 +6,19 @@ Dẫn người mới từng bước tới video của họ. Mỗi lần chỉ h�
 
 ## 1. Làm một video hay nhiều video?
 
-- **Một video** (gợi ý cho lần đầu): làm từ mục 2 trở đi.
-- **Nhiều video cho một tháng** (`/lo-video`): hiện chỉ có Short kể chuyện có thật. Hỏi số video (3 để chạy thử, gợi ý / 10 / 20 / 30), rồi hỏi tháng. Kiểm tra máy ở phần Kể chuyện của mục 4, sau đó đọc `AGENT_GUIDE.md` và làm theo `skills/pipelines/storytelling-shorts/batch-director.md` như khi gõ `/lo-video <số video> <YYYY-MM>`. Bỏ qua các mục còn lại của file này. Nói trước: họ duyệt ba lần (đề tài, kịch bản, video cuối).
+Hiện hai lựa chọn đúng như sau:
+
+- **Một video** (gợi ý cho lần đầu): đi từng bước, chọn nấu ăn, kể chuyện hoặc làm giống video mẫu.
+- **Nhiều video cho một tháng**: chọn số video và tháng, duyệt ba lần (đề tài, kịch bản, video cuối). Hiện chỉ có Short kể chuyện có thật.
+
+Chọn **Một video**: làm từ mục 2 trở đi.
+
+Chọn **Nhiều video**, rồi bỏ qua các mục còn lại của file này:
+
+1. Hỏi số video: 3 để chạy thử (gợi ý) / 10 / 20 / 30.
+2. Hỏi tháng.
+3. Kiểm tra giọng đọc ở phần Kể chuyện của mục 4.
+4. Đọc `AGENT_GUIDE.md` và làm theo `skills/pipelines/storytelling-shorts/batch-director.md` như khi gõ `/lo-video <số video> <YYYY-MM>`.
 
 ## 2. Bạn muốn làm loại nào?
 
@@ -25,19 +36,21 @@ Không hỏi về nhạc. Mặc định, video nấu ăn dùng tiếng có sẵn
 
 ## 4. Kiểm tra máy
 
+`<python>` trong các lệnh dưới là Python của repo: `.venv/Scripts/python.exe` trên Windows, `.venv/bin/python` trên Linux và macOS. Không có file đó thì repo chưa cài xong: chỉ mục 2 (Windows) hoặc mục 3 (Linux) của `README.md` rồi dừng.
+
 Không dùng `get_status()` cho hai dịch vụ này: nó báo sẵn sàng cả khi dịch vụ đang tắt.
 
 - Nấu ăn, tranh 2D:
 
   ```bash
-  python -c "from tools.muse2api_client import check_ready; check_ready(); print('OK')"
+  <python> -c "from tools.muse2api_client import check_ready; check_ready(); print('OK')"
   ```
 
   Lỗi không kết nối được: chạy `python start_all.py` trong thư mục `moonreel-studio`. Lỗi tài khoản: mở `http://127.0.0.1:18610/admin` để kiểm tra đăng nhập.
 - Kể chuyện:
 
   ```bash
-  python -c "from tools.audio.voicestudio_tts import VoiceStudioTTS; print(VoiceStudioTTS().check_ready())"
+  <python> -c "from tools.audio.voicestudio_tts import VoiceStudioTTS; print(VoiceStudioTTS().check_ready())"
   ```
 
   Kết quả bắt đầu bằng `(False`: hỏi về giọng đọc: Mở VoiceStudio (miễn phí, gợi ý) / Dùng ElevenLabs (tốn credit). Kết quả `(True` thì không hỏi, dùng VoiceStudio.
