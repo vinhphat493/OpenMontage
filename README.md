@@ -73,7 +73,7 @@ Giọng mặc định trong code (`Quang-Toan`) không có trong repo, nên bư�
 
 Dùng cho Hoạt hình 2D với giọng ElevenLabs. Video 3D cần GPU, nên làm trên máy có GPU.
 
-Lệnh dưới dành cho Ubuntu 24.04. Phần cài và vẽ Hoạt hình 2D đã chạy thử trên Claude Code cloud ngày 25/12/2026 (xem mục con bên dưới). **Chưa chạy được:** Whisper, vì mạng chặn tải model. **Chưa thử:** tạo giọng ElevenLabs. Ubuntu 22.04 thì đổi `libasound2t64` thành `libasound2` (nguồn: [Remotion](https://www.remotion.dev/docs/miscellaneous/linux-dependencies)).
+Lệnh dưới dành cho Ubuntu 24.04. Phần cài, vẽ Hoạt hình 2D, Whisper và giọng ElevenLabs qua connector đã chạy thử trên Claude Code cloud ngày 25/12/2026 (xem mục con bên dưới). **Chưa thử:** giọng ElevenLabs bằng khoá API. Ubuntu 22.04 thì đổi `libasound2t64` thành `libasound2` (nguồn: [Remotion](https://www.remotion.dev/docs/miscellaneous/linux-dependencies)).
 
 ```bash
 sudo apt update
@@ -109,8 +109,10 @@ Tên miền cần cho phép trong phần mạng của môi trường cloud:
 
 | Tên miền | Để làm gì |
 |---|---|
-| `huggingface.co`, `cas-server.xethub.hf.co` | Tải model Whisper để canh phụ đề. Có thể còn thiếu tên miền: chưa lần nào tải xong |
-| `api.elevenlabs.io` | Giọng đọc ElevenLabs |
+| `huggingface.co`, `cas-server.xethub.hf.co`, `us.aws.cdn.hf.co` | Tải model Whisper để canh phụ đề |
+| `api.elevenlabs.io` | Giọng đọc ElevenLabs bằng khoá API |
+
+Đã nối connector ElevenLabs vào Claude thì tạo giọng được mà không cần khoá API. Cách này vẫn trừ credit, nên Claude vẫn phải báo giá và chờ bạn đồng ý.
 
 `projects/`, `output/` và `.env` không nằm trong git. Tải video về trước khi đóng phiên cloud.
 
