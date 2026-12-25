@@ -23,7 +23,7 @@ PEOPLE = {
     "c_guard": "Ông gác ghi", "c_girl": "Cô bé áo mưa", "c_mom": "Người mẹ", "c_youth": "Chàng thanh niên",
     "c_pupil": "Cậu học sinh", "c_granny": "Bà cụ", "c_shapes": "Người dạng bóng (chuyện có thật)",
 }
-PLACES = {"station": "Sân ga", "living": "Phòng khách", "class": "Lớp học", "street": "Đường phố", "country": "Đồng quê"}
+PLACES = {"station": "Sân ga", "living": "Phòng khách", "class": "Lớp học", "street": "Đường phố", "country": "Đồng quê", "empty": "Sân ga không tàu"}
 LIGHTS = {"day": "Ban ngày", "sunset": "Nắng chiều", "night": "Đêm mưa"}
 PAPER, INK, GAP, HEAD = "#fff8ea", "#2b2320", 24, 64
 FRAMES = 3  # per scene: enough to pick the middle one
@@ -69,5 +69,5 @@ if __name__ == "__main__":
     shot = frames()
     out = ROOT / "output" / "bo-hinh-tv"
     board(out / "nhan-vat.png", 4, [(name, shot[id_].crop((30, 215, 950, 1335))) for id_, name in PEOPLE.items()])
-    board(out / "boi-canh.png", 5, [(f"{place}, {light.lower()}", shot[f"{p}_{key}"].resize((540, 960)))
+    board(out / "boi-canh.png", len(PLACES), [(f"{place}, {light.lower()}", shot[f"{p}_{key}"].resize((540, 960)))
                                     for key, light in LIGHTS.items() for p, place in PLACES.items()])

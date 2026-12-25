@@ -14,6 +14,7 @@ import { IllustrationTag, PEOPLE, Silhouette } from "@svg-kit/tv/cast/Silhouette
 import { youth } from "@svg-kit/tv/cast/youth";
 import { CHAIR_SEAT, CLASS_GLOWS, Classroom, SchoolDesk } from "@svg-kit/tv/sets/Classroom";
 import { COUNTRY_GLOWS, Countryside } from "@svg-kit/tv/sets/Countryside";
+import { EmptyStation } from "@svg-kit/tv/sets/EmptyStation";
 import { LIVING_GLOWS, LivingRoom, SOFA } from "@svg-kit/tv/sets/LivingRoom";
 import { STATION_GLOWS, Station } from "@svg-kit/tv/sets/Station";
 import { STREET_GLOWS, Street } from "@svg-kit/tv/sets/Street";
@@ -66,6 +67,10 @@ const station = place(Station, [...STATION_GLOWS, { x: 522, y: 850, r: 420 }], (
     <Actor who={guard} x={300} view="front" pose={{ handR: { x: 258, y: -610 } }} face={{ mood: "happy", blink: false }} t={t} hold={<Lantern swing={4} lit />} />
     <Actor who={girl} x={700} y={1330} view="front" face={{ mood: "surprised", look: { x: -1, y: -0.3 }, blink: false }} t={t} />
   </>
+));
+
+const empty = place(EmptyStation, STATION_GLOWS, (t) => (
+  <Actor who={girl} x={420} y={1330} view="front" face={{ mood: "worried", blink: false }} t={t} />
 ));
 
 const onSofa = (who: Character) => sitPose(who.body, who.rest.front, "front", SOFA.seat / who.body.scale);
@@ -136,4 +141,5 @@ export const SCENES: SvgSceneMap = {
   class_day: classroom("day"), class_sunset: classroom("sunset"), class_night: classroom("night-rain"),
   street_day: street("day"), street_sunset: street("sunset"), street_night: street("night-rain"),
   country_day: country("day"), country_sunset: country("sunset"), country_night: country("night-rain"),
+  empty_day: empty("day"), empty_sunset: empty("sunset"), empty_night: empty("night-rain"),
 };

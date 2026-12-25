@@ -24,6 +24,7 @@ Everything already drawn for the `svg-2d` look. **Read this before drawing anyth
 | `tv/sets/<Name>` | Light spots to pass as `glows` | Seats |
 |---|---|---|
 | `Station` | `STATION_GLOWS` | |
+| `EmptyStation` (same station, train gone) | `STATION_GLOWS` from `sets/Station` | |
 | `LivingRoom` | `LIVING_GLOWS` | `SOFA` (`x` ends, `y`, `seat`) |
 | `Classroom` | `CLASS_GLOWS` | `CHAIR_SEAT`; draw `SchoolDesk` after the person behind it |
 | `Street` | `STREET_GLOWS` | |
@@ -53,6 +54,7 @@ All take `x`, `y` in scene px. `y` is the ground line under people, animals, tow
 | `scene/River` | `riverPlace(tod)` looking along a river, `stormPlace(seed)` in the clouds, both backgrounds for `Shot`; `Bank` (side view) `IronBridge` `Hail` | `tod` `day` \| `dusk` \| `storm`; `Bank`: `speed`, `dusk` |
 | `scene/Night` | `nightSky(speed)` and `NightField`, backgrounds for `Shot`; `BareTree` | |
 | `scene/Soil` | `Soil` (ground cut open, 3400 px deep) `Piece` (broken shell) | `Soil`: `top`; `Piece`: `kind` 0 \| 1 \| 2 |
+| `scene/Ticket` | `HeldTicket` close-up of an old ticket in two hands | `x`, `y` middle, `s`, `rot`, `title` up to 15 characters, `date`, `note`, `mark` 0..1 rings the date in red, `sleeve`, `skin` |
 | `scene/Props` | `Truss` (rig, mast, headframe) `Cylinder` `Crate` `Panel` (sign or screen) `Rock` | `Truss`: `wheel`, `spin` degrees |
 | `ui/Overlay` | `DateCard` `NumberCard` `CompareCard` `MemorialCard` `Gauge` `BarMeter` `Stopwatch` `Ruler` `Counter` `SwitchPanel` `Hourglass` `Tag` (label, `to` draws a pointer) `ArmSwitch` (safe/on dial) | most take `progress` or `value`; `ArmSwitch`: `pos` -1 safe .. 1 on, `mud`, `glow` |
 | `style` | `PAL` colours, `INK`, `shade`, `mix` | |
