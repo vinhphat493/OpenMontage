@@ -360,6 +360,8 @@ class VideoAnalyzer(BaseTool):
                     }
                     transcript_data = brief["narration_transcript"]
                     steps_completed.append("transcript_whisper")
+                else:
+                    steps_failed.append(f"transcript_whisper: {tr_result.error}")
             except Exception as e:
                 steps_failed.append(f"transcript_whisper: {e}")
 

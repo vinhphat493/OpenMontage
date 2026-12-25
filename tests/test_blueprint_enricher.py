@@ -248,3 +248,20 @@ def test_local_file_without_audio_track_does_not_crash(
     assert result.data["metadata"]["speech_ratio"] == 0.0
     steps_failed = result.data["_analysis_meta"]["steps_failed"]
     assert any(step.startswith("transcript_whisper:") for step in steps_failed)
+
+
+def test_local_file_records_why_the_transcriber_failed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        Transcriber,
+        "execute",
+        lambda self, inputs: ToolResult(success=False, error="faster-whisper is not installed"),
+    )
+
+    _, result = _enrich_local_file(tmp_path, monkeypatch)
+
+    assert result.success is True
+    assert result.data["_analysis_meta"]["steps_failed"] == [
+        "transcript_whisper: faster-whisper is not installed"
+    ]
