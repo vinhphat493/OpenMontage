@@ -325,13 +325,13 @@ class VideoAnalyzer(BaseTool):
                 steps_failed.append(f"download_for_whisper: {e}")
 
         # Fallback: Whisper transcription on audio
-        if transcript_data is None and audio_path:
+        if transcript_data is None and (audio_path or video_path):
             try:
                 from tools.analysis.transcriber import Transcriber
                 transcriber = Transcriber()
                 # Let Whisper auto-detect language instead of assuming English
                 tr_inputs = {
-                    "input_path": audio_path,
+                    "input_path": audio_path or video_path,
                     "model_size": "base",
                     "output_dir": str(output_dir),
                 }
