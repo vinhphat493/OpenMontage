@@ -47,6 +47,8 @@ Làm theo thứ tự:
 
 Giới hạn:
 - Không đọc cookie trình duyệt. Không dùng nguồn cần credit: bỏ qua và ghi lại đã bỏ nguồn nào.
+- `last30days` có thể đã lưu cookie từ lần cài trước. Luôn chạy với `LAST30DAYS_CONFIG_DIR` trỏ tới một thư mục trống, `REDDIT_BROWSER_CONSENT=false`, `EXCLUDE_SOURCES=x` và cờ `--no-browser-cookies`. Chạy từng lượt một: chạy song song dễ bị Reddit chặn.
+- Skill đã cài mà nguồn của nó hỏng (bị chặn, lỗi mạng): thử lại một lần, rồi ghi rõ vào `plan.md` là không có dữ liệu. Nguồn hỏng không có nghĩa là không ai nhắc tới đề tài. Không bịa bằng chứng.
 - Không chọn chuyện vi phạm pháp luật Việt Nam, gây sốc, hoặc phải tả cái chết mới hấp dẫn.
 - Các câu hỏi của ba skill ("ship it, or change it?", hỏi giờ rảnh, hỏi video cũ) gộp vào ba lần duyệt dưới đây.
 
