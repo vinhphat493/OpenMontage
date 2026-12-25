@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { render } from "./render.mjs";
 
-const SETS = ["Station", "LivingRoom", "Classroom", "Street", "Countryside"];
+const SETS = ["Station", "EmptyStation", "LivingRoom", "Classroom", "Street", "Countryside"];
 const INDOOR = ["LivingRoom", "Classroom"];
 const IMPORTS = `import { Shot } from "./Shot"; ${SETS.map((n) => `import { ${n} } from "./sets/${n}";`).join(" ")}`;
 const shot = (set, light, size = "wide") => `<Shot size="${size}" on={{x:300,y:690}} light="${light}" t={1.3} set={${set}}>{null}</Shot>`;
@@ -32,4 +32,10 @@ test("rain stays outside: indoors it is only seen through the window", async () 
     if (INDOOR.includes(set)) assert.ok(wall > 0 && html.lastIndexOf(rain) < wall, `${set}: rain inside`);
     assert.ok(!(await render(shot(set, "day"), IMPORTS)).includes(rain), `${set}: rain on a sunny day`);
   }
+});
+
+test("the empty station is the same station without its train", async () => {
+  const [full, empty] = await Promise.all(["Station", "EmptyStation"].map((set) => render(shot(set, "day"), IMPORTS)));
+  assert.ok(full.includes("MÂY 07") && !empty.includes("MÂY 07"));
+  assert.ok(empty.includes("GA MÂY"));
 });

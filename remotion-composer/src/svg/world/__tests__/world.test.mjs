@@ -85,10 +85,11 @@ const PROPS = {
   },
   River: { IronBridge: "y={900}", Hail: "t={1}", Bank: "t={1} speed={90} dusk" },
   Night: { BareTree: "x={540} y={900}" },
+  Ticket: { HeldTicket: 'x={490} y={800} title="VÉ TÀU" date="25/12/1996" note="Một chiều" mark={0.5}' },
   Soil: { Soil: "top={600}", Piece: "x={540} y={900} kind={0}" },
 };
 const FILES = { Backdrop: "scene/Backdrop", Machines: "scene/Machines", Props: "scene/Props", Structures: "scene/Structures", Overlay: "ui/Overlay", Hand: "person/Hand", Swimmer: "person/Swimmer",
-  Sea: "scene/Sea", CapsizedRoom: "scene/CapsizedRoom", Cockpit: "scene/Cockpit", River: "scene/River", Night: "scene/Night", Soil: "scene/Soil" };
+  Sea: "scene/Sea", CapsizedRoom: "scene/CapsizedRoom", Cockpit: "scene/Cockpit", River: "scene/River", Night: "scene/Night", Soil: "scene/Soil", Ticket: "scene/Ticket" };
 
 for (const [file, parts] of Object.entries(PROPS)) {
   test(`every part of ${FILES[file]} draws`, async () => {

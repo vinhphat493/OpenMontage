@@ -33,7 +33,7 @@ def _sheet(episode: Path, tmp_path: Path, **extra) -> Path:
 @pytest.mark.parametrize(
     ("fixture", "group"),
     [("tv_model_sheet", g) for g in ("g_", "k_", "duo", "st_")]
-    + [("tv_library", g) for g in ("c_", "station_", "living_", "class_", "street_", "country_")],
+    + [("tv_library", g) for g in ("c_", "station_", "living_", "class_", "street_", "country_", "empty_")],
 )
 def test_sheet_passes_all_three_gates(fixture: str, group: str, tmp_path: Path) -> None:
     timeline = json.loads((FIXTURES / fixture / "timeline.json").read_text(encoding="utf-8"))
